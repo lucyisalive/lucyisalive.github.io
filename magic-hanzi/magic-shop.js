@@ -14,15 +14,52 @@
     { id: 'companions', name: '小伙伴' }
   ];
   const POSITIONS = [
-    [30, 54, 34, 30], [40, 63, 19, 34], [69, 76, 29, 43], [47, 76, 23, 42],
-    [56, 40, 28, 18], [65, 52, 15, 28], [45, 86, 59, 3], [85, 44, 32, 12],
-    [24, 30, 38, 8], [51, 22, 24, 7], [74, 24, 17, 9], [85, 66, 25, 24]
+    [29, 56, 37, 66], [40.5, 61, 27, 73], [65, 68, 24, 78], [49, 70, 24, 78],
+    [44, 40, 25, 50], [66, 50, 15, 58], [47, 76, 53, 3], [86, 46, 29, 52],
+    [23, 28, 25, 36], [53, 28, 23, 38], [68, 30, 15, 39], [58, 40.9, 24, 49]
   ];
   const PLACES = [
-    { id: 'window', name: '窗台', x: 30, y: 39, width: 11 },
-    { id: 'crate', name: '左侧地板', x: 15, y: 66, width: 16 },
-    { id: 'shelf', name: '房间中央', x: 51, y: 50, width: 11 }
+    { id: 'window', name: '窗台' },
+    { id: 'crate', name: '书桌或木凳' },
+    { id: 'shelf', name: '床头柜或桌角' }
   ];
+  // Alpha contact points measured in the existing 512px square atlas cells.
+  // The visible feet/base, rather than an empty sprite margin, meet a surface.
+  const CONTACTS = [
+    [.50, .875, .79], [.51, .961, .42], [.50, .984, .67], [.50, .895, .72],
+    [.52, .986, .50], [.50, .965, .57], [.50, .842, .87], [.50, .99, .82],
+    [.50, .984, .80], [.50, .973, .67], [.50, .98, .57], [.50, .936, .82],
+    [.51, .947, .31], [.55, .965, .30], [.49, .928, .62], [.50, .871, .69],
+    [.50, .818, .73], [.50, .889, .66], [.50, .969, .49], [.50, .941, .67],
+    [.50, .965, .60], [.50, .83, .80], [.50, .928, .61], [.57, .941, .55]
+  ];
+  const HIT_BOUNDS = [
+    [21,95,495,449], [113,17,395,492], [49,15,455,504], [11,85,492,458],
+    [115,13,417,505], [73,47,431,494], [18,98,495,431], [10,23,501,510],
+    [10,11,501,504], [57,16,453,498], [63,11,446,502], [21,47,488,479],
+    [113,23,405,485], [119,23,448,494], [42,27,454,475], [29,54,502,446],
+    [8,87,503,419], [33,59,475,455], [77,31,440,496], [43,9,456,482],
+    [40,6,481,494], [6,62,492,425], [30,39,479,475], [101,3,479,482]
+  ];
+  const FLOOR_EFFECTS = new Set(['runes', 'chair', 'cushion', 'moon', 'cupboard', 'rug', 'trunk', 'cat', 'broom']);
+  const WALL_EFFECTS = new Set(['books', 'tapestry', 'mirror', 'portrait']);
+  // Room-only registered overlays can have a different crop/aspect ratio from
+  // their shop portraits. Coordinates are percentages of the original cottage.
+  function registeredRoomArt(src, box, clip, restore) {
+    const [x, y, width, height] = box;
+    const polygon = points => 'polygon(' + points.map(point =>
+      ((point[0] - x) / width * 100).toFixed(5) + '% ' + ((point[1] - y) / height * 100).toFixed(5) + '%').join(',') + ')';
+    return Object.freeze({ src, x: x / 1086 * 100, y: y / 1448 * 100,
+      width: width / 1086 * 100, height: height / 1448 * 100, fullFrame: true,
+      clip: polygon(clip), restore: restore ? polygon(restore) : null });
+  }
+  const ROOM_FIT_ART = Object.freeze({
+    'star-moon-bedding': registeredRoomArt('assets/shop/room-bedding-fitted.webp', [784, 549, 302, 235],
+      [[792,549],[966,549],[970,589],[1086,611],[1086,686],[1018,688],[1019,784],[983,784],[950,773],[890,747],[835,721],[798,702],[784,672],[784,607],[797,603]],
+      [[983,650],[1018,651],[1021,822],[985,825]]),
+    'blue-velvet-curtains': registeredRoomArt('assets/shop/room-curtains-fitted.webp', [77, 245, 317, 405],
+      [[88,245],[384,245],[394,650],[305,650],[304,586],[319,531],[328,486],[333,465],[313,422],[296,366],[285,304],[281,277],[195,277],[185,327],[174,371],[156,419],[133,465],[139,499],[150,550],[164,609],[169,650],[77,650]])
+  });
   const ART = ['furniture-atlas.webp', 'room-atlas.webp', 'curios-atlas.webp', 'companions-atlas.webp'];
   const SVG_START = '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">';
   const STAR = '<path d="m50 8 9 29 30 1-24 18 8 29-23-17-24 17 9-29-24-18 30-1Z"/>';
@@ -145,7 +182,7 @@
           <section class="magic-panel magic-room-panel" data-shop-panel="room" aria-label="我的巫师房间">
             <div class="magic-room-toolbar"><span id="magicShopOwnedCount">已收藏 0 / ${items.length}</span>
               <div class="magic-room-toolbar-actions"><button id="magicRoomArrange" class="magic-button" type="button" aria-pressed="false">布置房间</button><button id="magicShopEntry" class="magic-button magic-button-primary" type="button">去商店选购 <span aria-hidden="true">→</span></button></div></div>
-            <div class="magic-arrange-guidance" id="magicRoomArrangeGuidance" hidden><p id="magicRoomArrangeHint">按住物品拖到喜欢的位置，松手保存。空白处仍可上下滑动；完成后点物品看小魔法。</p><p id="magicRoomPositionStatus" role="status" aria-live="polite"></p><button type="button" class="magic-button magic-button-small" id="magicRoomPositionRetry" hidden>重试保存位置</button></div>
+            <div class="magic-arrange-guidance" id="magicRoomArrangeGuidance" hidden><p id="magicRoomArrangeHint">家具可在地板上拖动，小摆件靠近桌面或窗台会自动放稳，并随家具移动。床品和窗帘会贴合原来的床窗。松手保存，空白处仍可上下滑动。</p><p id="magicRoomPositionStatus" role="status" aria-live="polite"></p><button type="button" class="magic-button magic-button-small" id="magicRoomPositionRetry" hidden>重试保存位置</button></div>
             <div class="magic-room-stage" id="magicRoomStage" aria-label="可点按藏品的巫师房间">
               <div class="magic-room-background" aria-hidden="true"></div>
               <div class="magic-room-objects" id="magicRoomObjects"></div>
@@ -203,7 +240,7 @@
     const owns = item => ownedIds().has(String(item.id));
     const balance = () => Math.max(0, Number(state.balance) || 0);
     const healthy = () => ready && state.ready !== false && !state.error;
-    const smallItem = item => item._index >= 12 && item._index <= 21;
+    const smallItem = item => item._index >= 12 && item._index <= 18;
     const format = number => Number(number).toLocaleString('zh-CN');
 
     function artStyle(item) {
@@ -286,19 +323,104 @@
       });
     }
 
-    function roomButton(item, position, place) {
-      return '<button type="button" class="magic-room-item magic-room-' + item._effect + (arranging && inspected === String(item.id) ? ' is-selected' : '') + '" data-item-id="' + escapeHtml(item.id) + '" data-effect="' + item._effect + '"' +
-        (place ? ' data-display-place="' + place + '"' : '') +
-        ' data-room-x="' + position[0] / 100 + '" data-room-y="' + position[1] / 100 + '" aria-label="' + escapeHtml(item.name) + (arranging ? '，按住拖动摆放，也可用方向键微调' : '，点按施展魔法') + '" style="--room-x:' + position[0] + ';--room-y:' + position[1] + ';--room-w:' + position[2] + ';--room-z:' + position[3] + '">' +
-        artMarkup(item, true) + '<span class="magic-room-item-name">' + escapeHtml(item.name) + '</span></button>';
+    function roomArt(item) {
+      return options.roomFitArt?.[item.id] || item.roomArt || ROOM_FIT_ART[item.id];
     }
 
-    function roomPlacement(item) {
-      const place = PLACES.find(candidate => displayed[candidate.id] === String(item.id));
-      const initial = POSITIONS[item._index] || (item._effect === 'bird' ? [17, 36, 12, 50] : item._effect === 'cat' ? [67, 88, 21, 55] :
-        place ? [place.x, place.y, place.width, 60] : [50, 68, 14, 60]);
+    function roomArtMarkup(item) {
+      const art = roomArt(item);
+      if (!art) return artMarkup(item, true);
+      const src = artUrl(art.src).replace(/["\\\n\r]/g, '');
+      const registered = art.fullFrame ? ';--room-fit-size:' + (10000 / art.width) + '% ' + (10000 / art.height) + '%;--room-fit-position:' +
+        (art.x / (100 - art.width) * 100) + '% ' + (art.y / (100 - art.height) * 100) + '%' : '';
+      const restore = art.restore ? '<span class="magic-room-bed-post-restore" style="--shop-art:url(&quot;' + escapeHtml(artUrl('assets/herbalist/cottage.webp')) + '&quot;)' + registered + ';clip-path:' + art.restore + '" aria-hidden="true"></span>' : '';
+      return '<span class="magic-item-art magic-room-fit-art" style="--shop-art:url(&quot;' + escapeHtml(src) + '&quot;)' + registered + '" aria-hidden="true"></span>' + magicMarkup(item._effect) + restore;
+    }
+
+    function roomButton(item, position, place) {
+      const contact = CONTACTS[item._index] || [.5, .95, .6];
+      const art = roomArt(item);
       const saved = state.roomPositions?.[item.id];
-      return saved ? [saved.x * 100, saved.y * 100, initial[2], item._effect === 'rug' ? 3 : 20 + Math.round(saved.y * 100)] : initial;
+      const bounds = art ? [0,0,512,512] : HIT_BOUNDS[item._index] || [0,0,512,512];
+      const hitStyle = ';--hit-x:' + (bounds[0] + bounds[2]) / 1024 * 100 + '%;--hit-y:' + (bounds[1] + bounds[3]) / 1024 * 100 +
+        '%;--hit-w:' + (bounds[2] - bounds[0]) / 512 * 100 + '%;--hit-h:' + (bounds[3] - bounds[1]) / 512 * 100 + '%';
+      return '<button type="button" class="magic-room-item magic-room-' + item._effect + (roomArt(item) ? ' has-room-fit-art' : '') + (arranging && inspected === String(item.id) ? ' is-selected' : '') + '" data-item-id="' + escapeHtml(item.id) + '" data-effect="' + item._effect + '"' +
+        (place ? ' data-display-place="' + place + '"' : '') +
+        (saved ? ' data-room-saved-x="' + saved.x + '" data-room-saved-y="' + saved.y + '"' : '') +
+        ' data-room-x="' + position[0] / 100 + '" data-room-y="' + position[1] / 100 + '" data-room-support="' + position[5] + '" data-room-contact-y="' + (position[1] + (contact[1] - .5) * position[4]) / 100 + '" aria-label="' + escapeHtml(item.name) + (arranging ? '，按住拖动摆放，也可用方向键微调' : '，点按施展魔法') + '" style="--room-x:' + position[0] + ';--room-y:' + position[1] + ';--room-w:' + position[2] + ';--room-h:' + position[4] + ';--room-z:' + position[3] + ';--contact-x:' + contact[0] * 100 + '%;--contact-y:' + contact[1] * 100 + '%;--contact-w:' + contact[2] * 100 + '%' + hitStyle + (art?.clip ? ';--room-fit-clip:' + art.clip : '') + '">' +
+        '<span class="magic-room-hit-area" aria-hidden="true"></span><span class="magic-room-contact-shadow" aria-hidden="true"></span>' + roomArtMarkup(item) + '<span class="magic-room-item-name">' + escapeHtml(item.name) + '</span></button>';
+    }
+
+    function basePlacement(item) {
+      const art = roomArt(item);
+      if (art) return [art.x + art.width / 2, art.y + art.height / 2, art.width, item._effect === 'bedding' ? 53 : 38, art.height];
+      const initial = [...(POSITIONS[item._index] || ({ bird: [18, 33.569, 11, 43], cat: [67, 84, 20, 91],
+        portrait: [81, 27, 16, 39], broom: [88, 64, 14, 73], trunk: [23, 78, 22, 85] })[item._effect] || [50, 68, 12, 75])];
+      // These defaults leave a visible gap when both back-wall furnishings are
+      // owned. Saved coordinates still take precedence in roomPlacement below.
+      if (owns(byId.get('whisper-bookshelf')) && owns(byId.get('little-fireplace'))) {
+        if (item._effect === 'books') initial[0] = 41;
+        if (item._effect === 'hearth') initial[0] = 61;
+      }
+      return [...initial, initial[2] * .75];
+    }
+
+    function placeSurface(placeId) {
+      const desk = byId.get('oak-desk');
+      const cabinet = byId.get('brass-bedside-cabinet');
+      const surface = (item, x, y, id, name) => {
+        const p = roomPlacement(item);
+        return { id: placeId, support: id, name, x: p[0] / 100 + (x - .5) * p[2] / 100,
+          y: p[1] / 100 + (y - .5) * p[4] / 100, z: p[3] + 2 };
+      };
+      if (placeId === 'window') return { id: placeId, support: 'window', name: '窗台', x: .263, y: .371, z: 43 };
+      if (placeId === 'crate') return owns(desk) ? surface(desk, .53, .265, 'oak-desk', '书桌左侧') :
+        { id: placeId, support: 'stool', name: '原木凳面', x: .076, y: .469, z: 56 };
+      if (owns(cabinet)) return surface(cabinet, .5, .16, 'brass-bedside-cabinet', '床头柜');
+      if (owns(desk)) return surface(desk, .76, .29, 'oak-desk', '书桌右角');
+      return { id: placeId, support: 'floor', name: '靠墙地板', x: .56, y: .57, z: 62 };
+    }
+
+    function supportedPlacement(item, surface) {
+      const widths = [10, 11, 13, 16, 17, 14, 13];
+      const width = widths[item._index - 12] || 12;
+      const contact = CONTACTS[item._index] || [.5, .95, .6];
+      const height = width * .75;
+      return [surface.x * 100 - (contact[0] - .5) * width, surface.y * 100 - (contact[1] - .5) * height,
+        width, surface.z, height, surface.support];
+    }
+
+    function roomPlacement(item, requested) {
+      const place = PLACES.find(candidate => displayed[candidate.id] === String(item.id));
+      const initial = basePlacement(item);
+      const saved = requested || (dragging?.item.id === item.id ? dragging.position : state.roomPositions?.[item.id]);
+      if (saved?.placeId && smallItem(item)) return supportedPlacement(item, placeSurface(saved.placeId));
+      if (!saved && place) return supportedPlacement(item, placeSurface(place.id));
+      // An architectural dressing remains registered to its original bed/window.
+      // Existing saved coordinates are deliberately left unchanged in the ledger.
+      if (item._effect === 'bedding' || item._effect === 'curtains') return [...initial, item._effect === 'bedding' ? 'bed' : 'window'];
+      const point = saved || { x: initial[0] / 100, y: initial[1] / 100 };
+      const floor = FLOOR_EFFECTS.has(item._effect) || smallItem(item);
+      const scale = floor ? Math.max(.82, Math.min(1.22, 1 + (point.y - initial[1] / 100) * .9)) : 1;
+      const width = initial[2] * scale, height = initial[4] * scale;
+      let x = point.x, y = point.y;
+      const contact = CONTACTS[item._index] || [.5, .95, .6];
+      let support = floor ? 'floor' : WALL_EFFECTS.has(item._effect) ? 'wall' : 'window';
+      if (item._effect === 'hearth') {
+        x = Math.max(.46, Math.min(.64, x));
+        y = .486 - (contact[1] - .5) * height / 100;
+        support = 'back-wall';
+      } else if (item._effect === 'books') {
+        y = .489 - (contact[1] - .5) * height / 100;
+        support = 'back-wall';
+      } else if (floor) {
+        y = Math.max(.54 - (contact[1] - .5) * height / 100, Math.min(.955 - (contact[1] - .5) * height / 100, y));
+      } else if (WALL_EFFECTS.has(item._effect)) {
+        y = Math.max(.20 + height / 200, Math.min(.47 - height / 200, y));
+      }
+      x = Math.max(width / 200, Math.min(1 - width / 200, x));
+      const foot = y + (contact[1] - .5) * height / 100;
+      return [x * 100, y * 100, width, item._effect === 'rug' ? 3 : Math.round(foot * 100), height, support];
     }
 
     function syncArrangeControls() {
@@ -334,28 +456,45 @@
     }
 
     function clampRoomPoint(point, button, item) {
-      const stage = el('magicRoomStage').getBoundingClientRect();
-      const size = button?.getBoundingClientRect();
-      const width = size?.width || Math.max(44, stage.width * roomPlacement(item)[2] / 100);
-      const height = size?.height || width;
-      const halfX = Math.min(.49, width / (stage.width || 490) / 2);
-      const halfY = Math.min(.49, height / (stage.height || 654) / 2);
-      return { x: Math.max(halfX, Math.min(1 - halfX, point.x)), y: Math.max(halfY, Math.min(1 - halfY, point.y)) };
+      if (smallItem(item)) {
+        const near = PLACES.map(place => ({ place, position: supportedPlacement(item, placeSurface(place.id)) }))
+          .map(candidate => ({ ...candidate, distance: Math.hypot((candidate.position[0] / 100 - point.x) * .75, candidate.position[1] / 100 - point.y) }))
+          .sort((a, b) => a.distance - b.distance)[0];
+        if (near && near.distance < .065) return { x: near.position[0] / 100, y: near.position[1] / 100, placeId: near.place.id };
+      }
+      const p = roomPlacement(item, point);
+      return { x: p[0] / 100, y: p[1] / 100 };
+    }
+
+    function updateRoomButton(button, item, position) {
+      const contact = CONTACTS[item._index] || [.5, .95, .6];
+      ['x', 'y', 'w', 'z', 'h'].forEach((key, index) => button.style.setProperty('--room-' + key, position[index]));
+      button.dataset.roomX = String(position[0] / 100);
+      button.dataset.roomY = String(position[1] / 100);
+      button.dataset.roomContactY = String((position[1] + (contact[1] - .5) * position[4]) / 100);
+      button.dataset.roomSupport = position[5];
     }
 
     async function saveRoomPosition(item, point) {
       if (placing || destroyed) return false;
+      if (item._effect === 'bedding' || item._effect === 'curtains') {
+        roomSaveNotice = { message: item.name + '会贴合原来的' + (item._effect === 'bedding' ? '床铺。' : '窗户。'), error: false };
+        syncArrangeControls();
+        renderRoom();
+        return true;
+      }
       placing = true;
       roomSaveNotice = { message: '正在保存' + item.name + '的位置……', error: false };
       syncArrangeControls();
       try {
-        const result = typeof ledger.setRoomPosition === 'function' ? await ledger.setRoomPosition(item.id, point) : null;
+        const result = point.placeId && typeof ledger.setDisplayPlace === 'function' ? await ledger.setDisplayPlace(point.placeId, item.id) :
+          typeof ledger.setRoomPosition === 'function' ? await ledger.setRoomPosition(item.id, point) : null;
         if (destroyed) return false;
         placing = false;
         takeSnapshot(result?.snapshot);
         if (result?.ok) {
           failedRoomMove = null;
-          roomSaveNotice = { message: item.name + '的位置已保存。', error: false };
+          roomSaveNotice = { message: item.name + '的位置已保存。' + (point.placeId ? '已放稳在' + placeSurface(point.placeId).name + '，会随家具移动。' : ''), error: false };
         } else {
           failedRoomMove = { itemId: item.id, position: point };
           roomSaveNotice = { message: '摆放没有保存，原位置保留。请点「重试保存位置」，不会扣币。', error: true };
@@ -409,10 +548,13 @@
         dragging.position = point;
         button.classList.remove('is-playing');
         button.classList.add('is-dragging');
-        button.style.setProperty('--room-x', point.x * 100);
-        button.style.setProperty('--room-y', point.y * 100);
-        button.dataset.roomX = String(point.x);
-        button.dataset.roomY = String(point.y);
+        updateRoomButton(button, item, roomPlacement(item, point));
+        // Keep mounted objects on their moving tabletop without replacing the
+        // captured node or persisting a second, potentially conflicting write.
+        if (item.id === 'oak-desk' || item.id === 'brass-bedside-cabinet') cottage.querySelectorAll('.magic-room-item').forEach(child => {
+          const childItem = byId.get(child.dataset.itemId);
+          if (child !== button && smallItem(childItem) && !state.roomPositions?.[childItem.id]) updateRoomButton(child, childItem, roomPlacement(childItem));
+        });
       });
       button.addEventListener('pointerup', event => {
         const tapped = press && !press.moved;
@@ -481,7 +623,7 @@
       const place = PLACES.find(place => displayed[place.id] === String(item.id));
       const notice = placementNotice && placementNotice.itemId === String(item.id) ? placementNotice : null;
       inspector.innerHTML = '<div class="magic-inspector-main"><button type="button" class="magic-inspector-preview magic-interactive-preview" data-item-id="' + escapeHtml(item.id) + '" data-effect="' + item._effect + '" aria-label="点按' + escapeHtml(item.name) + '施展魔法">' + artMarkup(item, true) + '</button><div><h3>' + escapeHtml(item.name) + '</h3><p>' + escapeHtml(item.magic || item.description || '点按藏品，唤醒它的小魔法。') + '</p><div class="magic-inspector-actions"><button type="button" class="magic-button magic-button-small" id="magicInspectorPlay">看看小魔法</button><button type="button" class="magic-button magic-button-small" id="magicRoomArrangeItem"' + (placing || !healthy() ? ' disabled' : '') + '>布置这件藏品</button></div></div></div>' +
-        (smallItem(item) ? '<div class="magic-place-options" aria-label="选择陈列位置"><span>快速摆放' + (place ? '（现在：' + place.name + '）' : '') + '</span>' + PLACES.map(target => '<button type="button" class="magic-place-button" data-place="' + target.id + '" aria-pressed="' + (place && place.id === target.id ? 'true' : 'false') + '"' + (placing || !healthy() ? ' disabled' : '') + '>' + target.name + '</button>').join('') + '</div><p class="magic-place-note' + (notice && notice.error ? ' is-error' : '') + '" id="magicPlacementStatus" aria-live="polite">' + escapeHtml(notice && notice.message || '也可以点「布置这件藏品」自由拖动。位置会保存，不消耗银币。') + '</p>' : '<p class="magic-place-note">点「布置这件藏品」，可以把它拖到喜欢的位置；位置会保存。</p>');
+        (smallItem(item) ? '<div class="magic-place-options" aria-label="选择陈列位置"><span>快速摆放' + (place ? '（现在：' + placeSurface(place.id).name + '）' : '') + '</span>' + PLACES.map(target => '<button type="button" class="magic-place-button" data-place="' + target.id + '" aria-pressed="' + (place && place.id === target.id ? 'true' : 'false') + '"' + (placing || !healthy() ? ' disabled' : '') + '>' + placeSurface(target.id).name + '</button>').join('') + '</div><p class="magic-place-note' + (notice && notice.error ? ' is-error' : '') + '" id="magicPlacementStatus" aria-live="polite">' + escapeHtml(notice && notice.message || '也可以点「布置这件藏品」自由拖动。位置会保存，不消耗银币。') + '</p>' : '<p class="magic-place-note">点「布置这件藏品」，可以把它拖到喜欢的位置；位置会保存。</p>');
       const preview = inspector.querySelector('.magic-inspector-preview');
       tap(preview, () => playMagic(preview, item));
       tap(el('magicInspectorPlay'), () => playMagic(preview, item));
@@ -506,10 +648,10 @@
           if (destroyed) return;
           placing = false;
           takeSnapshot(result && result.snapshot);
-          placementNotice = { itemId: String(item.id), message: result && result.ok ? '位置已保存。' + item.name + '摆在' + destination.name + '。' : '摆放没有保存，原位置保留。可以重新读取账本后重试，不会扣币。', error: !(result && result.ok) };
+          placementNotice = { itemId: String(item.id), message: result && result.ok ? '位置已保存。' + item.name + '摆在' + placeSurface(destination.id).name + '。' : '摆放没有保存，原位置保留。可以重新读取账本后重试，不会扣币。', error: !(result && result.ok) };
           syncHeader();
           renderRoom();
-          if (result && result.ok) el('magicRoomMagicStatus').textContent = item.name + '已经摆在' + destination.name + '，位置已保存。';
+          if (result && result.ok) el('magicRoomMagicStatus').textContent = item.name + '已经摆在' + placeSurface(destination.id).name + '，位置已保存。';
         } catch (_) {
           if (destroyed) return;
           placing = false;

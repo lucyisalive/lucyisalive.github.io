@@ -75,14 +75,30 @@
 .magic-room-background { position: absolute; inset: 0; z-index: 0; background: #62442a url("assets/herbalist/cottage.webp") center/100% 100% no-repeat; }
 .magic-room-background::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#1b112211, transparent 60%, #17101b22); pointer-events: none; }
 .magic-room-objects { position: absolute; inset: 0; }
-.magic-room-item { position: absolute; left: calc(var(--room-x)*1%); top: calc(var(--room-y)*1%); width: max(44px, calc(var(--room-w)*1%)); aspect-ratio: 1; min-height: 44px; z-index: var(--room-z, 30); transform: translate(-50%, -50%); padding: 0; border: 0; border-radius: 20%; color: #ffe7ad; background: transparent; }
+.magic-room-item { position: absolute; left: calc(var(--room-x)*1%); top: calc(var(--room-y)*1%); width: calc(var(--room-w)*1%); height: calc(var(--room-h)*1%); min-height: 0; z-index: var(--room-z, 30); transform: translate(-50%, -50%); padding: 0; border: 0; border-radius: 20%; color: #ffe7ad; background: transparent; pointer-events: none; }
+/* The touch target can be generous without enlarging the painted furniture. */
+.magic-room-hit-area { position: absolute; left: var(--hit-x,50%); top: var(--hit-y,50%); transform: translate(-50%,-50%); width: max(var(--hit-w,100%),44px); height: max(var(--hit-h,100%),44px); border-radius: 18%; pointer-events: auto; }
+.magic-room-contact-shadow { position: absolute; left: var(--contact-x,50%); top: var(--contact-y,95%); width: var(--contact-w,70%); height: 4%; border-radius: 50%; transform: translate(-50%,-45%); background: #22140670; filter: blur(1.6px); pointer-events: none; }
+.magic-room-item[data-room-support="wall"] .magic-room-contact-shadow,
+.magic-room-item[data-room-support="bed"] .magic-room-contact-shadow,
+.magic-room-item.has-room-fit-art .magic-room-contact-shadow { display: none; }
+.magic-room-item[data-room-support="back-wall"] .magic-room-contact-shadow { height: 3%; background: #22140794; }
+.magic-room-item .magic-room-fit-art { background-size: var(--room-fit-size,100% 100%); background-position: var(--room-fit-position,center); clip-path: var(--room-fit-clip,none); }
+.magic-room-item.has-room-fit-art { border-radius: 0; clip-path: var(--room-fit-clip,none); }
+.magic-room-bed-post-restore { position: absolute; inset: 0; z-index: 4; background-image: var(--shop-art); background-size: var(--room-fit-size); background-position: var(--room-fit-position); pointer-events: none; }
+.magic-room-item.has-room-fit-art.is-playing[data-effect="curtains"] > .magic-item-art { animation: none; transform: none; }
 .magic-shop-enabled.is-arranging .magic-room-item { touch-action: none; cursor: grab; outline: 1px dashed #fff0b5ab; outline-offset: -4px; background: #ead6a009; }
 .magic-shop-enabled.is-arranging .magic-room-item.is-selected { z-index: 9000; outline: 2px solid #e9ce94; }
 .magic-shop-enabled.is-arranging .magic-room-item.is-dragging { z-index: 10000; cursor: grabbing; outline: 2px solid #fff0b5; background: #ead6a021; }
+.magic-shop-enabled.is-arranging .magic-room-objects:has(.magic-room-runes.is-selected) .magic-room-item[data-room-support="oak-desk"],
+.magic-shop-enabled.is-arranging .magic-room-objects:has(.magic-room-cupboard.is-selected) .magic-room-item[data-room-support="brass-bedside-cabinet"] { z-index: 9001; }
+.magic-shop-enabled.is-arranging .magic-room-objects:has(.magic-room-runes.is-dragging) .magic-room-item[data-room-support="oak-desk"],
+.magic-shop-enabled.is-arranging .magic-room-objects:has(.magic-room-cupboard.is-dragging) .magic-room-item[data-room-support="brass-bedside-cabinet"] { z-index: 10001; }
 .magic-shop-enabled.is-arranging .magic-room-item-name { display: block; }
-.magic-room-item .magic-item-art { filter: drop-shadow(2px 5px 3px #26152577); }
+.magic-room-item .magic-item-art { filter: drop-shadow(1px 1px 1px #36220d45); }
+.magic-room-item.has-room-fit-art .magic-item-art { filter: none; }
 .magic-room-item:focus-visible { outline-offset: -3px; border-radius: 10%; }
-.magic-room-item:hover > .magic-item-art { filter: drop-shadow(0 0 5px #ffdf8e99) drop-shadow(2px 5px 3px #26152577); }
+.magic-room-item:hover > .magic-item-art { filter: drop-shadow(0 0 3px #ffdf8e70) drop-shadow(1px 1px 1px #36220d45); }
 .magic-room-item-name { position: absolute; display: none; top: 87%; left: 50%; transform: translateX(-50%); max-width: 160px; min-width: 75px; padding: 5px 7px; border: 1px solid #bda06b80; border-radius: 5px; color: #ffeac6; background: #1b1c25ec; font-size: 11px; line-height: 1.4; white-space: nowrap; pointer-events: none; z-index: 120; }
 .magic-room-item:hover .magic-room-item-name, .magic-room-item:focus-visible .magic-room-item-name { display: block; }
 .magic-room-empty { position: absolute; z-index: 80; bottom: 8%; left: 8%; right: 8%; padding: 17px 12px; border: 1px solid #d3b17b8c; border-radius: 9px; color: #fbe8c7; text-align: center; background: #211d25d9; box-shadow: 0 5px 20px #0004; pointer-events: none; }

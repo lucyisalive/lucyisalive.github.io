@@ -1,0 +1,24 @@
+{
+  "version": "2026.12.02.1",
+  "mode": "built-in image_gen",
+  "reference": "assets/herbalist/cottage.webp",
+  "canvas": [
+    1086,
+    1448
+  ],
+  "selectedFiles": [
+    {
+      "file": "assets/shop/room-bedding-fitted.webp",
+      "original": "exec-7a0aa794-4b8a-4238-a9d8-e6d6f02a30d9.png",
+      "sha256": "b8760b8257ff5a355c1a0d66074e2aa56202d128bec125eaa7d4f5dab3c1eb7f",
+      "prompt": "Use case: precise-object-edit. Edit target: this exact existing 1086x1448 portrait wizard cottage background, the ONLY reference image. Change ONLY the textiles on the existing small wooden bed at the right. Replace its orange blanket and cream pillowcase with a fitted midnight-indigo cloth quilt and matching pillowcase embroidered with restrained antique-silver/gold crescent moons, stars and delicate botanical flourishes. CRITICAL CAMERA/GEOMETRY: use the SAME original bed mattress silhouette, pillow position, drape folds, foot-end angle, original wood headboard and two foot posts, same room perspective. The bed recedes diagonally from the foreground right footboard toward the back-left headboard. Do NOT rotate it, move it, enlarge it, add a second pillow or bed, or introduce a standalone floating blanket. Cloth fits on the real mattress and hangs only where the original orange quilt hung, with physical contact folds at the pillow and realistic mild compression, original exposed wooden footboard/posts remain visible IN FRONT OF the cloth. Render the WHOLE original scene, same 3:4 portrait frame, preserve the exact original architecture/window/stool/timber beams/floor/wall colors and light direction. Keep every pixel-sized room landmark and all outer framing in the original positions. Match the original soft hand-painted storybook brushwork, NOT sharp photoreal product photography, no glossy plastic. Gentle daylight from the upper-left window, appropriate warm diffuse color spill and soft bedding shadows on bed frame. No extra furniture, candle, desk, carpet, fireplace, people, UI, text, labels or watermark. Only the existing bed textiles change."
+    },
+    {
+      "file": "assets/shop/room-curtains-fitted.webp",
+      "original": "exec-e8d4a872-c55f-4383-9b7f-0a303e54394e.png",
+      "sha256": "51337b149f0db51ceb0ac5ad8ad97ca22468cbdec2ccf536ad4efec2c8b233ee",
+      "prompt": "Use case: precise-object-edit. Edit this exact existing 1086x1448 portrait wizard cottage background, ONLY reference. Change ONLY by installing a pair of midnight-blue soft velvet curtains around the EXISTING arched window at the left. Correct scale and real architecture: wooden arched outer window frame bounding box approximately x132..343,y281..549; windowsill x129..356,y531..561. Curtain rail supported by two small antique brass wall brackets near x112 and x367 at y274, curtain textile extends gently to y593. Two open hanging panels with subtle silver star embroidery, secured with antique gold tiebacks around y463, leaving the existing mountain/forest view, round-top opening and sunlight unobstructed in the center. Curtain folds hang with gravity, brush-painted in the original warm storybook style and light from the actual window, diffuse contact shadows on plaster wall. Keep the SAME camera, perspective, all architectural landmarks and original bed orange blanket. Render WHOLE scene at original 1086x1448 3:4 portrait framing, NO added furniture, text, UI, people. Do NOT move or enlarge window, change wall floor or beams, obscure sill or rotate camera; preserve the existing room positions. Curtains should feel sewn for this narrow arched window, modest in width, not a stage curtain or modern photo product. Everything except fitted curtains remains identical."
+    }
+  ],
+  "conversion": "PNG to lossless WEBP only, exact decoded RGB equality verified; no raster cropping, painting, background removal or compositing. Room display uses native CSS registered crops; shop portraits stay unchanged."
+}

@@ -112,18 +112,22 @@ async function run() {
     await pause(100);
     check(await evaluate('dragOriginalNode===document.querySelector(".magic-room-item[data-item-id=little-fireplace]")&&dragOriginalNode.classList.contains("is-dragging")'), 'A remote purchase and reward preserve the current drag capture node');
     await touch('touchEnd');
-    await until(() => evaluate('fixtureLedger.snapshot().roomPositions["little-fireplace"]?.x===.54'), 'touch position committed');
+    await until(() => evaluate('Boolean(fixtureLedger.snapshot().roomPositions["little-fireplace"])&&document.querySelector(".magic-room-item[data-item-id=little-fireplace]").dataset.roomSupport==="back-wall"'), 'touch position committed against the wall');
+    check(await evaluate('(()=>{const p=fixtureLedger.snapshot().roomPositions["little-fireplace"];return Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1})()'), 'Wall fitting commits valid normalized coordinates');
     check(await evaluate('Math.abs(document.querySelector(".magic-house-content").scrollTop-' + scrollBeforeDrag + ')<2'), 'Dragging an object does not scroll the room');
     check(await evaluate('!document.querySelector(".magic-room-item[data-item-id=little-fireplace]").classList.contains("is-playing")'), 'Finishing a drag does not trigger its magic');
     check(await evaluate('fixtureLedger.snapshot().balance===' + (originalBalance + 3 - 60) + '&&fixtureLedger.snapshot().owned.length===5'), 'Position write preserves the concurrent reward and purchase');
     // Mouse drag of a small object through actual input events.
     source = await rect('.magic-room-item[data-item-id="brass-candlestick"]');
-    const targetMouse = { x: stage.x + stage.width * .36, y: stage.y + stage.height * .47 };
+    const mouseRevision = await evaluate('fixtureLedger.snapshot().revision');
+    const deskSurface = await rect('.magic-room-item[data-item-id="oak-desk"]');
+    // Measured desk surface (53%,26.5%) and candle alpha foot (51%,94.7%).
+    const targetMouse = { x: deskSurface.x + deskSurface.width * .53 - source.width * .01, y: deskSurface.y + deskSurface.height * .265 - source.height * .447 };
     await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: source.cx, y: source.cy, button: 'left', clickCount: 1 });
     for (let n = 1; n <= 10; n++) await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: source.cx + (targetMouse.x - source.cx) * n / 10, y: source.cy + (targetMouse.y - source.cy) * n / 10, button: 'left', buttons: 1 });
     await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: targetMouse.x, y: targetMouse.y, button: 'left', clickCount: 1 });
-    await until(() => evaluate('fixtureLedger.snapshot().roomPositions["brass-candlestick"]?.x===.36'), 'mouse candle position');
-    check(true, 'Mouse drag saves a small object as normalized coordinates');
+    await until(() => evaluate('fixtureLedger.snapshot().revision>' + mouseRevision), 'mouse candle placement committed');
+    check(await evaluate('["window","oak-desk","brass-bedside-cabinet"].includes(document.querySelector(".magic-room-item[data-item-id=brass-candlestick]").dataset.roomSupport)'), 'Mouse drag saves a small object on a real supporting surface');
     source = await rect('.magic-room-item[data-item-id="wizard-cat"]');
     const petTarget = { x: stage.x + stage.width * .76, y: stage.y + stage.height * .83 };
     await touch('touchStart', source.cx, source.cy);
@@ -132,16 +136,16 @@ async function run() {
     await until(() => evaluate('fixtureLedger.snapshot().roomPositions["wizard-cat"]?.x===.76'), 'pet position');
     check(true, 'A purchased pet can also be dragged and saved');
     // A canceled pointer returns without writing.
-    const saved = await evaluate('JSON.stringify(fixtureLedger.snapshot().roomPositions)');
+    const saved = await evaluate('JSON.stringify({positions:fixtureLedger.snapshot().roomPositions,places:fixtureLedger.snapshot().displayPlaces})');
     source = await rect('.magic-room-item[data-item-id="brass-candlestick"]');
     await touch('touchStart', source.cx, source.cy); await touch('touchMove', source.cx + 35, source.cy + 40); await touch('touchCancel'); await pause(80);
-    check(await evaluate('JSON.stringify(fixtureLedger.snapshot().roomPositions)===' + JSON.stringify(saved)), 'Canceled touch drag leaves committed positions intact');
+    check(await evaluate('JSON.stringify({positions:fixtureLedger.snapshot().roomPositions,places:fixtureLedger.snapshot().displayPlaces})===' + JSON.stringify(saved)), 'Canceled touch drag leaves committed positions intact');
     // Force a transaction failure, then retry through the offered UI.
     await evaluate('window.originalTransaction=IDBDatabase.prototype.transaction;IDBDatabase.prototype.transaction=function(){throw new DOMException("synthetic quota","QuotaExceededError")}');
     source = await rect('.magic-room-item[data-item-id="brass-candlestick"]');
     await touch('touchStart', source.cx, source.cy); await touch('touchMove', source.cx + 35, source.cy + 40); await touch('touchEnd');
     await until(() => evaluate('document.getElementById("magicRoomPositionStatus").classList.contains("is-error")'), 'visible failed position save');
-    check(await evaluate('JSON.stringify(fixtureLedger.snapshot().roomPositions)===' + JSON.stringify(saved)), 'A failed placement restores the previous committed position');
+    check(await evaluate('JSON.stringify({positions:fixtureLedger.snapshot().roomPositions,places:fixtureLedger.snapshot().displayPlaces})===' + JSON.stringify(saved)), 'A failed placement restores the previous committed position');
     await evaluate('IDBDatabase.prototype.transaction=originalTransaction');
     await tap('#magicRoomPositionRetry');
     await until(() => evaluate('!document.getElementById("magicRoomPositionStatus").classList.contains("is-error")'), 'position retry succeeds');
@@ -154,13 +158,14 @@ async function run() {
     await tap('#magicRoomArrange');
     await tap('.magic-room-item[data-item-id="little-fireplace"]');
     check(await evaluate('document.querySelector(".magic-room-item[data-item-id=little-fireplace]").classList.contains("is-playing")'), 'After finishing arrangement, a touch tap still plays magic');
-    const persisted = await evaluate('JSON.stringify(fixtureLedger.snapshot().roomPositions)');
+    const renderedPlacement = await evaluate('(()=>{const e=document.querySelector(".magic-room-item[data-item-id=little-fireplace]"),r=e.getBoundingClientRect(),s=document.getElementById("magicRoomStage").getBoundingClientRect();return{x:(r.x+r.width/2-s.x)/s.width,y:(r.y+r.height/2-s.y)/s.height}})()');
+    const persisted = await evaluate('JSON.stringify({positions:fixtureLedger.snapshot().roomPositions,places:fixtureLedger.snapshot().displayPlaces})');
     await send('Page.reload'); await until(() => evaluate('window.fixtureReady ? Promise.resolve(fixtureReady).then(()=>document.querySelector("dialog").dataset.shopReady==="true") : false'), 'reload');
-    check(await evaluate('JSON.stringify(fixtureLedger.snapshot().roomPositions)===' + JSON.stringify(persisted)), 'Refresh preserves freely arranged positions');
+    check(await evaluate('JSON.stringify({positions:fixtureLedger.snapshot().roomPositions,places:fixtureLedger.snapshot().displayPlaces})===' + JSON.stringify(persisted)), 'Refresh preserves freely arranged positions');
     for (const [name, width, height] of [['iPad竖屏', 820, 1180], ['iPad横屏', 1180, 820], ['手机', 390, 844]]) {
       await viewport(width, height);
       const position = await evaluate('(()=>{const e=document.querySelector(".magic-room-item[data-item-id=little-fireplace]"),r=e.getBoundingClientRect(),s=document.getElementById("magicRoomStage").getBoundingClientRect();return{x:(r.x+r.width/2-s.x)/s.width,y:(r.y+r.height/2-s.y)/s.height}})()');
-      check(Math.abs(position.x - .54) < .001 && Math.abs(position.y - .70) < .001, name + ' keeps the same normalized furniture position', position);
+      check(Math.abs(position.x - renderedPlacement.x) < .003 && Math.abs(position.y - renderedPlacement.y) < .003, name + ' keeps the same relative fitted furniture position', position);
       await screenshot('房间拖放_' + name);
     }
     check(await evaluate('blockedTouchMoves===0'), 'Native dialog touch moves never reach the writing page scroll blocker');
