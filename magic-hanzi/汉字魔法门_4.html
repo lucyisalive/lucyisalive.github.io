@@ -3,7 +3,7 @@
 <html lang="zh">
 <head>
 <meta charset="UTF-8">
-<meta name="game-version" content="2026.12.07.2">
+<meta name="game-version" content="2026.12.07.3">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>魔法闯关汉字游戏</title>
 <style data-source="game-feedback.css">
@@ -5871,7 +5871,7 @@ body[data-herb-mode="playing"].herb-writing .seed-grain-action { display: none !
         </details>
       </div>
     </section>
-    <p class="hint-text" id="gameVersion">版本 2026.12.07.2</p>
+    <p class="hint-text" id="gameVersion">版本 2026.12.07.3</p>
   </div>
 </div>
 
@@ -17151,7 +17151,7 @@ function defaultBank(){
 // set — the change would reach nobody who actually uses the game.
 const BANK_VERSION = 5;
 const ROUND_GOAL = 10;
-const GAME_VERSION = '2026.12.07.2';
+const GAME_VERSION = '2026.12.07.3';
 
 let state = {
   bank: defaultBank(),
@@ -20388,6 +20388,15 @@ function enqueueParentItems(items, options = {}){
   latest.forEach(p => {
     let item = state.bank.find(b => b.char === p.char);
     if(!item){ item = newBankItem(p.char, p.pinyin, p.word); state.bank.push(item); }
+    const previous = state.priorityQueue.find(request => request.char === p.char);
+    if(!options.relearn && previous?.relearn && !previous.cancelledDay && !isMastered(item) &&
+        previous.relearnStart?.day === item.relearnStart?.day &&
+        previous.relearnStart?.at === item.relearnStart?.at){
+      // Changing a cue word must not turn an unfinished three-day cycle into
+      // a one-off request, or restart the days the child has already earned.
+      p.relearn = true;
+      p.relearnStart = item.relearnStart;
+    }
     const sameWord = item.word === p.word;
     item.pinyin = p.pinyin;
     item.word = p.word;

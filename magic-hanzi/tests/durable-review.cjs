@@ -326,3 +326,23 @@ console.log('Durable review: carried tasks, legacy closure, oldest-due protectio
   assert.equal(s.context.pickNextChar().char, '石');
   assert.equal(s.context.pickNextChar().char, '猴', 'The third protected slot ages an unstarted carried task from its request date');
 }
+
+// Updating a word during relearning preserves the ongoing cycle and earned day.
+{
+  const s = sandbox([item('猴', {lastSeen:'2026-11-23', passedDays:['2026-11-23']})]);
+  s.enqueue([{char:'猴', pinyin:'hóu', word:'猴子'}], {relearn:true});
+  s.context.currentParentRequestId = s.context.state.priorityQueue[0].requestId;
+  s.pass('猴');
+  const start = clone(s.value('猴').relearnStart);
+  assert.equal(s.stars('猴'), 1);
+  s.enqueue([{char:'猴', pinyin:'hóu', word:'猴王'}]);
+  assert.equal(s.context.state.priorityQueue[0].relearn, true);
+  assert.deepEqual(clone(s.value('猴').relearnStart), start);
+  assert.equal(s.stars('猴'), 1);
+  s.context.currentParentRequestId = s.context.state.priorityQueue[0].requestId;
+  s.pass('猴');
+  assert.equal(s.stars('猴'), 1, 'Same-day requeue does not add a second day');
+  s.day('2026-12-08');
+  assert.equal(s.context.nextParentPriority().word, '猴王');
+  assert.deepEqual(clone(s.context.nextParentPriority().relearnStart), start);
+}
