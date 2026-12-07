@@ -117,6 +117,55 @@ const noMetadata = run(8, 20, unknown);
 assert.equal(new Set(noMetadata.sequence.slice(0, 4)).size, 4);
 assert.equal(noMetadata.session.byDifficulty.unknown, 20);
 
+// A fresh session must not hard-exclude a parent's unclassified character in
+// favour of a textbook character. These are the catalogue fields of the real
+// 猴/锋 pair that exposed the problem; eligibility/age is owned by the caller.
+const samePriorityPair = [
+  { char: '猴', box: 2 },
+  { char: '锋', box: 2, strokeCount: 12, structure: '左右' },
+];
+const firstPicks = { 猴: 0, 锋: 0 };
+for (let seed = 1; seed <= 1000; seed++) {
+  const { sequence } = run(seed, 2, samePriorityPair);
+  firstPicks[sequence[0].char]++;
+  assert.equal(new Set(sequence).size, 2, 'Both equally-prioritized characters must get a turn');
+}
+assert.ok(firstPicks.猴 >= 350 && firstPicks.猴 <= 650,
+  'Missing catalogue data must retain a fair first-question opportunity across sessions');
+assert.ok(firstPicks.锋 >= 350 && firstPicks.锋 <= 650);
+
+// Missing either field counts too. Category preference must never keep these
+// items behind a repeated known item; returned values remain caller-owned data.
+const partialMetadata = [
+  { char: '峻', strokeCount: 10 },
+  { char: '煌', structure: '左右' },
+  { char: '庞', strokeCount: 0, structure: '半包围' },
+  { char: '爽', strokeCount: 11, structure: '  ' },
+];
+const mixedMetadata = [...richPool, samePriorityPair[0], ...partialMetadata];
+const mixedBefore = JSON.stringify(mixedMetadata);
+for (const random of [seeded(19), () => 0, () => 1, () => NaN]) {
+  const mixedSession = selector.createSession(random);
+  const counts = new Map();
+  for (let i = 0; i < mixedMetadata.length * 3; i++) {
+    const selected = selector.choose(mixedMetadata, mixedSession);
+    assert.ok(mixedMetadata.includes(selected));
+    counts.set(selected.char, (counts.get(selected.char) || 0) + 1);
+    const served = mixedMetadata.map(item => counts.get(item.char) || 0);
+    assert.ok(Math.max(...served) - Math.min(...served) <= 1,
+      'Known and incomplete catalogue entries must share the same no-repeat fairness');
+  }
+  assert.equal(counts.size, mixedMetadata.length);
+  assert.ok([...counts.values()].every(count => count === 3));
+}
+assert.equal(JSON.stringify(mixedMetadata), mixedBefore);
+
+// An incomplete parent-priority item already served must not receive a lottery
+// ticket ahead of an unserved textbook item, even with an extreme random source.
+const mixedPrioritySession = selector.createSession(() => 0);
+selector.record(mixedPrioritySession, samePriorityPair[0]);
+assert.equal(selector.choose(samePriorityPair, mixedPrioritySession), samePriorityPair[1]);
+
 // Threshold boundaries and an empty/invalid candidate pool have explicit behavior.
 const boundaries = selector.createSession(seeded(1));
 [6, 7, 12, 13].forEach((strokeCount, i) => selector.record(boundaries, { char: chars[i], strokeCount }));

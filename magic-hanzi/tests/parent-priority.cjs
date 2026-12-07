@@ -247,8 +247,8 @@ next(); assert.equal(current().char, '龙'); answer(true);
 clockTime = nextMorning;
 next(); assert.equal(current().char, '龙', 'Next-day review survives an overnight tab that has already shown the word');
 
-// Older one- and two-star saves still get next-day priority over fresh words
-// and other due reviews, behind explicit same-day parent requests.
+// Older saves become due the next day even with a legacy longer interval.
+// Among due work, an older waiting date wins; normal fresh slots still exist.
 for (const [interval, outcome, box, dates] of [
   [4, 'first-try', 2, [TODAY]], [2, 'retest-pass', 1, [TODAY]],
   [7, 'first-try', 3, ['2026-10-29', TODAY]],
@@ -261,11 +261,11 @@ for (const [interval, outcome, box, dates] of [
   clockTime = nextMorning;
   enqueueChars('林');
   next(); assert.equal(current().char, '林', 'The parent request is still the first question'); answer(true);
-  next(); assert.equal(current().char, '龙', `A legacy ${interval}-day save is due before other ordinary questions`);
+  next(); assert.equal(current().char, '山', 'A fresh slot follows the first parent question');
   answer(true);
-  next(); assert.equal(current().char, '海', 'After the next-day review, the usual review slot still works');
+  next(); assert.equal(current().char, '海', 'The earliest due date wins regardless of box');
   answer(true);
-  next(); assert.equal(current().char, '山');
+  next(); assert.equal(current().char, '龙', `A legacy ${interval}-day save is still due after the older review`);
 }
 
 // A valid miss retires current stars immediately, while earlier formal passes
@@ -357,7 +357,7 @@ assert.doesNotMatch(context.queueList.innerHTML, /今天已完成/);
 const parkedRequest = queue()[0].requestId;
 const originalPassDays = bankItem(stuckChar).passedDays;
 handlers.get(taught.id)();
-assert.equal(priority().requestId, parkedRequest);
+assert.notEqual(priority().requestId, parkedRequest, 'Returning a completed request creates a fresh identity safe from stale sync');
 assert.equal(queue()[0].completedDay, null);
 assert.deepEqual(bankItem(stuckChar).passedDays, originalPassDays);
 assert.equal(bankItem(stuckChar).wrongToday, 0);
@@ -438,13 +438,12 @@ answer(true); assert.equal(queue()[0].completedDay, null);
 next(); assert.equal(run('currentMode'), 'free'); assert.equal(run('currentParentRequestId'), newRetestRequest);
 answer(true); assert.equal(queue()[0].completedDay, TODAY);
 
-// Refresh repeats only unfinished requests; new days stop yesterday's priority
-// without deleting the bank entry or its learned history.
+// Refresh and a new calendar day both preserve unfinished parent work.
 reset(); enqueueChars('龙山'); next(); answer(true);
 const refreshed = plain('state'); reset(refreshed);
 assert.equal(priority().char, '山');
 clockTime = new Date(2026, 10, 3, 12).getTime();
-assert.equal(priority(), null);
+assert.equal(priority().char, '山');
 assert.ok(bankItem('龙').history.length > 0);
 assert.ok(bankItem('山').fromParent);
 reset();

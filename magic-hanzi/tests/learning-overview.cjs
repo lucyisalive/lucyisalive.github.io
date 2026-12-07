@@ -86,7 +86,7 @@ async function checkPendingPriority(){
     priorityQueue:[
       {char:'荷', pinyin:'hé', addedDay:today},
       {char:'犬', pinyin:'quǎn', addedDay:today},
-      {char:'夕', pinyin:'xī', addedDay:today, completedDay:today},
+      {char:'夕', pinyin:'xī', addedDay:thirdDay, completedDay:today},
       {char:'月', pinyin:'yuè', addedDay:thirdDay},
       {char:'固', pinyin:'gù', addedDay:today},
     ],
@@ -109,22 +109,24 @@ async function checkPendingPriority(){
     assert.deepEqual(rows.filter(row => row[2].includes('>今日优先</span>')).map(row => row[1]), [...priorities]);
     assert.deepEqual(JSON.parse(page.run('JSON.stringify(state.bank.map(item => item.char))')), bankOrder);
   };
-  assertOrder('犬固', '页敲荷夕月栽');
+  assertOrder('犬月固', '页敲荷夕栽');
 
   page.ids.get('queueList').appendChild(deleteRequest);
   page.ids.get('batchInput').value = '栽树的栽 zāi，敲门的敲 qiāo';
   page.tap('batchAddBtn');
-  assertOrder('栽敲犬固', '页荷夕月');
+  assertOrder('栽敲犬月固', '页荷夕');
   deleteRequest.remove();
   deleteRequest.dispatch('pointerup');
-  assertOrder('敲犬固', '页荷夕月栽');
+  assertOrder('敲犬月固', '页荷夕栽');
   taught.remove();
   taught.dispatch('pointerup');
-  assertOrder('敲荷犬固', '页夕月栽');
+  assertOrder('敲荷犬月固', '页夕栽');
 
   page.advance(24 * 60 * 60 * 1000);
   page.tap('settingsBtn');
-  assertOrder('', bankOrder);
+  assertOrder('敲荷犬月固', '页夕栽');
+  assert.equal(page.run("parentPriorityEntries().some(request => request.char === '夕')"), false,
+    'A task completed on a later calendar day remains complete after another rollover');
 }
 
 async function checkAutomaticSentences(){
@@ -157,7 +159,7 @@ async function checkTodayLearning(){
     priorityQueue:[
       {char:'荷', pinyin:'hé', word:'荷花', addedDay:today},
       {char:'花', pinyin:'huā', word:'荷花', addedDay:today, completedDay:today},
-      {char:'理', pinyin:'lǐ', addedDay:thirdDay},
+      {char:'理', pinyin:'lǐ', addedDay:firstDay, completedDay:thirdDay},
     ],
     bank:initialSave.bank.map(item => {
       if(item.char === '花') return {...item, passedDays:[firstDay, today, today]};
@@ -193,9 +195,91 @@ async function checkTodayLearning(){
 
   page.advance(24 * 60 * 60 * 1000);
   page.tap('settingsBtn');
-  expectToday(0, 0, 5, '今天还没有家长安排的字');
+  expectToday(0, 0, 5, '家长安排 1 个字 · 已完成 0 个 · 剩余 1 个');
+  assert.deepEqual(Array.from(page.run('parentPriorityEntries().map(request => request.char)')), ['荷'],
+    'Yesterday’s unfinished task carries forward, while both completed requests stay complete');
 }
 
-Promise.resolve().then(checkOverview).then(checkPendingPriority).then(checkAutomaticSentences).then(checkTodayLearning).then(() => {
-  console.log('Learning overview: today’s passes and parent plan, pending priority order, distinct-day progress, and automatic offline sentences passed.');
+async function checkRelearnCheckbox(){
+  const oldDays = [firstDay, secondDay, thirdDay];
+  const oldHistory = oldDays.map(day => ({day, outcome:'first-try'}));
+  const page = environment({initialSave:{
+    bankVersion:5, dailyCount:10, scenesUnlocked:0, priorityQueue:[],
+    bank:[
+      {char:'固', pinyin:'gù', word:'牢固', fromParent:true, box:4, interval:14,
+        lastSeen:thirdDay, history:oldHistory, passedDays:oldDays, wrongToday:0},
+      {char:'犬', pinyin:'quǎn', word:'犬牙', box:1, interval:0, lastSeen:null, history:[], passedDays:[]},
+    ],
+  }});
+  await flush();
+  page.tap('settingsBtn');
+  openDetails(page, 'learningPendingDetails');
+  openDetails(page, 'learningActiveDetails');
+  openDetails(page, 'learningMemoryDetails');
+  const readItem = () => JSON.parse(page.run("JSON.stringify(state.bank.find(item => item.char === '固'))"));
+  assert.equal(page.ids.get('learningMemoryCount').textContent, '1 字');
+  assert.equal(page.run("masteryDays(state.bank.find(item => item.char === '固')).length"), 3);
+
+  const checkbox = page.ids.get('batchRelearn');
+  assert.equal(checkbox.tagName, 'INPUT', 'Exercise the actual rendered relearn checkbox');
+  checkbox.checked = true;
+  page.ids.get('batchInput').value = '牢固的固 gù';
+  page.tap('batchAddBtn');
+
+  const readded = readItem();
+  assert.deepEqual(readded.history, oldHistory, 'An explicit school-error report preserves past practice evidence');
+  assert.deepEqual(readded.passedDays, oldDays, 'Old formal pass dates remain historical evidence');
+  assert.equal(readded.masteryReset, undefined, 'Relearning does not invent an in-game wrong verdict');
+  assert.equal(readded.wrongToday, 0);
+  assert.equal(readded.relearnStart.day, today);
+  assert.ok(Number.isSafeInteger(readded.relearnStart.at));
+  assert.equal(page.run("masteryDays(state.bank.find(item => item.char === '固')).length"), 0);
+  assert.equal(page.ids.get('learningMemoryCount').textContent, '0 字');
+  assert.match(page.ids.get('learningPendingList').innerHTML, /<b>固<\/b>/u);
+  assert.match(page.ids.get('queueList').innerHTML, /待完成，跨日保留 · 重新巩固 0\/3 天/u);
+  assert.match(page.ids.get('batchMsg').textContent, /重新巩固三个不同日子/u);
+  assert.equal(page.run("state.priorityQueue[0].relearn"), true);
+  assert.deepEqual(JSON.parse(page.run('JSON.stringify(state.priorityQueue[0].relearnStart)')), readded.relearnStart);
+
+  page.tap('closePanelBtn');
+  assert.equal(page.run('currentItem.char'), '固');
+  page.run('handleAttemptResult(true)');
+  page.tap('settingsBtn');
+  assert.equal(page.run("masteryDays(state.bank.find(item => item.char === '固')).length"), 1);
+  assert.equal(page.ids.get('todayParentPlan').textContent, '家长安排 1 个字 · 已完成 1 个 · 剩余 0 个');
+  assert.match(page.ids.get('queueList').innerHTML, /今天已完成，明天继续 · 重新巩固 1\/3 天/u);
+  assert.equal(page.run('parentPriorityEntries().length'), 0, 'Do not repeat the completed relearn task on the same day');
+  assert.deepEqual(readItem().history, [...oldHistory, {day:today, outcome:'first-try'}]);
+
+  for(let stars = 1; stars < 3; stars++){
+    page.advance(24 * 60 * 60 * 1000);
+    page.tap('settingsBtn');
+    assert.equal(page.ids.get('todayParentPlan').textContent, '家长安排 1 个字 · 已完成 0 个 · 剩余 1 个');
+    assert.match(page.ids.get('queueList').innerHTML,
+      new RegExp('待完成，跨日保留 · 重新巩固 ' + stars + '/3 天', 'u'));
+    assert.equal(page.run('nextParentPriority().char'), '固', 'The same relearn request resumes on each new day');
+    page.tap('closePanelBtn');
+    page.tap('continueBtn');
+    assert.equal(page.run('currentItem.char'), '固');
+    page.run('handleAttemptResult(true)');
+    page.tap('settingsBtn');
+    assert.equal(page.run("masteryDays(state.bank.find(item => item.char === '固')).length"), stars + 1);
+    assert.equal(page.run('parentPriorityEntries().length'), 0);
+  }
+  assert.equal(page.ids.get('learningMemoryCount').textContent, '1 字');
+  assert.match(page.ids.get('queueList').innerHTML, /今天已完成 · 重新巩固 3\/3 天/u);
+  assert.doesNotMatch(page.ids.get('queueList').innerHTML, /明天继续/u);
+  page.advance(24 * 60 * 60 * 1000);
+  page.tap('settingsBtn');
+  assert.equal(page.ids.get('todayParentPlan').textContent, '没有待完成的家长安排');
+  assert.equal(page.run('parentPriorityEntries().length'), 0);
+  assert.doesNotMatch(page.ids.get('queueList').innerHTML, /重新巩固/u);
+  assert.deepEqual(readItem().history.slice(0, oldHistory.length), oldHistory);
+  assert.deepEqual(readItem().passedDays.slice(0, oldDays.length), oldDays);
+  await flush();
+}
+
+Promise.resolve().then(checkOverview).then(checkPendingPriority).then(checkAutomaticSentences).then(checkTodayLearning)
+  .then(checkRelearnCheckbox).then(() => {
+  console.log('Learning overview: carried parent work, completed-task persistence, relearn checkbox and three-day lifecycle, distinct-day progress, and offline sentences passed.');
 }).catch(error => { console.error(error); process.exitCode = 1; });

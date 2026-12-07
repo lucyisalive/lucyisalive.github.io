@@ -9,7 +9,8 @@
   const PARENT_FIELDS = ['fromParent', 'pinyin', 'word', 'sentence', 'retired'];
   const BANK_FIELDS = ['char', ...SCHEDULE_FIELDS, ...RETRY_FIELDS, ...PARENT_FIELDS,
     'structure', 'strokeCount', 'curriculumId', 'unit', 'lesson'];
-  const REQUEST_FIELDS = ['char', 'pinyin', 'word', 'sentence', 'requestId', 'addedDay', 'completedDay'];
+  const REQUEST_FIELDS = ['char', 'pinyin', 'word', 'sentence', 'requestId', 'addedDay', 'completedDay',
+    'requestedAt', 'relearn', 'cancelledDay', 'cancelledAt'];
   const SESSION_FIELDS = ['version', 'day', 'roundId', 'passedCount', 'completed', 'sceneAwarded'];
 
   function pick(record, fields) {
@@ -27,12 +28,16 @@
 
   function mergeMastery(oldItem, newItem) {
     const result = {};
-    const oldReset = masteryMark(oldItem?.masteryReset);
-    const newReset = masteryMark(newItem?.masteryReset);
-    const reset = !oldReset || (newReset &&
-      (newReset.day > oldReset.day || (newReset.day === oldReset.day && newReset.at > oldReset.at)))
-      ? newReset : oldReset;
-    if (reset) result.masteryReset = reset;
+    // A parent's report starts another learning cycle without manufacturing a
+    // game-graded mistake. Each kind of evidence advances independently.
+    for (const field of ['masteryReset', 'relearnStart']) {
+      const oldMark = masteryMark(oldItem?.[field]);
+      const newMark = masteryMark(newItem?.[field]);
+      const mark = !oldMark || (newMark &&
+        (newMark.day > oldMark.day || (newMark.day === oldMark.day && newMark.at > oldMark.at)))
+        ? newMark : oldMark;
+      if (mark) result[field] = mark;
+    }
 
     const oldPasses = oldItem?.masteryPassTimes;
     const newPasses = newItem?.masteryPassTimes;
@@ -58,8 +63,30 @@
 
   function projectRequest(request) {
     const projected = pick(request, REQUEST_FIELDS);
+    const start = masteryMark(request.relearnStart);
+    if (start) projected.relearnStart = start;
     if (Array.isArray(request.alts)) projected.alts = [...request.alts];
     return projected;
+  }
+
+  function requestTime(request) {
+    if (Number.isSafeInteger(request?.requestedAt) && request.requestedAt >= 0) return request.requestedAt;
+    // Pre-upgrade IDs use Date.now().toString(36) + '-' + randomness.
+    // Require a plausible millisecond epoch, so old human-readable IDs such
+    // as 'legacy-...' or 'old-moon' do not become invented request times.
+    const encoded = /^([0-9a-z]+)-/i.exec(request?.requestId || '');
+    const at = encoded ? Number.parseInt(encoded[1], 36) : 0;
+    return Number.isSafeInteger(at) && at >= 946684800000 ? at : 0;
+  }
+
+  function compareRequests(left, right) {
+    const dateOrder = (left?.addedDay || '').localeCompare(right?.addedDay || '');
+    if (dateOrder) return dateOrder;
+    const timeOrder = requestTime(left) - requestTime(right);
+    if (timeOrder) return timeOrder;
+    // Resolve a real same-millisecond collision consistently across devices.
+    // Undated legacy requests retain their existing stable queue order.
+    return requestTime(left) ? (left?.requestId || '').localeCompare(right?.requestId || '') : 0;
   }
 
   function learningRecord(state, legacy) {
@@ -122,7 +149,7 @@
   function mergeBankItem(oldItem, newItem, oldRequest, newRequest) {
     const schedule = (newItem.lastSeen || '') > (oldItem.lastSeen || '') ? newItem : oldItem;
     const retries = retryDate(newItem) > retryDate(oldItem) ? newItem : oldItem;
-    const newerRequest = (newRequest?.addedDay || '') > (oldRequest?.addedDay || '');
+    const newerRequest = compareRequests(newRequest, oldRequest) > 0;
     const parent = newItem.fromParent && (!oldItem.fromParent || newerRequest) ? newItem : oldItem;
     const other = parent === oldItem ? newItem : oldItem;
     const parentFields = pick(parent, PARENT_FIELDS);
@@ -150,9 +177,10 @@
 
   function mergeRequests(oldQueue, newQueue) {
     const byChar = new Map();
-    // Stable sorting gives the old queue priority on the same date, retaining
-    // each source's order within its batch.
-    const ordered = [...oldQueue, ...newQueue].sort((a, b) => (b.addedDay || '').localeCompare(a.addedDay || ''));
+    // Keep batch order for different characters. A newer request for the same
+    // character wins even when an older device supplies the first queue.
+    const ordered = [...oldQueue, ...newQueue].sort((a, b) =>
+      (b.addedDay || '').localeCompare(a.addedDay || '') || requestTime(b) - requestTime(a));
     for (const request of ordered) {
       const selected = byChar.get(request.char);
       if (!selected) byChar.set(request.char, request);
@@ -161,10 +189,26 @@
         if ((request.completedDay || '') > (selected.completedDay || '')) {
           combined = { ...combined, completedDay: request.completedDay };
         }
+        // Completion and cancellation are monotone evidence for this exact
+        // request. Missing fields from an older client cannot reopen it.
+        const cancellationOrder = (request.cancelledDay || '').localeCompare(selected.cancelledDay || '') ||
+          (request.cancelledAt || 0) - (selected.cancelledAt || 0);
+        if (cancellationOrder > 0) {
+          combined = { ...combined, ...pick(request, ['cancelledDay', 'cancelledAt']) };
+        }
+        if (Number.isSafeInteger(request.requestedAt) &&
+            (!Number.isSafeInteger(selected.requestedAt) || request.requestedAt > selected.requestedAt)) {
+          combined = { ...combined, requestedAt: request.requestedAt };
+        }
+        if (request.relearn === true && selected.relearn !== true) combined = { ...combined, relearn: true };
+        const start = mergeMastery({relearnStart:selected.relearnStart}, {relearnStart:request.relearnStart}).relearnStart;
+        if (start) combined = { ...combined, relearnStart: start };
         if (!hasSentence(selected) && hasSentence(request) && sameSentenceTarget(selected, request)) {
           combined = { ...combined, sentence: request.sentence };
         }
         if (combined !== selected) byChar.set(request.char, combined);
+      } else if (compareRequests(request, selected) > 0) {
+        byChar.set(request.char, request);
       }
     }
     return [...byChar.values()];
@@ -307,5 +351,5 @@
     return { read, save };
   }
 
-  return { mergeLearning, mergeMastery, learningRecord, storyRecord, assemble, createProgressStore };
+  return { mergeLearning, mergeMastery, mergeRequests, learningRecord, storyRecord, assemble, createProgressStore };
 });

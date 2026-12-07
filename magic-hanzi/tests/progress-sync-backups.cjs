@@ -348,7 +348,11 @@ async function masteryCodec() {
   char.passedDays = [older, today];
   char.history = [{ day: older, outcome: 'first-try' }, { day: today, outcome: 'retest-pass' }];
   char.masteryReset = { day: today, at: 80, rawInk: 'synthetic ignored field' };
+  char.relearnStart = { day: today, at: 90, rawInk: 'synthetic ignored field' };
   char.masteryPassTimes = [{ day: today, at: 100 }, { day: older, at: 75 }, { day: today, at: 70 }];
+  state.priorityQueue = [{ char:'敢', word:'勇敢', pinyin:'gǎn', requestId:'synthetic-relearn',
+    addedDay:today, requestedAt:90, relearn:true, relearnStart:{day:today, at:90},
+    completedDay:today, cancelledDay:today, cancelledAt:120 }];
 
   const author = device(server, state, storage());
   assert.equal((await author.client.createPasswordFamily(PASSWORD)).kind, 'synced');
@@ -358,15 +362,28 @@ async function masteryCodec() {
   assert.deepEqual(remote.passedDays, char.passedDays);
   assert.deepEqual(remote.history, char.history);
   assert.deepEqual(remote.masteryReset, { day: today, at: 80 });
+  assert.deepEqual(remote.relearnStart, { day: today, at: 90 });
   assert.deepEqual(remote.masteryPassTimes, [{ day: older, at: 75 }, { day: today, at: 100 }]);
+  assert.deepEqual(reader.value().priorityQueue, state.priorityQueue,
+    'Encrypted same-family sync retains relearning, same-day ordering, completion and cancellation');
   assert.deepEqual(server.calls, ['GET', 'PATCH', 'GET']);
 
   for (const invalid of [
     { masteryReset: { day: '2026-02-30', at: 1 } },
     { masteryReset: { day: today, at: -1 } },
+    { relearnStart: { day: '2026-02-30', at: 1 } },
+    { relearnStart: { day: today, at: -1 } },
     { masteryPassTimes: [{ day: today, at: Number.MAX_SAFE_INTEGER + 1 }] },
   ]) {
     const malformed = { ...state, bank: [{ ...char, ...invalid }] };
+    const rejected = device(server, malformed, storage());
+    assert.equal((await rejected.client.joinPasswordFamily(PASSWORD)).kind, 'error');
+  }
+  for (const invalid of [
+    {requestedAt:-1}, {requestedAt:1.5}, {cancelledAt:Number.MAX_SAFE_INTEGER + 1},
+    {cancelledDay:'2026-02-30'}, {relearn:'true'}, {relearnStart:{day:today, at:-1}},
+  ]) {
+    const malformed = {...state, priorityQueue:[{...state.priorityQueue[0], ...invalid}]};
     const rejected = device(server, malformed, storage());
     assert.equal((await rejected.client.joinPasswordFamily(PASSWORD)).kind, 'error');
   }

@@ -3,7 +3,7 @@
 <html lang="zh">
 <head>
 <meta charset="UTF-8">
-<meta name="game-version" content="2026.12.02.1">
+<meta name="game-version" content="2026.12.07.1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>魔法闯关汉字游戏</title>
 <style data-source="game-feedback.css">
@@ -5753,12 +5753,16 @@ body[data-herb-mode="playing"].herb-writing .seed-grain-action { display: none !
     </section>
     <label for="batchInput">添加今天要练的字</label>
     <textarea id="batchInput" rows="3" placeholder="奇迹的迹。求救的救，师弟的弟"></textarea>
+    <label class="hint-text" style="display:flex;gap:8px;align-items:center;margin:8px 0;">
+      <input type="checkbox" id="batchRelearn">学校又写错了，重新巩固三天
+    </label>
     <div class="batch-row">
       <button id="batchAddBtn">批量加入</button>
       <span class="batch-msg" id="batchMsg"></span>
     </div>
     <p class="hint-text" style="margin-top:6px;">
-      <b>加入后自动保存，今天优先练。</b>关掉设置即可继续。每关通过 10 个字，剩下的留到下一关。<br>
+      <b>加入后自动保存，未完成的安排会跨日保留。</b>关掉设置即可继续。每关通过 10 个字，剩下的留到下一关或明天。<br>
+      勾选“重新巩固三天”会保留旧历史，重新验证三个不同日子的正式通过。<br>
       「奇迹的迹」会用“奇迹”提示默写“迹”。语音输入里的句号、逗号、分号等标点和换行都可以分开词条。<br>
       也可以只写一个字（就没有组词提示），或写「单薄的薄 bó」手动指定拼音。<br>
       <b style="color:var(--seal);">标红的是多音字</b>，点一下可以换读音。重复字保留原学习记录。
@@ -5867,7 +5871,7 @@ body[data-herb-mode="playing"].herb-writing .seed-grain-action { display: none !
         </details>
       </div>
     </section>
-    <p class="hint-text" id="gameVersion">版本 2026.12.02.1</p>
+    <p class="hint-text" id="gameVersion">版本 2026.12.07.1</p>
   </div>
 </div>
 
@@ -6848,6 +6852,10 @@ window.HANZI_CURRICULUM = {
       ? item.structure.trim() : UNKNOWN_STRUCTURE;
   }
 
+  function hasCategories(item) {
+    return difficulty(item) !== 'unknown' && structure(item) !== UNKNOWN_STRUCTURE;
+  }
+
   function validItem(item) {
     return item && typeof item === 'object' &&
       typeof item.char === 'string' && item.char.trim().length > 0;
@@ -6942,6 +6950,22 @@ window.HANZI_CURRICULUM = {
 
     const data = sessionData(session);
     let pool = minimumBy([...groups.values()], group => session.byChar[group.item.char] || 0);
+
+    // Missing catalogue data must not cost a character its turn. Give each
+    // unclassified character one ticket in this equally-served pool before
+    // balancing the known categories. A known winner keeps the usual category
+    // balance; an unknown winner is returned without inventing stroke metadata.
+    if (pool.some(group => !hasCategories(group.item))) {
+      const ticket = pool[randomIndex(data.random, pool.length)];
+      if (!hasCategories(ticket.item)) {
+        const item = ticket.variants.length === 1 ? ticket.item
+          : ticket.variants[randomIndex(data.random, ticket.variants.length)];
+        record(session, item);
+        return item;
+      }
+      pool = pool.filter(group => hasCategories(group.item));
+    }
+
     const available = new Set(pool.map(group => difficulty(group.item)));
     const desired = data.remaining.find(level => available.has(level));
     if (desired) pool = pool.filter(group => difficulty(group.item) === desired);
@@ -9069,7 +9093,9 @@ window.HANZI_GLYPH_CATALOG={"version":"41b38d977b270e08ea493526a4ee0f8643a59bbf2
       if (!Array.isArray(input.passedDays) || input.passedDays.length > 5000) throw problem('掌握日期格式不正确');
       result.passedDays = input.passedDays.map(function (entry) { return day(entry, 'passedDays'); });
     }
-    if (own(input, 'masteryReset')) result.masteryReset = masteryMark(input.masteryReset);
+    ['masteryReset', 'relearnStart'].forEach(function (key) {
+      if (own(input, key)) result[key] = masteryMark(input[key]);
+    });
     if (own(input, 'masteryPassTimes')) {
       if (!Array.isArray(input.masteryPassTimes) || input.masteryPassTimes.length > 5000) throw problem('记忆进度的通过时间格式不正确');
       var byDay = new Map();
@@ -9089,9 +9115,14 @@ window.HANZI_GLYPH_CATALOG={"version":"41b38d977b270e08ea493526a4ee0f8643a59bbf2
       if (!Array.isArray(input.alts) || input.alts.length > 30) throw problem('读音记录格式不正确');
       result.alts = input.alts.map(function (value) { return string(value, 120, 'alts'); });
     }
-    ['addedDay', 'completedDay'].forEach(function (key) {
+    ['addedDay', 'completedDay', 'cancelledDay'].forEach(function (key) {
       if (own(input, key)) result[key] = day(input[key], key, true);
     });
+    ['requestedAt', 'cancelledAt'].forEach(function (key) {
+      if (own(input, key)) result[key] = integer(input[key], 0, Number.MAX_SAFE_INTEGER, key);
+    });
+    if (own(input, 'relearn')) result.relearn = bool(input.relearn, 'relearn');
+    if (own(input, 'relearnStart')) result.relearnStart = masteryMark(input.relearnStart);
     return result;
   }
   function uniqueList(input, label, project) {
@@ -10107,7 +10138,8 @@ window.HANZI_GLYPH_CATALOG={"version":"41b38d977b270e08ea493526a4ee0f8643a59bbf2
   const PARENT_FIELDS = ['fromParent', 'pinyin', 'word', 'sentence', 'retired'];
   const BANK_FIELDS = ['char', ...SCHEDULE_FIELDS, ...RETRY_FIELDS, ...PARENT_FIELDS,
     'structure', 'strokeCount', 'curriculumId', 'unit', 'lesson'];
-  const REQUEST_FIELDS = ['char', 'pinyin', 'word', 'sentence', 'requestId', 'addedDay', 'completedDay'];
+  const REQUEST_FIELDS = ['char', 'pinyin', 'word', 'sentence', 'requestId', 'addedDay', 'completedDay',
+    'requestedAt', 'relearn', 'cancelledDay', 'cancelledAt'];
   const SESSION_FIELDS = ['version', 'day', 'roundId', 'passedCount', 'completed', 'sceneAwarded'];
 
   function pick(record, fields) {
@@ -10125,12 +10157,16 @@ window.HANZI_GLYPH_CATALOG={"version":"41b38d977b270e08ea493526a4ee0f8643a59bbf2
 
   function mergeMastery(oldItem, newItem) {
     const result = {};
-    const oldReset = masteryMark(oldItem?.masteryReset);
-    const newReset = masteryMark(newItem?.masteryReset);
-    const reset = !oldReset || (newReset &&
-      (newReset.day > oldReset.day || (newReset.day === oldReset.day && newReset.at > oldReset.at)))
-      ? newReset : oldReset;
-    if (reset) result.masteryReset = reset;
+    // A parent's report starts another learning cycle without manufacturing a
+    // game-graded mistake. Each kind of evidence advances independently.
+    for (const field of ['masteryReset', 'relearnStart']) {
+      const oldMark = masteryMark(oldItem?.[field]);
+      const newMark = masteryMark(newItem?.[field]);
+      const mark = !oldMark || (newMark &&
+        (newMark.day > oldMark.day || (newMark.day === oldMark.day && newMark.at > oldMark.at)))
+        ? newMark : oldMark;
+      if (mark) result[field] = mark;
+    }
 
     const oldPasses = oldItem?.masteryPassTimes;
     const newPasses = newItem?.masteryPassTimes;
@@ -10156,8 +10192,30 @@ window.HANZI_GLYPH_CATALOG={"version":"41b38d977b270e08ea493526a4ee0f8643a59bbf2
 
   function projectRequest(request) {
     const projected = pick(request, REQUEST_FIELDS);
+    const start = masteryMark(request.relearnStart);
+    if (start) projected.relearnStart = start;
     if (Array.isArray(request.alts)) projected.alts = [...request.alts];
     return projected;
+  }
+
+  function requestTime(request) {
+    if (Number.isSafeInteger(request?.requestedAt) && request.requestedAt >= 0) return request.requestedAt;
+    // Pre-upgrade IDs use Date.now().toString(36) + '-' + randomness.
+    // Require a plausible millisecond epoch, so old human-readable IDs such
+    // as 'legacy-...' or 'old-moon' do not become invented request times.
+    const encoded = /^([0-9a-z]+)-/i.exec(request?.requestId || '');
+    const at = encoded ? Number.parseInt(encoded[1], 36) : 0;
+    return Number.isSafeInteger(at) && at >= 946684800000 ? at : 0;
+  }
+
+  function compareRequests(left, right) {
+    const dateOrder = (left?.addedDay || '').localeCompare(right?.addedDay || '');
+    if (dateOrder) return dateOrder;
+    const timeOrder = requestTime(left) - requestTime(right);
+    if (timeOrder) return timeOrder;
+    // Resolve a real same-millisecond collision consistently across devices.
+    // Undated legacy requests retain their existing stable queue order.
+    return requestTime(left) ? (left?.requestId || '').localeCompare(right?.requestId || '') : 0;
   }
 
   function learningRecord(state, legacy) {
@@ -10220,7 +10278,7 @@ window.HANZI_GLYPH_CATALOG={"version":"41b38d977b270e08ea493526a4ee0f8643a59bbf2
   function mergeBankItem(oldItem, newItem, oldRequest, newRequest) {
     const schedule = (newItem.lastSeen || '') > (oldItem.lastSeen || '') ? newItem : oldItem;
     const retries = retryDate(newItem) > retryDate(oldItem) ? newItem : oldItem;
-    const newerRequest = (newRequest?.addedDay || '') > (oldRequest?.addedDay || '');
+    const newerRequest = compareRequests(newRequest, oldRequest) > 0;
     const parent = newItem.fromParent && (!oldItem.fromParent || newerRequest) ? newItem : oldItem;
     const other = parent === oldItem ? newItem : oldItem;
     const parentFields = pick(parent, PARENT_FIELDS);
@@ -10248,9 +10306,10 @@ window.HANZI_GLYPH_CATALOG={"version":"41b38d977b270e08ea493526a4ee0f8643a59bbf2
 
   function mergeRequests(oldQueue, newQueue) {
     const byChar = new Map();
-    // Stable sorting gives the old queue priority on the same date, retaining
-    // each source's order within its batch.
-    const ordered = [...oldQueue, ...newQueue].sort((a, b) => (b.addedDay || '').localeCompare(a.addedDay || ''));
+    // Keep batch order for different characters. A newer request for the same
+    // character wins even when an older device supplies the first queue.
+    const ordered = [...oldQueue, ...newQueue].sort((a, b) =>
+      (b.addedDay || '').localeCompare(a.addedDay || '') || requestTime(b) - requestTime(a));
     for (const request of ordered) {
       const selected = byChar.get(request.char);
       if (!selected) byChar.set(request.char, request);
@@ -10259,10 +10318,26 @@ window.HANZI_GLYPH_CATALOG={"version":"41b38d977b270e08ea493526a4ee0f8643a59bbf2
         if ((request.completedDay || '') > (selected.completedDay || '')) {
           combined = { ...combined, completedDay: request.completedDay };
         }
+        // Completion and cancellation are monotone evidence for this exact
+        // request. Missing fields from an older client cannot reopen it.
+        const cancellationOrder = (request.cancelledDay || '').localeCompare(selected.cancelledDay || '') ||
+          (request.cancelledAt || 0) - (selected.cancelledAt || 0);
+        if (cancellationOrder > 0) {
+          combined = { ...combined, ...pick(request, ['cancelledDay', 'cancelledAt']) };
+        }
+        if (Number.isSafeInteger(request.requestedAt) &&
+            (!Number.isSafeInteger(selected.requestedAt) || request.requestedAt > selected.requestedAt)) {
+          combined = { ...combined, requestedAt: request.requestedAt };
+        }
+        if (request.relearn === true && selected.relearn !== true) combined = { ...combined, relearn: true };
+        const start = mergeMastery({relearnStart:selected.relearnStart}, {relearnStart:request.relearnStart}).relearnStart;
+        if (start) combined = { ...combined, relearnStart: start };
         if (!hasSentence(selected) && hasSentence(request) && sameSentenceTarget(selected, request)) {
           combined = { ...combined, sentence: request.sentence };
         }
         if (combined !== selected) byChar.set(request.char, combined);
+      } else if (compareRequests(request, selected) > 0) {
+        byChar.set(request.char, request);
       }
     }
     return [...byChar.values()];
@@ -10405,7 +10480,7 @@ window.HANZI_GLYPH_CATALOG={"version":"41b38d977b270e08ea493526a4ee0f8643a59bbf2
     return { read, save };
   }
 
-  return { mergeLearning, mergeMastery, learningRecord, storyRecord, assemble, createProgressStore };
+  return { mergeLearning, mergeMastery, mergeRequests, learningRecord, storyRecord, assemble, createProgressStore };
 });
 
 </script>
@@ -17076,7 +17151,7 @@ function defaultBank(){
 // set — the change would reach nobody who actually uses the game.
 const BANK_VERSION = 5;
 const ROUND_GOAL = 10;
-const GAME_VERSION = '2026.12.02.1';
+const GAME_VERSION = '2026.12.07.1';
 
 let state = {
   bank: defaultBank(),
@@ -17090,15 +17165,21 @@ const MASTERED_DAYS = 3;
 function masteryPassTime(item, day){
   return (item.masteryPassTimes || []).reduce((at, pass) => pass.day === day ? Math.max(at, pass.at) : at, 0);
 }
+function masteryBoundary(item){
+  const marks = [item.masteryReset, item.relearnStart].filter(Boolean);
+  return marks.reduce((latest, mark) => !latest || mark.day > latest.day ||
+    (mark.day === latest.day && mark.at > latest.at) ? mark : latest, null);
+}
 function masteryDays(item){
   const dates = item.passedDays || [];
-  const reset = item.masteryReset;
+  const reset = masteryBoundary(item);
   if(!reset) return dates;
   const passedAfterReset = masteryPassTime(item, reset.day) > reset.at;
   return dates.filter(day => day > reset.day || (day === reset.day && passedAfterReset));
 }
 function nextMasteryTime(item, day){
-  const resetAt = item.masteryReset?.day === day ? item.masteryReset.at : 0;
+  const reset = masteryBoundary(item);
+  const resetAt = reset?.day === day ? reset.at : 0;
   return Math.max(Date.now(), resetAt + 1, masteryPassTime(item, day) + 1);
 }
 const isMastered = it => masteryDays(it).length >= MASTERED_DAYS;
@@ -17591,8 +17672,7 @@ function migrateState(s){
   if(!Number.isInteger(s.dailyCount) || s.dailyCount < 1 || s.dailyCount > 30) s.dailyCount = ROUND_GOAL;
   if(typeof s.scenesUnlocked !== 'number') s.scenesUnlocked = 0;
   if(!Array.isArray(s.priorityQueue)) s.priorityQueue = [];
-  // Undated entries are from the old queue. Adopt them once, without changing
-  // any learning record; dated entries stop taking priority after their day.
+  // Undated entries are adopted once. Outstanding requests remain work across days.
   const queuedChars = new Set();
   s.priorityQueue = s.priorityQueue.filter(p => {
     if(queuedChars.has(p.char)) return false;
@@ -17609,6 +17689,7 @@ function migrateState(s){
     it.history = it.history.filter(h => typeof h.day === 'string');
     const validStamp = stamp => stamp && isCalendarDay(stamp.day) && Number.isSafeInteger(stamp.at) && stamp.at >= 0;
     if(!validStamp(it.masteryReset)) delete it.masteryReset;
+    if(!validStamp(it.relearnStart)) delete it.relearnStart;
     if(Array.isArray(it.masteryPassTimes)) it.masteryPassTimes = it.masteryPassTimes.filter(validStamp);
     else delete it.masteryPassTimes;
     const recordedDays = Array.isArray(it.passedDays) ? it.passedDays : [];
@@ -17619,6 +17700,16 @@ function migrateState(s){
     if(typeof it.interval !== 'number') it.interval = 0;
     if(typeof it.wrongToday !== 'number') it.wrongToday = 0;
   });
+  // Older versions could pass a character later through ordinary practice while
+  // leaving its expired request open. A later calendar day is unambiguous proof
+  // of completion; do not infer same-day order or invent any learning result.
+  for(const request of s.priorityQueue){
+    if(request.relearn || request.cancelledDay || request.completedDay ||
+        Number.isSafeInteger(request.requestedAt)) continue;
+    const item = s.bank.find(entry => entry.char === request.char);
+    const laterPass = (item?.passedDays || []).find(day => day > request.addedDay);
+    if(laterPass) request.completedDay = laterPass;
+  }
 
   // New starter bank: swap it in, but never throw away what the child has already earned.
   // Progress carries over for any character in both sets, characters the parent added by
@@ -20031,6 +20122,7 @@ function applySyncedProgress(remote, reason){
         const previous = local.get(item.char);
         if(previous) Object.assign(item, sharedLearning.mergeMastery(item, previous));
       }
+      learning.priorityQueue = sharedLearning.mergeRequests(state.priorityQueue, learning.priorityQueue || []);
     }
     const next = sharedLearning ? sharedLearning.assemble(learning, state) : incoming;
     return persistAndApplyProgress(next, 'sync', sharedLearning ? incoming : null, true);
@@ -20194,7 +20286,29 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden) syncT
 // ---------- selecting the next character to work on ----------
 function parentPriorityEntries(){
   const today = todayStr();
-  return state.priorityQueue.filter(p => (!p.addedDay || p.addedDay === today) && p.completedDay !== today);
+  return state.priorityQueue.filter(p => parentTaskPending(p) && p.completedDay !== today &&
+    (!p.addedDay || p.addedDay <= today));
+}
+
+function parentTaskPending(request){
+  if(request.cancelledDay) return false;
+  if(request.relearn){
+    const item = state.bank.find(entry => entry.char === request.char);
+    if(!item) return true;
+    if(request.relearnStart && (item.relearnStart?.at !== request.relearnStart.at ||
+        item.relearnStart?.day !== request.relearnStart.day)) return false;
+    return !isMastered(item);
+  }
+  return !request.completedDay;
+}
+
+function ensureSelectionDay(){
+  const today = todayStr();
+  if(selectionSession.day && selectionSession.day !== today){
+    selectionSession = window.HanziPracticeSelector.createSession();
+    priorityConsumedToday = new Set();
+  }
+  selectionSession.day = today;
 }
 
 function unfinishedParentEntries(){
@@ -20202,6 +20316,7 @@ function unfinishedParentEntries(){
 }
 
 function nextParentPriority(){
+  ensureSelectionDay();
   const pendingChars = new Set(pendingRetests.map(r => r.item.char));
   return unfinishedParentEntries().find(p => !priorityConsumedToday.has(p.char) && !pendingChars.has(p.char));
 }
@@ -20259,13 +20374,16 @@ function requestAiSentences(items){
   }catch(_){ /* Optional generation cannot delay or undo a parent import. */ }
 }
 
-// Importing is a scheduling request, never a reset of the child's learning.
-function enqueueParentItems(items){
+// Ordinary import only schedules. Explicit relearning adds its own evidence
+// boundary while preserving every historical pass and game-graded mistake.
+function enqueueParentItems(items, options = {}){
   const latest = new Map();
+  const requestedAt = Math.max(Date.now(), ...state.priorityQueue.map(request =>
+    Number.isSafeInteger(request.requestedAt) && request.requestedAt >= 0 ? request.requestedAt + 1 : 0));
   items.forEach(p => {
     if(!/^[一-鿿]$/.test(p.char) || !p.pinyin) return;
     latest.set(p.char, { ...p, word:p.word || '', addedDay:todayStr(), completedDay:null,
-      requestId:Date.now().toString(36) + '-' + Math.random().toString(36).slice(2) });
+      requestedAt, requestId:requestedAt.toString(36) + '-' + Math.random().toString(36).slice(2) });
   });
   latest.forEach(p => {
     let item = state.bank.find(b => b.char === p.char);
@@ -20279,48 +20397,83 @@ function enqueueParentItems(items){
     if(item.sentence) p.sentence = item.sentence;
     item.fromParent = true;
     item.retired = false;
+    if(options.relearn){
+      const start = {day:todayStr(), at:nextMasteryTime(item, todayStr())};
+      item.relearnStart = start;
+      p.relearn = true;
+      p.relearnStart = start;
+    }
     priorityConsumedToday.delete(p.char);
   });
   state.priorityQueue = [...latest.values(), ...state.priorityQueue.filter(p => !latest.has(p.char))];
   if(latest.size) parentQueueChanged = true;
+  if(options.relearn && latest.size && typeof herbalistRoom !== 'undefined' && herbalistRoom){
+    herbalistCall('updateMastered', state.bank.filter(isMastered).length);
+  }
   saveState();
   if(latest.size) requestAiSentences([...latest.values()]);
   return latest.size;
 }
 
-function pickNextChar(){
-  const pendingChars = new Set(pendingRetests.map(r => r.item.char));
+function parentRequestedItem(request){
+  let item = state.bank.find(entry => entry.char === request.char);
+  let updated = !item;
+  if(!item){
+    item = newBankItem(request.char, request.pinyin, request.word);
+    state.bank.push(item);
+  }
+  if(item.pinyin !== request.pinyin){ item.pinyin = request.pinyin; updated = true; }
+  if(request.word !== undefined && item.word !== request.word){
+    item.word = request.word;
+    delete item.sentence;
+    updated = true;
+  }
+  if(typeof request.sentence === 'string' && item.sentence !== request.sentence){
+    item.sentence = request.sentence;
+    updated = true;
+  }
+  if(!item.fromParent){ item.fromParent = true; updated = true; }
+  if(item.retired){ item.retired = false; updated = true; }
+  if(updated) saveState();
+  return item;
+}
 
-  // parent-added "today" priority characters go first, once each
+function pickNextChar(){
+  ensureSelectionDay();
+  const pendingChars = new Set(pendingRetests.map(r => r.item.char));
+  const today = todayStr();
+  const candidates = state.bank.filter(b => {
+    if(isStuck(b) || b.retired || pendingChars.has(b.char)) return false;
+    const dates = masteryDays(b);
+    return dates.length < MASTERED_DAYS && !dates.includes(today);
+  });
+  const dueDay = item => {
+    if(!isCalendarDay(item.lastSeen)) return Infinity;
+    const interval = masteryDays(item).length ? 1 : Math.max(1, item.interval || 1);
+    return Date.parse(item.lastSeen + 'T00:00:00Z') / 86400000 + interval;
+  };
+  const todayNumber = Date.parse(today + 'T00:00:00Z') / 86400000;
+  const reviews = candidates.filter(item => dueDay(item) <= todayNumber);
+  const oldestReview = () => {
+    const oldest = Math.min(...reviews.map(dueDay));
+    return window.HanziPracticeSelector.choose(reviews.filter(item => dueDay(item) === oldest), selectionSession);
+  };
+
+  // Parent work has two slots out of three while overdue work exists. The third
+  // protects the oldest due date, including carried parent work, from new batches.
   const nextPriority = nextParentPriority();
+  if(reviews.length && nextPriority && selectionSession.total % 3 === 2){
+    const oldest = oldestReview();
+    const request = parentPriorityEntries().find(entry => entry.char === oldest.char);
+    if(request){
+      parentRequestedItem(request);
+      priorityConsumedToday.add(oldest.char);
+    }
+    return oldest;
+  }
   if(nextPriority){
     priorityConsumedToday.add(nextPriority.char);
-    let existing = state.bank.find(b => b.char === nextPriority.char);
-    let updated = !existing;
-    if(!existing){
-      existing = newBankItem(nextPriority.char, nextPriority.pinyin, nextPriority.word);
-      state.bank.push(existing);
-    } else {
-      // The parent just told us which word and which reading they want for this character,
-      // which beats whatever the bank was seeded with — "薄" as 单薄/bó vs 薄饼/báo is exactly
-      // the case where the stored default would show the child the wrong pinyin.
-      if(existing.pinyin !== nextPriority.pinyin){
-        existing.pinyin = nextPriority.pinyin;
-        updated = true;
-      }
-      if(nextPriority.word !== undefined && nextPriority.word !== existing.word){
-        existing.word = nextPriority.word;
-        delete existing.sentence;
-        updated = true;
-      }
-    }
-    if(typeof nextPriority.sentence === 'string' && existing.sentence !== nextPriority.sentence){
-      existing.sentence = nextPriority.sentence;
-      updated = true;
-    }
-    if(!existing.fromParent){ existing.fromParent = true; updated = true; }
-    if(existing.retired){ existing.retired = false; updated = true; }
-    if(updated) saveState();
+    const existing = parentRequestedItem(nextPriority);
     // A character the parent typed in for today is wanted today, mastered or not — that's
     // the whole point of the priority list (e.g. it's on tomorrow's 听写). Unless it's
     // already been parked for explanation, in which case it waits for the parent too.
@@ -20337,31 +20490,18 @@ function pickNextChar(){
   // before the real interleaving gap has happened.
   // Characters already written correctly on MASTERED_DAYS different days leave the rotation
   // until a later mistake on a parent-assigned review resets their stars.
-  const today = todayStr();
-  const candidates = state.bank.filter(b => {
-    if(isStuck(b) || b.retired || pendingChars.has(b.char)) return false;
-    const dates = masteryDays(b);
-    return dates.length < MASTERED_DAYS && !dates.includes(today);
-  });
   if(!candidates.length) return null;
-  const nextDayReviews = candidates.filter(b => masteryDays(b).includes(b.lastSeen) &&
-    daysBetween(b.lastSeen, today) === 1);
-  if(nextDayReviews.length) return window.HanziPracticeSelector.choose(nextDayReviews, selectionSession);
   // Prefer unseen characters within this sitting before repeating free questions.
   // Teaching and delayed retests still use their existing separate state machine.
   const unseen = candidates.filter(b => !selectionSession.byChar[b.char]);
   const available = unseen.length ? unseen : candidates;
-  // Apply the next-day rule to older saves with longer intervals as well.
-  const reviews = available.filter(b => b.lastSeen !== null &&
-    daysBetween(b.lastSeen, today) >= (masteryDays(b).length ? 1 : b.interval));
   const fresh = available.filter(b => b.lastSeen === null);
   const reviewSlot = selectionSession.total % 5 === 0 || selectionSession.total % 5 === 2;
   let pool;
-  // Reserve normal slots for actually due reviews, so a large new textbook pool
-  // cannot bury them. Balance within the weakest due group when reviews are due.
+  // Waiting time is persistent in lastSeen, unlike this sitting's balance counts.
+  // Difficulty and structure only balance characters with the same earliest due date.
   if(reviews.length && (reviewSlot || !fresh.length)){
-    const weakest = Math.min(...reviews.map(b => b.box));
-    pool = reviews.filter(b => b.box === weakest);
+    return oldestReview();
   } else if(fresh.length) pool = fresh;
   else pool = available;
   return window.HanziPracticeSelector.choose(pool, selectionSession);
@@ -20714,8 +20854,7 @@ function recordResult(item, outcome){
 
   // Timestamp formal passes so a same-day retest can start the count again after a mistake.
   if(outcome === 'first-try' || outcome === 'retest-pass'){
-    const request = state.priorityQueue.find(p => p.requestId === currentParentRequestId &&
-      (!p.addedDay || p.addedDay === today));
+    const request = state.priorityQueue.find(p => p.requestId === currentParentRequestId && !p.cancelledDay);
     if(request) request.completedDay = today;
     if(!item.passedDays) item.passedDays = [];
     if(!item.passedDays.includes(today)) item.passedDays.push(today);
@@ -21226,14 +21365,16 @@ function escapeText(value){
 
 function renderQueueList(){
   queueList.innerHTML = state.priorityQueue.map((p, i) => ({p,i}))
-    .filter(({p}) => !p.addedDay || p.addedDay === todayStr()).map(({p, i}) => {
+    .filter(({p}) => !p.cancelledDay && (parentTaskPending(p) || p.completedDay === todayStr())).map(({p, i}) => {
     const alts = p.alts && p.alts.length > 1;
     const py = alts
       ? `<span class="py-alt" data-i="${i}" title="多音字，点一下换读音">${escapeText(p.pinyin)}</span>`
       : escapeText(p.pinyin);
     const bankItem = state.bank.find(b => b.char === p.char);
-    const status = isStuck(bankItem || {}) ? '先点下方“我讲过了”再复习'
-      : p.completedDay === todayStr() ? '今天已完成' : '今天优先复习';
+    const progress = p.relearn ? ` · 重新巩固 ${Math.min(3, masteryDays(bankItem || {}).length)}/3 天` : '';
+    const status = (isStuck(bankItem || {}) ? '先点下方“我讲过了”再复习'
+      : p.completedDay === todayStr() ? (p.relearn && parentTaskPending(p) ? '今天已完成，明天继续' : '今天已完成')
+      : '待完成，跨日保留') + progress;
     const sentence = sentenceHintFor(p);
     const sentenceStatus = {saved:' · 已保存例句', local:' · 自动例句', generated:' · 自动例句',
       practice:' · 听写提示已就绪'}[sentence?.kind] || '';
@@ -21246,7 +21387,9 @@ function renderQueueList(){
 
   queueList.querySelectorAll('.del').forEach(el => {
     onTap(el, () => {
-      state.priorityQueue.splice(Number(el.dataset.i), 1);
+      const request = state.priorityQueue[Number(el.dataset.i)];
+      request.cancelledDay = todayStr();
+      request.cancelledAt = Date.now();
       saveState();
       renderQueueList();
       renderLearningOverview();
@@ -21283,16 +21426,19 @@ function renderStuckList(){
       const it = state.bank.find(b => b.char === el.dataset.ch);
       if(!it || !isStuck(it)) return;
       const today = todayStr();
-      const request = state.priorityQueue.find(p => p.char === it.char && (!p.addedDay || p.addedDay === today));
-      if(request){
-        // Older versions marked the request complete when the word was parked.
-        // Reopen that request without removing any of the child's pass history.
-        request.completedDay = null;
-        priorityConsumedToday.delete(it.char);
-        parentQueueChanged = true;
-      }
+      const request = state.priorityQueue.find(p => p.char === it.char && !p.cancelledDay);
       it.stuck = false;
       it.wrongToday = 0;      // a fresh three tries, now that it's been explained
+      if(request && !request.completedDay){
+        priorityConsumedToday.delete(it.char);
+      } else {
+        // An explicit return after explanation is a new request if the previous
+        // one was completed. Its new identity cannot be closed by stale sync.
+        enqueueParentItems([{char:it.char, word:it.word, pinyin:it.pinyin,
+          ...(it.sentence ? {sentence:it.sentence} : {}),
+          ...(request?.relearn ? {relearn:true, relearnStart:request.relearnStart} : {})}]);
+      }
+      parentQueueChanged = true;
       saveState();
       renderStuckList();
       renderQueueList();
@@ -21511,7 +21657,7 @@ function renderTodayLearning(){
   const levelPasses = Math.min(passedCount, ROUND_GOAL);
   const remaining = parentPriorityEntries().length;
   const completed = state.priorityQueue.filter(request =>
-    (!request.addedDay || request.addedDay === today) && request.completedDay === today).length;
+    !request.cancelledDay && request.completedDay === today).length;
 
   todayPassed.textContent = `今天练了 ${practicedChars.size} 个字 · 已通过 ${passedChars.size} 个`;
   todayLevel.textContent = `本关已通过 ${levelPasses} / ${ROUND_GOAL} 次`;
@@ -21519,7 +21665,7 @@ function renderTodayLearning(){
   todayLevelBar.value = levelPasses;
   todayParentPlan.textContent = remaining + completed
     ? `家长安排 ${remaining + completed} 个字 · 已完成 ${completed} 个 · 剩余 ${remaining} 个`
-    : '今天还没有家长安排的字';
+    : '没有待完成的家长安排';
 }
 
 function renderLearningOverview(){
@@ -21671,9 +21817,10 @@ onTap(inkClearBtn, () => {
 onTap(batchAddBtn, () => {
   loadPinyinForParent();
   const { items, bad } = parseBatch(batchInput.value);
-  const added = enqueueParentItems(items);
+  const relearn = typeof document !== 'undefined' && !!document.getElementById('batchRelearn')?.checked;
+  const added = enqueueParentItems(items, {relearn});
   const polyphonic = items.filter(it => it.alts.length > 1).length;
-  let msg = added ? `已加入 ${added} 个字，本关满 10 后剩余字留给下一关` : '没认出任何字';
+  let msg = added ? `已加入 ${added} 个字，未完成的安排会跨日保留${relearn ? '；重新巩固三个不同日子' : ''}` : '没认出任何字';
   if(polyphonic) msg += `，其中 ${polyphonic} 个多音字（标红的），点一下确认读音`;
   if(bad.length) msg += `；没认出：${bad.join('、')}`;
   if(bad.length && !window.PINYIN_MAP) msg += '；输入已保留，拼音表加载后可以再点加入';

@@ -25,6 +25,10 @@
       ? item.structure.trim() : UNKNOWN_STRUCTURE;
   }
 
+  function hasCategories(item) {
+    return difficulty(item) !== 'unknown' && structure(item) !== UNKNOWN_STRUCTURE;
+  }
+
   function validItem(item) {
     return item && typeof item === 'object' &&
       typeof item.char === 'string' && item.char.trim().length > 0;
@@ -119,6 +123,22 @@
 
     const data = sessionData(session);
     let pool = minimumBy([...groups.values()], group => session.byChar[group.item.char] || 0);
+
+    // Missing catalogue data must not cost a character its turn. Give each
+    // unclassified character one ticket in this equally-served pool before
+    // balancing the known categories. A known winner keeps the usual category
+    // balance; an unknown winner is returned without inventing stroke metadata.
+    if (pool.some(group => !hasCategories(group.item))) {
+      const ticket = pool[randomIndex(data.random, pool.length)];
+      if (!hasCategories(ticket.item)) {
+        const item = ticket.variants.length === 1 ? ticket.item
+          : ticket.variants[randomIndex(data.random, ticket.variants.length)];
+        record(session, item);
+        return item;
+      }
+      pool = pool.filter(group => hasCategories(group.item));
+    }
+
     const available = new Set(pool.map(group => difficulty(group.item)));
     const desired = data.remaining.find(level => available.has(level));
     if (desired) pool = pool.filter(group => difficulty(group.item) === desired);

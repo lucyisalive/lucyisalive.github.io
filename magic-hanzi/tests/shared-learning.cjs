@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const { mergeLearning, mergeMastery, learningRecord, storyRecord, assemble } = require('../shared-learning.js');
+const { mergeLearning, mergeMastery, mergeRequests, learningRecord, storyRecord, assemble } = require('../shared-learning.js');
 
 const d1 = '2026-11-13', d2 = '2026-11-14', d3 = '2026-11-15', d4 = '2026-11-16';
 const event = (day, outcome = 'first-try') => ({ day, outcome });
@@ -96,6 +96,22 @@ const withMastery = mergeLearning({ ...oldSave, bank: [{ ...oldSave.bank[0], ...
 assert.deepEqual(mergeMastery(withMastery.bank[0]), mastery);
 assert.deepEqual(withMastery.bank[0].passedDays, [d1, d2, d3, d4], 'Mastery evidence does not replace historical passes');
 
+const relearnA = {relearnStart: mark(d3, 110), ...masteryA};
+const relearnB = {relearnStart: mark(d4, 125), ...masteryB};
+const bothStarts = {...mastery, relearnStart: mark(d4, 125)};
+assert.deepEqual(mergeMastery(relearnA, relearnB), bothStarts,
+  'A parent report and a game-graded mistake retain separate latest starting points');
+assert.deepEqual(mergeMastery(relearnB, relearnA), bothStarts);
+assert.deepEqual(mergeMastery(bothStarts, {}), bothStarts, 'Legacy clients cannot erase a parent report');
+assert.deepEqual(mergeMastery(bothStarts, {relearnStart:mark(d4, 150)}), {...bothStarts, relearnStart:mark(d4, 150)});
+assert.deepEqual(mergeMastery({relearnStart:mark('2026-02-30', 150)}), {});
+const relearnSave = {...oldSave, bank:[item('舞', {...relearnA, history:[event(d1)], passedDays:[d1]})]};
+const relearnMerged = mergeLearning(relearnSave,
+  {...newSave, bank:[item('舞', {...relearnB, history:[event(d2)], passedDays:[d2]})]});
+assert.deepEqual(mergeMastery(relearnMerged.bank[0]), bothStarts);
+assert.deepEqual(relearnMerged.bank[0].history, [event(d1), event(d2)]);
+assert.deepEqual(relearnMerged.bank[0].passedDays, [d1, d2], 'Restarting a cycle does not delete old pass evidence');
+
 const oldLegacyItem = item('分', { wrongDay: d2, word: '分别', pinyin: 'fēn', retired: false,
   structure: '上下', strokeCount: 4, curriculumId: 'synthetic', unit: 2, lesson: '第二课',
   history: [event(d1), { day: d2 }, event(d3, 'legacy-unknown'), event(d3, 'legacy-unknown')] });
@@ -113,6 +129,66 @@ function queueOrder(oldQueue, newQueue) {
 assert.deepEqual(queueOrder([request('山', 'old-1', d4), request('舟', 'old-2', d4), request('林', 'old-3', d3)],
   [request('月', 'new-1', d4), request('星', 'new-2', d4), request('林', 'new-3', d4)]),
 ['old-1', 'old-2', 'new-1', 'new-2', 'new-3']);
+
+const requestedAt = Date.UTC(2026, 10, 16, 10);
+const firstRequest = request('舞', requestedAt.toString(36) + '-first', d4, {
+  requestedAt, word:'鼓舞', pinyin:'wǔ', completedDay:d4, cancelledDay:d4, cancelledAt:requestedAt + 1,
+});
+const secondRequest = request('舞', (requestedAt + 2).toString(36) + '-second', d4, {
+  requestedAt:requestedAt + 2, word:'舞台', pinyin:'wǔ', relearn:true, relearnStart:mark(d4, requestedAt + 2),
+});
+for (const queues of [[[firstRequest], [secondRequest]], [[secondRequest], [firstRequest]]]) {
+  assert.deepEqual(mergeRequests(...queues), [secondRequest],
+    'The latest same-day request wins, without inheriting an older completion or cancellation');
+}
+const olderRequestSave = {...oldSave,
+  bank:[item('舞', {fromParent:true, word:'鼓舞', pinyin:'wǔ'})], priorityQueue:[firstRequest]};
+const newerRequestSave = {...newSave,
+  bank:[item('舞', {fromParent:true, word:'舞台', pinyin:'wǔ', relearnStart:secondRequest.relearnStart})],
+  priorityQueue:[secondRequest]};
+for (const saves of [[olderRequestSave, newerRequestSave], [newerRequestSave, olderRequestSave]]) {
+  const value = mergeLearning(...saves);
+  assert.equal(value.bank[0].word, '舞台', 'The bank context follows the selected newer same-day parent request');
+  assert.deepEqual(value.priorityQueue, [secondRequest]);
+  assert.deepEqual(value.bank[0].relearnStart, secondRequest.relearnStart);
+}
+const legacyFirst = {...firstRequest}; delete legacyFirst.requestedAt;
+const legacySecond = {...secondRequest}; delete legacySecond.requestedAt;
+assert.deepEqual(mergeRequests([legacySecond], [legacyFirst]), [legacySecond],
+  'A real pre-upgrade base36 request timestamp keeps an old same-day request from returning');
+assert.deepEqual(mergeRequests([legacyFirst], [legacySecond]), [legacySecond]);
+const sameMillisecondA = {...secondRequest, requestId:'same-a'};
+const sameMillisecondB = {...secondRequest, requestId:'same-b'};
+assert.deepEqual(mergeRequests([sameMillisecondA], [sameMillisecondB]), [sameMillisecondB]);
+assert.deepEqual(mergeRequests([sameMillisecondB], [sameMillisecondA]), [sameMillisecondB],
+  'An exact timestamp collision converges without source-order dependence');
+
+const currentRequest = {...secondRequest, completedDay:d4,
+  cancelledDay:d4, cancelledAt:requestedAt + 8};
+const staleRequest = {char:'舞', requestId:secondRequest.requestId, addedDay:d4, completedDay:null,
+  word:'舞台', pinyin:'wǔ'};
+for (const queues of [[[currentRequest], [staleRequest]], [[staleRequest], [currentRequest]]]) {
+  const mergedRequest = mergeRequests(...queues)[0];
+  assert.equal(mergedRequest.completedDay, d4, 'A missing completion from a stale device cannot reopen the same request');
+  assert.equal(mergedRequest.cancelledDay, d4);
+  assert.equal(mergedRequest.cancelledAt, requestedAt + 8, 'A missing cancellation cannot revive the same request');
+  assert.equal(mergedRequest.requestedAt, secondRequest.requestedAt);
+  assert.equal(mergedRequest.relearn, true);
+  assert.deepEqual(mergedRequest.relearnStart, secondRequest.relearnStart);
+  assert.deepEqual(mergeRequests([mergedRequest], [staleRequest]), [mergedRequest]);
+}
+const cancellationUpdate = {...currentRequest, cancelledAt:requestedAt + 10};
+assert.deepEqual(mergeRequests([currentRequest], [cancellationUpdate]), [cancellationUpdate]);
+assert.deepEqual(mergeRequests([cancellationUpdate], [currentRequest]), [cancellationUpdate]);
+
+const projectedRelearn = learningRecord({...oldSave,
+  bank:[{...relearnSave.bank[0], relearnStart:{...relearnA.relearnStart, rawInk:'synthetic'}}],
+  priorityQueue:[{...currentRequest, relearnStart:{...currentRequest.relearnStart, rawInk:'synthetic'}}],
+});
+assert.deepEqual(projectedRelearn.bank[0].relearnStart, relearnA.relearnStart);
+assert.deepEqual(projectedRelearn.priorityQueue, [currentRequest]);
+projectedRelearn.priorityQueue[0].relearnStart.at++;
+assert.equal(currentRequest.relearnStart.at, requestedAt + 2, 'Projected marks are independent copies');
 
 const sentenceTarget = {char: '珊', word: '珊瑚', pinyin: 'shān'};
 const sentenceText = '小鱼躲进鲜红的珊瑚，避开了大鱼。';
@@ -198,6 +274,7 @@ const browser = vm.createContext({ window: {} });
 vm.runInContext(fs.readFileSync(require.resolve('../shared-learning.js'), 'utf8'), browser);
 assert.equal(typeof browser.window.HanziSharedLearning.mergeLearning, 'function');
 assert.equal(typeof browser.window.HanziSharedLearning.mergeMastery, 'function');
+assert.equal(typeof browser.window.HanziSharedLearning.mergeRequests, 'function');
 assert.equal(typeof browser.window.HanziSharedLearning.assemble, 'function');
 
 console.log('Shared learning: dates, history multiplicity, parent priority, retry state, and story separation passed.');

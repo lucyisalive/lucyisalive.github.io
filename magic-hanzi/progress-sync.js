@@ -96,7 +96,9 @@
       if (!Array.isArray(input.passedDays) || input.passedDays.length > 5000) throw problem('掌握日期格式不正确');
       result.passedDays = input.passedDays.map(function (entry) { return day(entry, 'passedDays'); });
     }
-    if (own(input, 'masteryReset')) result.masteryReset = masteryMark(input.masteryReset);
+    ['masteryReset', 'relearnStart'].forEach(function (key) {
+      if (own(input, key)) result[key] = masteryMark(input[key]);
+    });
     if (own(input, 'masteryPassTimes')) {
       if (!Array.isArray(input.masteryPassTimes) || input.masteryPassTimes.length > 5000) throw problem('记忆进度的通过时间格式不正确');
       var byDay = new Map();
@@ -116,9 +118,14 @@
       if (!Array.isArray(input.alts) || input.alts.length > 30) throw problem('读音记录格式不正确');
       result.alts = input.alts.map(function (value) { return string(value, 120, 'alts'); });
     }
-    ['addedDay', 'completedDay'].forEach(function (key) {
+    ['addedDay', 'completedDay', 'cancelledDay'].forEach(function (key) {
       if (own(input, key)) result[key] = day(input[key], key, true);
     });
+    ['requestedAt', 'cancelledAt'].forEach(function (key) {
+      if (own(input, key)) result[key] = integer(input[key], 0, Number.MAX_SAFE_INTEGER, key);
+    });
+    if (own(input, 'relearn')) result.relearn = bool(input.relearn, 'relearn');
+    if (own(input, 'relearnStart')) result.relearnStart = masteryMark(input.relearnStart);
     return result;
   }
   function uniqueList(input, label, project) {

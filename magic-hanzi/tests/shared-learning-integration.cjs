@@ -371,7 +371,7 @@ async function syncStatusAndOpenSettings() {
   assert.equal(page.ids.get('cloudSyncSummaryBtn').hidden, false);
   assert.equal(status(), '跨设备同步 · 未连接');
   assert.equal(todayText(), '今天练了 38 个字 · 已通过 30 个');
-  assert.equal(parentPlan(), '今天还没有家长安排的字');
+  assert.equal(parentPlan(), '没有待完成的家长安排');
 
   page.ids.get('cloudSyncPassword').value = PASSWORD;
   await tapSyncButton(page, 'cloudSyncJoinBtn');
@@ -532,6 +532,97 @@ async function remotePullPreservesDatedMastery() {
   assert.deepEqual(repairedCharacter.masteryReset, reset);
   assert.deepEqual(repairedCharacter.masteryPassTimes, [laterPass]);
   console.log('Shared progress: sync preserves historical pass dates, latest mastery resets, and later same-day passes.');
+}
+
+async function remotePullPreservesParentWork() {
+  const historicalDays = ['2026-10-27', '2026-10-28', '2026-10-29'];
+  const start = { day:'2026-11-01', at:40 };
+  const relearn = {
+    char:'固', pinyin:'gù', word:'牢固', addedDay:start.day, completedDay:'2026-11-02',
+    requestId:'relearn-solid', requestedAt:41, relearn:true, relearnStart:start,
+  };
+  const unfinished = {
+    char:'犬', pinyin:'quǎn', word:'犬牙', addedDay:'2026-10-31', completedDay:null,
+    requestId:'carried-dog', requestedAt:30,
+  };
+  const completed = {
+    char:'止', pinyin:'zhǐ', word:'停止', addedDay:'2026-10-30', completedDay:'2026-11-01',
+    requestId:'completed-stop', requestedAt:20,
+  };
+  const local = {
+    bankVersion:5, dailyCount:10, scenesUnlocked:0,
+    priorityQueue:[relearn, unfinished, completed],
+    bank:[
+      { ...item('固', 'gù', [...historicalDays, '2026-11-02']), word:'牢固', fromParent:true,
+        relearnStart:start, masteryPassTimes:[{day:'2026-11-02', at:60}] },
+      { ...item('犬', 'quǎn'), word:'犬牙', fromParent:true },
+      { ...item('止', 'zhǐ', ['2026-11-01']), word:'停止', fromParent:true },
+    ],
+  };
+  const firestore = mockLegacyFirestore(local);
+  const { environment, flush } = setup(require, __dirname, process,
+    { crypto:webcrypto, TextEncoder, TextDecoder, firestore });
+  const page = environment({initialStorage:[[OLD_SAVE, JSON.stringify(local)]], location:LOCATION});
+  await flush();
+  page.tap('settingsBtn');
+  page.ids.get('cloudSyncPassword').value = PASSWORD;
+  await tapSyncButton(page, 'cloudSyncJoinBtn');
+  if(page.run('cloudSyncController.status().kind') !== 'synced') await tapSyncButton(page, 'cloudSyncNowBtn');
+  assert.equal(page.run('cloudSyncController.status().kind'), 'synced');
+  const parentChars = () => Array.from(page.run('parentPriorityEntries().map(request => request.char)'));
+  const solidStars = () => page.run("masteryDays(state.bank.find(entry => entry.char === '固')).length");
+  assert.deepEqual(parentChars(), ['固','犬'], 'Unfinished ordinary and multi-day relearn work both survive their added day');
+  assert.equal(solidStars(), 1, 'Old passes remain historical after an explicit relearn start');
+  assert.equal(page.ids.get('todayParentPlan').textContent, '家长安排 2 个字 · 已完成 0 个 · 剩余 2 个');
+
+  const current = read(page.storage, OLD_SAVE);
+  const legacyUpdate = {
+    ...current, scenesUnlocked:current.scenesUnlocked + 1,
+    bank:current.bank.map(entry => {
+      const {relearnStart, ...olderFields} = entry;
+      return olderFields;
+    }),
+    priorityQueue:current.priorityQueue.map(request => {
+      if(request.char === '固'){
+        const {relearn, relearnStart, requestedAt, ...olderFields} = request;
+        return olderFields;
+      }
+      // A remote copy missing completion evidence for this same request must
+      // not reopen an assignment already completed on a later calendar day.
+      if(request.char === '止') return {...request, completedDay:null};
+      return request;
+    }),
+  };
+  firestore.anotherDeviceSaved(legacyUpdate);
+  const beforePull = firestore.calls.length;
+  await tapSyncButton(page, 'cloudSyncNowBtn');
+  assert.deepEqual(firestore.calls.slice(beforePull), ['GET'], 'Adopt the safe remote update before repairing missing task fields');
+  const restored = read(page.storage, OLD_SAVE);
+  assert.equal(restored.scenesUnlocked, legacyUpdate.scenesUnlocked, 'Apply legitimate changes to the shared legacy record too');
+  const restoredItem = restored.bank.find(entry => entry.char === '固');
+  const restoredRequest = restored.priorityQueue.find(request => request.char === '固');
+  assert.deepEqual(restoredItem.relearnStart, start);
+  assert.deepEqual(restoredItem.passedDays, [...historicalDays, '2026-11-02']);
+  assert.deepEqual(restoredItem.history, local.bank[0].history);
+  assert.equal(restoredRequest.relearn, true);
+  assert.deepEqual(restoredRequest.relearnStart, start);
+  assert.equal(restoredRequest.requestedAt, relearn.requestedAt);
+  assert.equal(restored.priorityQueue.find(request => request.char === '止').completedDay, completed.completedDay);
+  assert.equal(solidStars(), 1, 'A legacy pull must not restore the pre-relearn three stars');
+  assert.deepEqual(parentChars(), ['固','犬']);
+  assert.match(page.ids.get('queueList').innerHTML, /待完成，跨日保留 · 重新巩固 1\/3 天/u);
+
+  page.advance(800);
+  await waitFor(() => page.run('cloudSyncController.status().kind') === 'synced', 'Republish preserved assignment evidence');
+  const repaired = firestore.decoded.at(-1);
+  assert.deepEqual(repaired.bank.find(entry => entry.char === '固').relearnStart, start);
+  assert.equal(repaired.priorityQueue.find(request => request.char === '固').relearn, true);
+  assert.equal(repaired.priorityQueue.find(request => request.char === '止').completedDay, completed.completedDay);
+  page.advance(24 * 60 * 60 * 1000);
+  page.tap('settingsBtn');
+  assert.deepEqual(parentChars(), ['固','犬'], 'Neither a calendar change nor a remote pull loses unfinished work or revives completed work');
+  assert.equal(page.ids.get('todayParentPlan').textContent, '家长安排 2 个字 · 已完成 0 个 · 剩余 2 个');
+  console.log('Shared parent work: unfinished tasks carry forward, completed tasks stay complete, and legacy pulls retain explicit relearn starts and requests.');
 }
 
 async function passwordConnectionSurvivesMetadataQuota() {
@@ -724,6 +815,7 @@ async function progressSurvivesPrimaryQuota() {
 }
 
 test().then(temporarySaveFailureBeforePasswordJoin).then(syncStatusAndOpenSettings).then(remotePullPreservesDatedMastery)
+  .then(remotePullPreservesParentWork)
   .then(passwordConnectionSurvivesMetadataQuota)
   .then(progressSurvivesPrimaryQuota)
   .catch(error => { console.error(error); process.exitCode = 1; });
