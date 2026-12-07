@@ -2,7 +2,7 @@
 <html lang="zh">
 <head>
 <meta charset="UTF-8">
-<meta name="game-version" content="2026.12.07.1">
+<meta name="game-version" content="2026.12.07.2">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>魔法闯关汉字游戏</title>
 <link rel="stylesheet" href="game-feedback.css?v=2026.11.02.4">
@@ -752,7 +752,7 @@
         </details>
       </div>
     </section>
-    <p class="hint-text" id="gameVersion">版本 2026.12.07.1</p>
+    <p class="hint-text" id="gameVersion">版本 2026.12.07.2</p>
   </div>
 </div>
 
@@ -860,7 +860,7 @@ function defaultBank(){
 // set — the change would reach nobody who actually uses the game.
 const BANK_VERSION = 5;
 const ROUND_GOAL = 10;
-const GAME_VERSION = '2026.12.07.1';
+const GAME_VERSION = '2026.12.07.2';
 
 let state = {
   bank: defaultBank(),
@@ -4156,10 +4156,16 @@ function pickNextChar(){
     const dates = masteryDays(b);
     return dates.length < MASTERED_DAYS && !dates.includes(today);
   });
+  const waitingRequests = new Map(parentPriorityEntries().map(request => [request.char, request]));
   const dueDay = item => {
-    if(!isCalendarDay(item.lastSeen)) return Infinity;
+    const requestDay = waitingRequests.get(item.char)?.addedDay;
+    // A carried request deserves an aging guarantee even if this character has
+    // never reached a completed practice result. New batches must not bury it.
+    const waitingSince = isCalendarDay(requestDay) && requestDay < today
+      ? Date.parse(requestDay + 'T00:00:00Z') / 86400000 : Infinity;
+    if(!isCalendarDay(item.lastSeen)) return waitingSince;
     const interval = masteryDays(item).length ? 1 : Math.max(1, item.interval || 1);
-    return Date.parse(item.lastSeen + 'T00:00:00Z') / 86400000 + interval;
+    return Math.min(waitingSince, Date.parse(item.lastSeen + 'T00:00:00Z') / 86400000 + interval);
   };
   const todayNumber = Date.parse(today + 'T00:00:00Z') / 86400000;
   const reviews = candidates.filter(item => dueDay(item) <= todayNumber);

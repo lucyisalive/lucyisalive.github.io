@@ -315,3 +315,14 @@ for (const kind of ['completed', 'unfinished', 'relearn', 'no-request']) {
 }
 
 console.log('Durable review: carried tasks, legacy closure, oldest-due protection, live-question safety, three-day relearning and cancellation passed.');
+
+// A carried request with no completed result must not stay behind daily new batches.
+{
+  const old = request('猴', '2026-12-01');
+  const s = sandbox([item('猴'), item('山'), item('石'), item('林')], [
+    request('山', '2026-12-07'), request('石', '2026-12-07'), request('林', '2026-12-07'), old,
+  ]);
+  assert.equal(s.context.pickNextChar().char, '山');
+  assert.equal(s.context.pickNextChar().char, '石');
+  assert.equal(s.context.pickNextChar().char, '猴', 'The third protected slot ages an unstarted carried task from its request date');
+}
