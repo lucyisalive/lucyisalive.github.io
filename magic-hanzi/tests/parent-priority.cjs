@@ -111,10 +111,10 @@ assert.equal(updated.fromParent, true); assert.equal(updated.retired, false);
 assert.equal(queue()[0].addedDay, TODAY); assert.equal(queue()[0].completedDay, null);
 assert.ok(queue()[0].requestId);
 
-// Latest batch goes first, with one row per character and latest context.
+// Later entries, including the final occurrence of a duplicate, go first.
 reset(); enqueueChars('山石');
 enqueue([request('林', '树林'), request('森', '森林'), request('林', '林海')]);
-assert.deepEqual(queue().map(item => item.char), [...'林森山石']);
+assert.deepEqual(queue().map(item => item.char), [...'林森石山']);
 assert.equal(queue()[0].word, '林海');
 assert.equal(plain("state.bank.filter(item=>item.char==='林')").length, 1);
 enqueue([request('林', '林海')]);
@@ -148,7 +148,7 @@ reset();
 ui.batchInput.value = '。，耗费的费。大量的量，智慧的智，';
 handlers.get('batchAddBtn')();
 assert.deepEqual(queue().map(({ char, word }) => [char, word]), [
-  ['费', '耗费'], ['量', '大量'], ['智', '智慧'],
+  ['智', '智慧'], ['量', '大量'], ['费', '耗费'],
 ]);
 assert.equal(ui.batchInput.value, '');
 assert.doesNotMatch(ui.batchMsg.textContent, /没认出/);
@@ -157,7 +157,7 @@ assert.doesNotMatch(ui.batchMsg.textContent, /没认出/);
 reset();
 ui.batchInput.value = '「单薄的薄：bó」……智慧 智:费用的费:fei4？！量．\n山';
 handlers.get('batchAddBtn')();
-assert.deepEqual(queue().map(item => item.char), [...'薄智费量山']);
+assert.deepEqual(queue().map(item => item.char), [...'山量费智薄']);
 assert.equal(bankItem('薄').pinyin, 'bó');
 assert.equal(bankItem('智').word, '智慧');
 assert.equal(bankItem('费').pinyin, 'fei4');
@@ -166,12 +166,13 @@ assert.equal(ui.batchInput.value, '');
 // Every requested item runs before random questions, but a level ends at ten
 // actual passes. The remaining same-day requests keep their order and identity.
 const batch = [...'慧警藏器燃澡霎薄燕辩类收历'];
+const arrangedBatch = [...batch].reverse();
 reset({ ...initialState, dailyCount:30 }); enqueueChars(batch.join(''));
 const originalRequests = queue();
 for (let i = 0; i < 10; i++) {
   next();
   assert.equal(run('finaleCalls'), 0);
-  assert.equal(current().char, batch[i]);
+  assert.equal(current().char, arrangedBatch[i]);
   assert.equal((ui.progressPath.innerHTML.match(/class="progress-dot/g) || []).length, 10);
   answer(true);
 }
@@ -330,7 +331,7 @@ reset();
 const stuckChar = initialState.bank[0].char;
 context.testChar = stuckChar;
 run('Object.assign(state.bank[0],{stuck:true,stuckDay:todayStr(),wrongToday:3,wrongDay:todayStr()});');
-enqueue([request(stuckChar), request('龙')]);
+enqueue([request('龙'), request(stuckChar)]);
 assert.equal(bankItem(stuckChar).wrongToday, 3); assert.equal(bankItem(stuckChar).stuck, true);
 assert.equal(priority().char, '龙');
 reset(); context.testChar = stuckChar;
@@ -382,9 +383,9 @@ assert.equal(queue()[0].completedDay, null);
 next(); assert.equal(run('currentParentRequestId'), replacement); answer(true);
 assert.equal(queue()[0].completedDay, TODAY);
 
-// Priority stays ahead of delayed retests; the original request identity travels
-// through teaching, two fillers, and the blind retest before completion.
-reset(); enqueueChars('龙山石林'); next();
+// An unaided retest runs after its two real fillers even when more urgent
+// parent work waits. Its captured request identity survives teaching and delay.
+reset(); enqueueChars('林石山龙'); next();
 const delayedId = run('currentParentRequestId');
 answer(false); run('stepIndex=TEACHING_STEPS.length-1;'); answer(true);
 assert.equal(plain('pendingRetests')[0].parentRequestId, delayedId);
@@ -393,10 +394,10 @@ assert.equal(queue()[0].completedDay, null);
 next(); assert.equal(current().char, '山'); answer(true);
 next(); assert.equal(current().char, '石'); answer(true);
 assert.equal(plain('pendingRetests')[0].fillersSeen, 2);
-next(); assert.equal(current().char, '林'); answer(true);
 next(); assert.equal(current().char, '龙'); assert.equal(run('currentMode'), 'retest');
 assert.equal(run('currentParentRequestId'), delayedId); answer(true);
 assert.equal(queue().find(item => item.char === '龙').completedDay, TODAY);
+next(); assert.equal(current().char, '林', 'Remaining urgent tasks resume after the ready retest'); answer(true);
 
 // If no other independent character is available, run the waiting delayed retest.
 reset({ ...initialState, bank: [reviewItem('龙')] });
@@ -411,7 +412,7 @@ assert.equal(run('passedCount'), 1);
 
 // A delayed retest at the boundary neither counts as a pass nor takes an
 // eleventh slot. Next level can use the same retest and its first real filler.
-reset(); enqueueChars('龙山石'); run('passedCount=9;'); next();
+reset(); enqueueChars('石山龙'); run('passedCount=9;'); next();
 const carriedRetestId = run('currentParentRequestId');
 answer(false); run('stepIndex=TEACHING_STEPS.length-1;'); answer(true);
 assert.equal(run('passedCount'), 9);
@@ -428,7 +429,7 @@ assert.equal(run('passedCount'), 2);
 reset(); enqueueChars('龙'); next();
 const oldRetestId = run('currentParentRequestId');
 answer(false); run('stepIndex=TEACHING_STEPS.length-1;'); answer(true);
-enqueue([request('龙', '龙舟'), request('山'), request('石')]);
+enqueue([request('石'), request('山'), request('龙', '龙舟')]);
 const newRetestRequest = queue()[0].requestId;
 assert.notEqual(newRetestRequest, oldRetestId);
 next(); assert.equal(current().char, '山'); answer(true);
@@ -439,7 +440,7 @@ next(); assert.equal(run('currentMode'), 'free'); assert.equal(run('currentParen
 answer(true); assert.equal(queue()[0].completedDay, TODAY);
 
 // Refresh and a new calendar day both preserve unfinished parent work.
-reset(); enqueueChars('龙山'); next(); answer(true);
+reset(); enqueueChars('山龙'); next(); answer(true);
 const refreshed = plain('state'); reset(refreshed);
 assert.equal(priority().char, '山');
 clockTime = new Date(2026, 10, 3, 12).getTime();
@@ -461,9 +462,14 @@ enqueueChars('龙'); close();
 assert.equal(current().char, '龙'); assert.equal(plain('pendingRetests')[0].fillersSeen, 1);
 const firstBatchRequest = run('currentParentRequestId');
 enqueueChars('石'); close();
-assert.equal(current().char, '龙', 'Keep the untouched current parent request available');
+assert.equal(current().char, '石', 'A newer task replaces an untouched older parent question immediately');
+assert.notEqual(run('currentParentRequestId'), firstBatchRequest);
+assert.equal(plain('pendingRetests')[0].fillersSeen, 1, 'Replacing an untouched parent question also keeps the same filler slot');
+assert.equal(run("priorityConsumedToday.has('龙')"), false, 'The displaced blank question is returned to the available parent tasks');
+assert.equal(queue().find(item => item.requestId === firstBatchRequest).completedDay, null);
+answer(true); next(); assert.equal(current().char, '龙', 'An unfinished displaced task resumes after the newer task');
 assert.equal(run('currentParentRequestId'), firstBatchRequest);
-answer(true); next(); assert.equal(current().char, '石', 'New batch is next');
+answer(true);
 assert.equal(queue().find(item => item.requestId === firstBatchRequest).completedDay, TODAY);
 reset(); run("presentDoor(state.bank[0],'free',1);strokesPoints=[[{x:1,y:1},{x:2,y:2}]];");
 const writingChar = current().char; enqueueChars('龙'); close(); assert.equal(current().char, writingChar);

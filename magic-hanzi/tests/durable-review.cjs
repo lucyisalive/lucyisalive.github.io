@@ -83,6 +83,7 @@ function sandbox(bank, queue = [], day = '2026-12-07') {
   return {
     context,
     day(value) { time = new Date(value + 'T12:00:00').getTime(); },
+    clock(value) { time = value; },
     enqueue(values, options) { return context.enqueueParentItems(clone(values), options); },
     close() { handlers.get(context.closePanelBtn)(); },
     explain(char) {
@@ -97,6 +98,65 @@ function sandbox(bank, queue = [], day = '2026-12-07') {
     value(char) { return context.state.bank.find(entry => entry.char === char); },
     stars(char) { return context.masteryDays(context.state.bank.find(entry => entry.char === char)).length; },
   };
+}
+
+// Every effective input has an increasing identity. The last occurrence of a
+// duplicate takes its final position, and cloud merging retains that order.
+{
+  const remembered = item('甲', {lastSeen:'2026-12-01', passedDays:['2026-12-01'],
+    history:[{day:'2026-12-01', outcome:'retest-pass'}],
+    masteryReset:{day:'2026-11-30', at:50}, masteryPassTimes:[{day:'2026-12-01', at:100}]});
+  const s = sandbox([remembered, item('乙'), item('丙'), item('丁'), item('猴')]);
+  const cue = char => ({char, pinyin:'zì', word:char + '字'});
+  const before = clone(s.value('甲'));
+  s.enqueue([cue('甲'), cue('乙')]);
+  const oldQueue = clone(s.context.state.priorityQueue);
+  assert.deepEqual(oldQueue.map(x => x.char), ['乙', '甲'], 'The last line of a batch is first');
+  assert.ok(oldQueue[0].requestedAt > oldQueue[1].requestedAt, 'Each line has a strictly later ordering timestamp');
+  oldQueue.find(x => x.char === '甲').completedDay = '2026-12-07';
+  s.enqueue([cue('丙'), cue('甲'), cue('丁'), {...cue('丙'), word:'最后的丙'}]);
+  const newest = clone(s.context.state.priorityQueue);
+  assert.deepEqual(newest.map(x => x.char), ['丙', '丁', '甲', '乙'], 'Final occurrence of a duplicate moves to the actual final-input position');
+  assert.equal(newest[0].word, '最后的丙');
+  assert.equal(newest.filter(x => x.char === '丙').length, 1);
+  assert.equal(newest.find(x => x.char === '甲').completedDay, null);
+  assert.ok(newest[2].requestedAt > oldQueue[0].requestedAt, 'A newer same-millisecond batch outranks the previous batch');
+  for (const queues of [[oldQueue, newest], [newest, oldQueue]]) {
+    const merged = shared.mergeRequests(...queues);
+    assert.deepEqual(merged.map(x => x.char), ['丙', '丁', '甲', '乙'], 'Cloud merge preserves newest-first line order in both directions');
+    assert.equal(merged.find(x => x.char === '甲').requestId, newest[2].requestId);
+    assert.equal(merged.find(x => x.char === '甲').completedDay, null, 'An old completed request cannot complete a newer requeue');
+  }
+  const lastTimestamp = newest[0].requestedAt;
+  s.clock(s.context.Date.now() - 1000);
+  s.enqueue([cue('猴')]);
+  assert.ok(s.context.state.priorityQueue[0].requestedAt > lastTimestamp, 'A clock rollback cannot reuse or lower a request ordering timestamp');
+  assert.equal(s.context.nextParentPriority().char, '猴');
+  for (const key of ['lastSeen', 'history', 'passedDays', 'masteryReset', 'masteryPassTimes', 'box', 'interval']) {
+    assert.deepEqual(clone(s.value('甲')[key]), before[key], 'Ordinary newest-first requeue preserves ' + key);
+  }
+}
+
+// Selection skips completed, cancelled, parked and awaiting-retest requests,
+// without deleting any saved request or taking a different question's result.
+{
+  const s = sandbox([
+    item('甲', {stuck:true, stuckDay:'2026-12-07', wrongToday:3, wrongDay:'2026-12-07'}),
+    item('乙', {lastSeen:'2026-12-07', passedDays:['2026-12-07']}),
+    item('丙'), item('丁'), item('猴'),
+  ], [
+    request('甲', '2026-12-07', {requestedAt:500}),
+    request('乙', '2026-12-07', {requestedAt:400, completedDay:'2026-12-07'}),
+    request('丙', '2026-12-07', {requestedAt:300}),
+    request('丁', '2026-12-07', {requestedAt:200, cancelledDay:'2026-12-07', cancelledAt:250}),
+    request('猴', '2026-12-07', {requestedAt:100}),
+  ]);
+  s.context.pendingRetests = [{item:s.value('丙'), fillersSeen:1}];
+  const savedQueue = clone(s.context.state.priorityQueue);
+  assert.equal(s.context.nextParentPriority().char, '猴');
+  assert.equal(s.context.pickNextChar().char, '猴');
+  assert.deepEqual(clone(s.context.state.priorityQueue), savedQueue, 'Reading and picking do not discard requests or mark them completed');
+  assert.equal(s.value('甲').wrongToday, 3, 'A newest-first import never clears a parked daily error budget');
 }
 
 // Carried tasks remain requests, while a completed task does not reopen just
@@ -129,7 +189,7 @@ function sandbox(bank, queue = [], day = '2026-12-07') {
   assert.deepEqual(clone(s.context.state.bank), before, 'Legacy task closure preserves every recorded learning field');
 }
 
-// The third slot protects genuinely older work even with a new parent batch.
+// Urgent parent work stays ahead of ordinary overdue reviews in every slot.
 {
   const old = item('舞', {box:5, interval:30, lastSeen:'2026-11-23',
     passedDays:['2026-11-05', '2026-11-23'], history:[{day:'2026-11-23', outcome:'first-try'}]});
@@ -141,8 +201,11 @@ function sandbox(bank, queue = [], day = '2026-12-07') {
     s.context.currentParentRequestId = s.context.state.priorityQueue.find(entry => entry.char === char).requestId;
     s.pass(char);
   }
-  assert.equal(s.context.pickNextChar().char, '舞', 'A 14-day wait outranks a newly due lower box in the protected slot');
-  assert.equal(s.context.nextParentPriority().char, '丙', 'The protected review does not discard the next parent task');
+  assert.equal(s.context.pickNextChar().char, '丙', 'The third independent slot still serves the urgent parent task');
+  s.context.currentParentRequestId = s.context.state.priorityQueue.find(entry => entry.char === '丙').requestId;
+  s.pass('丙');
+  assert.equal(s.context.nextParentPriority(), undefined);
+  assert.equal(s.context.pickNextChar().char, '舞', 'The oldest due review resumes once parent tasks finish');
   const ordinary = sandbox([old, recent]);
   assert.equal(ordinary.context.pickNextChar().char, '舞', 'The ordinary review pool also uses the oldest due date');
   ordinary.context.selectionSession = selector.createSession(() => 0);
@@ -151,18 +214,22 @@ function sandbox(bank, queue = [], day = '2026-12-07') {
 
 // Display replacement uses the actual settings-close handler. The stubs only
 // observe its decision to present a new question, leaving handwriting untouched.
-for (const mode of ['untouched', 'writing', 'teaching', 'retest', 'existing-parent']) {
+for (const mode of ['untouched', 'writing', 'drawing', 'grading', 'graded', 'teaching', 'retest', 'existing-parent']) {
   const s = sandbox([item('甲'), item('乙'), item('丙')]);
   s.context.currentItem = s.value('甲');
   s.context.pendingRetests = [{item:s.value('丙'), fillersSeen:1}];
   if (mode === 'writing') s.context.strokesPoints = [[[10, 10], [30, 30]]];
+  if (mode === 'drawing') s.context.isDrawing = true;
+  if (mode === 'grading') s.context.submitBtn.disabled = true;
+  if (mode === 'graded') s.context.continueBtn.classList.add('show');
   if (mode === 'teaching' || mode === 'retest') s.context.currentMode = mode;
   if (mode === 'existing-parent') s.context.currentParentRequestId = 'older-in-progress';
   s.enqueue([{char:'乙', word:'乙方', pinyin:'yǐ'}]);
   const strokes = clone(s.context.strokesPoints);
   s.close();
-  assert.equal(s.context.presentations.length, mode === 'untouched' ? 1 : 0, mode + ' question protection');
-  if (mode === 'untouched') assert.equal(s.context.presentations[0].char, '乙');
+  const shouldReplace = mode === 'untouched' || mode === 'existing-parent';
+  assert.equal(s.context.presentations.length, shouldReplace ? 1 : 0, mode + ' question protection');
+  if (shouldReplace) assert.equal(s.context.presentations[0].char, '乙');
   assert.equal(s.context.pendingRetests[0].fillersSeen, 1, 'Replacing an untouched question does not advance a pending retest twice');
   assert.deepEqual(clone(s.context.strokesPoints), strokes, 'Closing settings does not erase handwriting');
 }
@@ -314,9 +381,7 @@ for (const kind of ['completed', 'unfinished', 'relearn', 'no-request']) {
   }
 }
 
-console.log('Durable review: carried tasks, legacy closure, oldest-due protection, live-question safety, three-day relearning and cancellation passed.');
-
-// A carried request with no completed result must not stay behind daily new batches.
+// Carried work is retained, while the newly arranged batch is allowed to lead.
 {
   const old = request('猴', '2026-12-01');
   const s = sandbox([item('猴'), item('山'), item('石'), item('林')], [
@@ -324,7 +389,8 @@ console.log('Durable review: carried tasks, legacy closure, oldest-due protectio
   ]);
   assert.equal(s.context.pickNextChar().char, '山');
   assert.equal(s.context.pickNextChar().char, '石');
-  assert.equal(s.context.pickNextChar().char, '猴', 'The third protected slot ages an unstarted carried task from its request date');
+  assert.equal(s.context.pickNextChar().char, '林', 'Older tasks cannot displace the new batch in the third independent slot');
+  assert.equal(s.context.pickNextChar().char, '猴', 'An unfinished carried task remains available after the leading tasks');
 }
 
 // Updating a word during relearning preserves the ongoing cycle and earned day.
@@ -346,3 +412,5 @@ console.log('Durable review: carried tasks, legacy closure, oldest-due protectio
   assert.equal(s.context.nextParentPriority().word, '猴王');
   assert.deepEqual(clone(s.context.nextParentPriority().relearnStart), start);
 }
+
+console.log('Durable review: newest-first input and cloud order, urgent parent precedence, carried tasks, oldest ordinary review, live-question safety, relearning and cancellation passed.');

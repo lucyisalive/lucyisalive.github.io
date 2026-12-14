@@ -2,7 +2,7 @@
 <html lang="zh">
 <head>
 <meta charset="UTF-8">
-<meta name="game-version" content="2026.12.07.3">
+<meta name="game-version" content="2026.12.14.1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>魔法闯关汉字游戏</title>
 <link rel="stylesheet" href="game-feedback.css?v=2026.11.02.4">
@@ -642,7 +642,7 @@
       <span class="batch-msg" id="batchMsg"></span>
     </div>
     <p class="hint-text" style="margin-top:6px;">
-      <b>加入后自动保存，未完成的安排会跨日保留。</b>关掉设置即可继续。每关通过 10 个字，剩下的留到下一关或明天。<br>
+      <b>后录入的字先练，最新安排自动置顶。</b>加入后自动保存，未完成的安排会跨日保留。关掉设置即可继续。每关通过 10 个字，剩下的留到下一关或明天。<br>
       勾选“重新巩固三天”会保留旧历史，重新验证三个不同日子的正式通过。<br>
       「奇迹的迹」会用“奇迹”提示默写“迹”。语音输入里的句号、逗号、分号等标点和换行都可以分开词条。<br>
       也可以只写一个字（就没有组词提示），或写「单薄的薄 bó」手动指定拼音。<br>
@@ -752,7 +752,7 @@
         </details>
       </div>
     </section>
-    <p class="hint-text" id="gameVersion">版本 2026.12.07.3</p>
+    <p class="hint-text" id="gameVersion">版本 2026.12.14.1</p>
   </div>
 </div>
 
@@ -860,7 +860,7 @@ function defaultBank(){
 // set — the change would reach nobody who actually uses the game.
 const BANK_VERSION = 5;
 const ROUND_GOAL = 10;
-const GAME_VERSION = '2026.12.07.3';
+const GAME_VERSION = '2026.12.14.1';
 
 let state = {
   bank: defaultBank(),
@@ -3996,7 +3996,10 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden) syncT
 function parentPriorityEntries(){
   const today = todayStr();
   return state.priorityQueue.filter(p => parentTaskPending(p) && p.completedDay !== today &&
-    (!p.addedDay || p.addedDay <= today));
+    (!p.addedDay || p.addedDay <= today)).sort((a, b) =>
+      (b.addedDay || '').localeCompare(a.addedDay || '') ||
+      (Number.isSafeInteger(b.requestedAt) && b.requestedAt >= 0 ? b.requestedAt : 0) -
+        (Number.isSafeInteger(a.requestedAt) && a.requestedAt >= 0 ? a.requestedAt : 0));
 }
 
 function parentTaskPending(request){
@@ -4087,10 +4090,14 @@ function requestAiSentences(items){
 // boundary while preserving every historical pass and game-graded mistake.
 function enqueueParentItems(items, options = {}){
   const latest = new Map();
-  const requestedAt = Math.max(Date.now(), ...state.priorityQueue.map(request =>
+  let nextRequestedAt = Math.max(Date.now(), ...state.priorityQueue.map(request =>
     Number.isSafeInteger(request.requestedAt) && request.requestedAt >= 0 ? request.requestedAt + 1 : 0));
   items.forEach(p => {
     if(!/^[一-鿿]$/.test(p.char) || !p.pinyin) return;
+    // Preserve the final occurrence and its position, not the first position of
+    // a repeated character. Per-entry times keep this order after cloud merging.
+    const requestedAt = nextRequestedAt++;
+    latest.delete(p.char);
     latest.set(p.char, { ...p, word:p.word || '', addedDay:todayStr(), completedDay:null,
       requestedAt, requestId:requestedAt.toString(36) + '-' + Math.random().toString(36).slice(2) });
   });
@@ -4123,7 +4130,7 @@ function enqueueParentItems(items, options = {}){
     }
     priorityConsumedToday.delete(p.char);
   });
-  state.priorityQueue = [...latest.values(), ...state.priorityQueue.filter(p => !latest.has(p.char))];
+  state.priorityQueue = [...latest.values()].reverse().concat(state.priorityQueue.filter(p => !latest.has(p.char)));
   if(latest.size) parentQueueChanged = true;
   if(options.relearn && latest.size && typeof herbalistRoom !== 'undefined' && herbalistRoom){
     herbalistCall('updateMastered', state.bank.filter(isMastered).length);
@@ -4183,18 +4190,10 @@ function pickNextChar(){
     return window.HanziPracticeSelector.choose(reviews.filter(item => dueDay(item) === oldest), selectionSession);
   };
 
-  // Parent work has two slots out of three while overdue work exists. The third
-  // protects the oldest due date, including carried parent work, from new batches.
+  // A newly entered parent request may be for an imminent school dictation.
+  // Finish available requests newest-first before ordinary due-word reviews;
+  // ready teaching retests are handled separately by loadNextDoor.
   const nextPriority = nextParentPriority();
-  if(reviews.length && nextPriority && selectionSession.total % 3 === 2){
-    const oldest = oldestReview();
-    const request = parentPriorityEntries().find(entry => entry.char === oldest.char);
-    if(request){
-      parentRequestedItem(request);
-      priorityConsumedToday.add(oldest.char);
-    }
-    return oldest;
-  }
   if(nextPriority){
     priorityConsumedToday.add(nextPriority.char);
     const existing = parentRequestedItem(nextPriority);
@@ -4500,7 +4499,7 @@ function loadNextDoor(){
 
   // is a delayed retest ready to be inserted now (its 2 filler characters have happened)?
   const readyRetest = pendingRetests.find(r => r.fillersSeen >= 2);
-  if(readyRetest && !nextParentPriority()){
+  if(readyRetest){
     pendingRetests = pendingRetests.filter(r => r !== readyRetest);
     presentDoor(readyRetest.item, 'retest', readyRetest.round, readyRetest.parentRequestId);
   } else {
@@ -5047,10 +5046,12 @@ onTap(closePanelBtn, () => {
     finale.classList.remove('show');
     playzone.classList.remove('hide');
     loadNextDoor();
-  } else if(currentMode === 'free' && !currentParentRequestId && !strokesPoints.length &&
+  } else if(currentMode === 'free' && !strokesPoints.length &&
       !isDrawing && !submitBtn.disabled && !continueBtn.classList.contains('show') && nextParentPriority()){
-    // Replace only an untouched ordinary question. It already counted as a filler,
-    // so this must not increment the delayed-retest gap a second time.
+    // A later parent entry takes over any untouched question, including an
+    // older parent request. Return that unanswered request to its later turn.
+    if(currentParentRequestId && currentItem) priorityConsumedToday.delete(currentItem.char);
+    // The preview already counted as a filler; do not count a second gap here.
     presentDoor(pickNextChar(), 'free', 1);
   }
   if(typeof syncTick === 'function') syncTick();

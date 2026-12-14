@@ -94,7 +94,8 @@ async function checkPendingPriority(){
   await flush();
   const deleteRequest = page.context.document.createElement('button');
   deleteRequest.className = 'del';
-  deleteRequest.dataset.i = '0';
+  // The later input is now first; remove 栽 (the second new request) below.
+  deleteRequest.dataset.i = '1';
   const taught = page.context.document.createElement('button');
   taught.className = 'btn-taught';
   taught.dataset.ch = '荷';
@@ -109,22 +110,22 @@ async function checkPendingPriority(){
     assert.deepEqual(rows.filter(row => row[2].includes('>今日优先</span>')).map(row => row[1]), [...priorities]);
     assert.deepEqual(JSON.parse(page.run('JSON.stringify(state.bank.map(item => item.char))')), bankOrder);
   };
-  assertOrder('犬月固', '页敲荷夕栽');
+  assertOrder('犬固月', '页敲荷夕栽');
 
   page.ids.get('queueList').appendChild(deleteRequest);
   page.ids.get('batchInput').value = '栽树的栽 zāi，敲门的敲 qiāo';
   page.tap('batchAddBtn');
-  assertOrder('栽敲犬月固', '页荷夕');
+  assertOrder('敲栽犬固月', '页荷夕');
   deleteRequest.remove();
   deleteRequest.dispatch('pointerup');
-  assertOrder('敲犬月固', '页荷夕栽');
+  assertOrder('敲犬固月', '页荷夕栽');
   taught.remove();
   taught.dispatch('pointerup');
-  assertOrder('敲荷犬月固', '页夕栽');
+  assertOrder('敲荷犬固月', '页夕栽');
 
   page.advance(24 * 60 * 60 * 1000);
   page.tap('settingsBtn');
-  assertOrder('敲荷犬月固', '页夕栽');
+  assertOrder('敲荷犬固月', '页夕栽');
   assert.equal(page.run("parentPriorityEntries().some(request => request.char === '夕')"), false,
     'A task completed on a later calendar day remains complete after another rollover');
 }
@@ -133,7 +134,8 @@ async function checkAutomaticSentences(){
   const page = environment({mode:'offline', location:{protocol:'file:', href:'file:///preview/index.html'}});
   await flush();
   page.tap('settingsBtn');
-  page.ids.get('batchInput').value = '悄悄的悄 qiāo，嗅觉的嗅 xiù，栏杆牌的栏 lán';
+  // Keep 悄 as the first playable cue by making it the latest typed entry.
+  page.ids.get('batchInput').value = '栏杆牌的栏 lán，嗅觉的嗅 xiù，悄悄的悄 qiāo';
   page.tap('batchAddBtn');
 
   const queue = page.ids.get('queueList').innerHTML;
