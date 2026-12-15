@@ -177,8 +177,8 @@ async function checkTodayLearning(){
   const bar = page.ids.get('todayLevelBar');
   const expectToday = (practiced, passes, levelPasses, plan) => {
     assert.equal(content('todayPassed'), `今天练了 ${practiced} 个字 · 已通过 ${passes} 个`);
-    assert.equal(content('todayLevel'), `本关已通过 ${levelPasses} / 10 次`);
-    assert.equal(bar.max, 10);
+    assert.equal(content('todayLevel'), `本关已通过 ${levelPasses} / 20 次`);
+    assert.equal(bar.max, 20);
     assert.equal(bar.value, levelPasses);
     assert.equal(content('todayParentPlan'), plan);
   };

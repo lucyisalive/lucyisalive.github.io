@@ -24,7 +24,7 @@
     herbs: {
       number: '第一关', title: '草药房', unit: '种草药',
       intro: '石墙挡住了去路。穿墙药水需要十种不同的草药。调好后喝下它，你就能穿越一切障碍。',
-      task: '每通过一个字，就加一种草药。',
+      task: '每通过两个字，就加一种草药。',
       start: '开始配药', step: '滴一滴', auto: '播放到调成', retry: '重新调配',
       demoHint: '点「滴一滴」，看草药瓶从架上飞起来。',
       demoFinished: '十种草药都加进去了。穿墙药水调好啦！',
@@ -34,7 +34,7 @@
     stars: {
       number: '第二关', title: '星象台', unit: '颗星星',
       intro: '你穿过了石墙，沿着山路来到星象台。这里的望远镜正对着夜空。',
-      task: '每通过一个字，天上就亮起一颗星。十颗星连在一起，会变成什么？',
+      task: '每通过两个字，天上就亮起一颗星。十颗星连在一起，会变成什么？',
       start: '开始观星', step: '点亮一颗星', auto: '播放到十颗星', retry: '重新点星',
       demoHint: '点「点亮一颗星」，看看夜空会变成什么样。',
       demoFinished: '十颗星连成一只鸟。瞧，它展开翅膀飞起来了！',
@@ -44,7 +44,7 @@
     giant: {
       number: '第三关', title: '巨人厨房', unit: '样食材',
       intro: '星鸟飞到山脚下。屋里有一位巨人，正在守着一口大锅。',
-      task: '每通过一个字，巨人就把一样食材扔进锅里。',
+      task: '每通过两个字，巨人就把一样食材扔进锅里。',
       start: '帮巨人煮汤', step: '扔一样食材', auto: '播放到汤煮好', retry: '重新煮汤',
       demoHint: '看看巨人的手，再看看旁边那扇门。',
       demoFinished: '巨人汤煮好了。喝一口，看看窗台会变到哪里。',
@@ -54,7 +54,7 @@
     bridge: {
       number: '第四关', title: '深渊断桥', unit: '块桥板',
       intro: '山尘散开。你变回了原来的大小，脚下是一道深渊。',
-      task: '每通过一个字，就有一块木板飞回来，扣在绳索上。',
+      task: '每通过两个字，就有一块木板飞回来，扣在绳索上。',
       start: '修好断桥', step: '接回一块桥板', auto: '播放到桥修好', retry: '重新铺桥',
       demoHint: '桥对面有一盏灯。先把木板一块块接回来。',
       demoFinished: '十块木板都扣牢了。可以走到对岸了。',
@@ -64,7 +64,7 @@
     train: {
       number: '第五关', title: '气球火车', unit: '个气球',
       intro: '一辆铜皮火车停在月台旁。车顶挂着十个瘪气球，铁轨到崖边就断了。',
-      task: '每通过一个字，车顶就鼓起一个气球。',
+      task: '每通过两个字，车顶就鼓起一个气球。',
       start: '给火车吹气球', step: '鼓起一个气球', auto: '播放到气球充满', retry: '重新吹气球',
       demoHint: '先从月台看车顶，等十个气球都鼓起来。',
       demoFinished: '十个气球充满了。上车，我们从车窗看它飞过云层。',
@@ -74,7 +74,7 @@
     tomb: {
       number: '第六关', title: '墓穴大厅', unit: '只石化守卫',
       intro: '火车停在山壁的石门前。墓穴深处，动物守卫围着另一扇门。',
-      task: '每通过一个字，一只守卫就会变成石像。',
+      task: '每通过两个字，一只守卫就会变成石像。',
       start: '穿过墓穴大厅', step: '石化一只守卫', auto: '播放到守卫全石化', retry: '重新演示石化',
       demoHint: '看看动物从眨眼、呼吸，到变成一尊石像。',
       demoFinished: '守卫都变成了石像。现在可以从它们中间走过去。',
@@ -84,7 +84,7 @@
     sea: {
       number: '第七关', title: '水底人鱼', unit: '个音符',
       intro: '门后的石阶没入水中。四周只有幽蓝的水光。',
-      task: '每通过一个字，就出现并奏响一个音符。十个音连成曲子，人鱼会循声而来。',
+      task: '每通过两个字，就出现并奏响一个音符。十个音连成曲子，人鱼会循声而来。',
       start: '奏响水底音符', step: '奏响一个音符', auto: '播放到十音成曲', retry: '重新奏响',
       demoHint: '点亮第一个音符，听它在水底响起来。',
       demoFinished: '人鱼游来了。跟上她，一起浮出海面。',
@@ -95,7 +95,7 @@
     dunes: {
       number: '第八关', title: '沙丘寻龙', unit: '个脚印',
       intro: '眼前是一望无际的沙丘，沙面上还没有脚印。',
-      task: '每通过一个字，沙子扬起，露出一个脚印。第十枚脚印会唤起沙丘中的龙。',
+      task: '每通过两个字，沙子扬起，露出一个脚印。第十枚脚印会唤起沙丘中的龙。',
       start: '寻找龙的足迹', step: '留下一枚脚印', auto: '播放到龙出现', retry: '重新寻找脚印',
       demoHint: '沿着弯曲的足迹，看看沙丘中藏着什么。',
       demoFinished: '龙掀起沙浪、破沙腾起，落在你面前，伏下身子。',
@@ -106,7 +106,7 @@
     library: {
       number: '第九关', title: '高塔禁书', unit: '级书阶',
       intro: '高书架的最顶层，一本禁书被绿色发光的魔咒封住。',
-      task: '每通过一个字，一本普通藏书飞来，搭成一级向上的台阶。',
+      task: '每通过两个字，一本普通藏书飞来，搭成一级向上的台阶。',
       start: '搭起藏书阶梯', step: '搭一级书阶', auto: '播放到书阶搭好', retry: '重新搭书阶',
       demoHint: '普通藏书搭出阶梯，红金装帧的禁书就在架顶。',
       demoFinished: '十级书阶搭好了，绿色结界解开。走上去，打开禁书。',
@@ -117,7 +117,7 @@
     ice: {
       number: '第十关', title: '冰雪庭院', unit: '道裂缝',
       intro: '冰冻的庭院中央，女神本人被一层贴身的冰壳封住。',
-      task: '每通过一个字，冰上多一道裂缝，再融化一点。',
+      task: '每通过两个字，冰上多一道裂缝，再融化一点。',
       start: '唤醒冰封女神', step: '化开一道裂缝', auto: '播放到女神苏醒', retry: '重新融冰',
       demoHint: '看女神身上的冰壳沿着裂纹一点点化开。',
       demoFinished: '最后一层冰化尽，女神醒来，向你伸出了手。',
@@ -128,7 +128,7 @@
     armor: {
       number: '第十一关', title: '沉睡的盔甲', unit: '根断链',
       intro: '古堡里，一副盔甲被十根从墙上伸来的铁链牢牢缠绑。',
-      task: '每通过一个字，绕住身体和四肢的一根铁链就会绷断。',
+      task: '每通过两个字，绕住身体和四肢的一根铁链就会绷断。',
       start: '解开盔甲的束缚', step: '断开一根铁链', auto: '播放到铁链全断', retry: '重新解开锁链',
       demoHint: '锁链绕过肩臂、胸腰和小腿，紧紧绑住盔甲。',
       demoFinished: '最后一根铁链断开，盔甲向你单膝跪地，胸甲与甲缝发出光芒。',
@@ -138,7 +138,7 @@
     beans: {
       number: '第十二关', title: '魔豆云梯与天堂火车站', unit: '截豆藤',
       intro: '眼前的魔豆正在生长，云层遮住了高处。',
-      task: '每通过一个字，豆藤就向上长高一截。',
+      task: '每通过两个字，豆藤就向上长高一截。',
       start: '让魔豆生长', step: '长高一截豆藤', auto: '播放到列车发车', retry: '重新种下魔豆',
       demoHint: '看看豆藤怎样向云层高处伸展。',
       demoFinished: '十截豆藤长成，天堂火车站从云中露出，整列火车缓缓发车。',
@@ -148,7 +148,7 @@
     rose: {
       number: '第十三关', title: '玫瑰棺中的沉睡美人', unit: '朵玫瑰',
       intro: '敞口的棺材里睡着一位女子，枯萎的玫瑰藤遮住了她的脸。',
-      task: '每通过一个字，一朵玫瑰开放，相应的藤蔓恢复绿色。',
+      task: '每通过两个字，一朵玫瑰开放，相应的藤蔓恢复绿色。',
       start: '唤醒玫瑰', step: '绽放一朵玫瑰', auto: '播放到美人醒来', retry: '重新绽放玫瑰',
       demoHint: '让十朵玫瑰一朵一朵开放。',
       demoFinished: '十朵玫瑰开放，花藤向两旁让开，女子睁开了眼睛。',
@@ -158,7 +158,7 @@
     bagua: {
       number: '第十四关', title: '八卦封印石门', unit: '处封印',
       intro: '厚重的石门上，八卦与中央的太极阴阳还没有亮起。',
-      task: '前八次通过点亮外圈八卦，最后两次分别点亮中央太极的阴阳两半。',
+      task: '每通过两个字点亮一处封印：先用十六次通过点亮外圈八卦，最后四次分别点亮中央太极的阴阳两半。',
       start: '点亮八卦封印', step: '点亮一处封印', auto: '播放到石门打开', retry: '重新点亮封印',
       demoHint: '先点亮外圈八卦，再点亮中央的阴阳两半。',
       demoFinished: '十处封印全部亮起，厚重石门轰隆一声向左右平移打开。',
@@ -168,7 +168,7 @@
     goose: {
       number: '第十五关', title: '金鹅黏黏队', unit: '位同行者',
       intro: '宫廷的庭院里，一只金鹅正摇摇摆摆地走着。阳台上的公主从不发笑。',
-      task: '每通过一个字，就有一位好奇的人碰到队伍，黏在后面。',
+      task: '每通过两个字，就有一位好奇的人碰到队伍，黏在后面。',
       start: '跟上金鹅', step: '黏上一位同行者', auto: '播放到十人排队', retry: '重新跟上金鹅',
       demoHint: '看看金鹅怎样领着十人长队走过宫廷阳台，逗笑公主。',
       demoFinished: '十个人跟着金鹅绕过庭院，公主终于笑了。魔法解开，大家高高兴兴地散开。',
@@ -178,7 +178,7 @@
     clockbird: {
       number: '第十六关', title: '钟表夜莺', unit: '件部件',
       intro: '钟表工坊的桌上，机械夜莺还没有装好。窗外的天空正露出晨光。',
-      task: '每通过一个字，就装上一件部件。十件装齐，它便能唱歌、飞翔。',
+      task: '每通过两个字，就装上一件部件。十件装齐，它便能唱歌、飞翔。',
       start: '装好钟表夜莺', step: '装上一件部件', auto: '播放到夜莺齐飞', retry: '重新装配夜莺',
       demoHint: '仔细看齿轮、羽翼和尾羽怎样一件件装上。',
       demoFinished: '机械夜莺唱响，九只真夜莺在窗外回应。十只夜莺一起冲向晨光。',
@@ -188,7 +188,7 @@
     elves: {
       number: '第十七关', title: '小精灵的午夜舞台', unit: '件衣物',
       intro: '午夜的裁缝桌上，一男一女两个木偶玩具，正静静等着穿上衣服。',
-      task: '每通过一个字，为木偶穿好一件衣物。每个木偶各需五件，全穿好才会活过来。',
+      task: '每通过两个字，为木偶穿好一件衣物。每个木偶各需五件，全穿好才会活过来。',
       start: '为小精灵穿衣', step: '穿好一件衣物', auto: '播放到精灵溜走', retry: '重新打扮小精灵',
       demoHint: '帽子、外衣、裤子和两只鞋，一件一件穿齐。',
       demoFinished: '十件衣物都穿好了。一男一女两个木偶活了过来，互相看看，踮脚沿桌面悄悄溜走。',
@@ -198,7 +198,7 @@
     zoo: {
       number: '第十八关', title: '午夜猛兽动物园', unit: '个打开的笼子',
       intro: '深夜的动物园里，十个笼子藏在月色中。钥匙就在眼前。',
-      task: '每通过一个字，用钥匙打开一笼，一只猛兽就跑出来。',
+      task: '每通过两个字，用钥匙打开一笼，一只猛兽就跑出来。',
       start: '打开午夜动物园', step: '打开一个笼子', auto: '播放到午夜派对', retry: '重新打开笼子',
       demoHint: '沿着弯曲游览路，找到藏在岩石和树影间的不同兽舍。',
       demoFinished: '十只猛兽都出来了。拱门、树梢和路灯依次点亮，整个园区进入午夜派对！',
@@ -208,7 +208,7 @@
     butterfly: {
       number: '第十九关', title: '梦中的蝴蝶仙子', unit: '层退去的迷障',
       intro: '蝴蝶仙子就在眼前！她回头一笑，转身逃进弯弯曲曲的绿篱迷宫。',
-      task: '每通过一个字，眼前的迷障退去，你拐进下一段小径，追上仙子的踪迹。',
+      task: '每通过两个字，眼前的迷障退去，你拐进下一段小径，追上仙子的踪迹。',
       start: '寻找梦中的蝴蝶', step: '退去一层迷障', auto: '播放到找到花朵', retry: '重新寻找仙子',
       demoHint: '沿着有转角的迷宫追寻蝶翼，最后留意路旁灌木里那朵静止的花。',
       demoFinished: '这朵花一动不动。抓住这只装成花朵的小精灵吧！',
@@ -219,7 +219,7 @@
     laser: {
       number: '第二十关', title: '古墓激光机关', unit: '根穿过的激光',
       intro: '十根高度和方向各不相同的激光，横在通往藏宝箱的路上。',
-      task: '每通过一个字，低头、侧身或跨过眼前的一根激光，向宝箱前进。',
+      task: '每通过两个字，低头、侧身或跨过眼前的一根激光，向宝箱前进。',
       start: '穿越古墓激光机关', step: '穿过一根激光', auto: '播放到打开宝箱', retry: '重新躲过激光',
       demoHint: '看视线怎样降低、抬高和侧倾，光束贴着镜头经过，穿过后停稳。',
       demoFinished: '来到宝箱前，箱盖打开。墓穴突然巨震，箭阵从四周射来！',
@@ -229,7 +229,7 @@
     arrows: {
       number: '第二十一关', title: '古墓挥剑挡箭', unit: '支挡开的箭',
       intro: '打开的宝箱前，箭阵悬在半空。握住剑，挡开迎面而来的箭。',
-      task: '每通过一个字，挥剑挡开一支箭。安心写字，箭会等你准备好。',
+      task: '每通过两个字，挥剑挡开一支箭。安心写字，箭会等你准备好。',
       start: '握剑挡箭', step: '挡开一支箭', auto: '播放到取出地图', retry: '重新格挡箭阵',
       demoHint: '箭头正朝你逼近！剑在眼前截住它，断箭从镜头两侧飞走。',
       demoFinished: '最后一支箭飞开，震动平息。箱里有一张地图，取出摊开竟是空白的。',
@@ -239,7 +239,7 @@
     map: {
       number: '第二十二关', title: '十片藏宝图', unit: '块显现的地图',
       intro: '这就是刚从古墓宝箱取出的那张空白地图。纸面正在微微发光。',
-      task: '每通过一个字，纸上就多出一块拼图般的海图。',
+      task: '每通过两个字，纸上就多出一块拼图般的海图。',
       start: '唤出藏宝图', step: '显现一块海图', auto: '播放到海盗船', retry: '重新显现海图',
       demoHint: '每块都有新的发现：岛屿、灯塔、港口、沉船和海怪逐块显现。',
       demoFinished: '十块海图齐了！发光的航线化成海面，把你带到真正的海盗船甲板。',
@@ -249,7 +249,7 @@
     pirate: {
       number: '第二十三关', title: '海盗船长的复生', unit: '组拼好的骨架',
       intro: '甲板的舵轮前，一件旧船长外套空空地垂着。骨架部件正在等待归位。',
-      task: '每通过一个字，按关节接上一组真正的骨骼。最后头骨归位，船长便会恢复人形。',
+      task: '每通过两个字，按关节接上一组真正的骨骼。最后头骨归位，船长便会恢复人形。',
       start: '拼回海盗船长', step: '拼上一组骨架', auto: '播放到海盗船启航', retry: '重新唤醒船长',
       demoHint: '胯骨、脊柱、胸骨与四肢沿关节接合，最后安上头骨。',
       demoFinished: '魔法光散开，活人船长恢复面容。他穿衣戴帽、转身掌舵，扬帆启航！',
@@ -259,7 +259,7 @@
     seed: {
       number: '第二十四关', title: '套娃里的沙粒星球', unit: '层打开的套娃',
       intro: '古老的工作台上，一只经典花卉彩绘俄罗斯套娃，藏着更小的秘密。',
-      task: '每通过一个字，沿腰间接缝打开一只套娃，露出里面更小的一只。十层之后，会剩下什么？',
+      task: '每通过两个字，沿腰间接缝打开一只套娃，露出里面更小的一只。十层之后，会剩下什么？',
       start: '打开层层套娃', step: '打开一层套娃', auto: '播放到最后的沙粒', retry: '重新打开套娃',
       demoHint: '看头巾和花卉彩绘：上半只抬起，露出里面更小的套娃。',
       demoFinished: '只剩下一粒极小的沙子。轻点它，看看里面藏着什么。',
@@ -269,7 +269,7 @@
     },
   };
 
-  function create({ document: doc, onTap, rewardEvent }) {
+  function create({ document: doc, onTap, rewardEvent, getPassesPerStep }) {
     const body = doc.body;
     const page = doc.querySelector('.topbar');
     if (!page) return {};
@@ -428,6 +428,16 @@
     let walletInfoOpen = false;
     const pendingCoins = new Map();
     const settledCoins = new Set();
+
+    function passesPerStep() {
+      // Only an already-earned legacy ending uses one pass per story step.
+      // Current rounds keep their real pass count and need two for each step.
+      return getPassesPerStep?.() === 1 ? 1 : 2;
+    }
+
+    function storyProgress(count) {
+      return Math.min(ROOM_SIZE, Math.max(0, Math.floor(count / passesPerStep())));
+    }
 
     try {
       storage = doc.defaultView?.localStorage;
@@ -911,21 +921,21 @@
 
     function arrive(count, masteredCount) {
       updateMastered(masteredCount);
-      actualFill = count;
+      actualFill = storyProgress(count);
       if (mode === 'playing' || mode === 'intro') renderProgress(actualFill);
     }
 
     function pass(count, masteredCount) {
       updateMastered(masteredCount);
-      actualFill = count;
+      actualFill = storyProgress(count);
       updateCoins(PASS_COIN, rewardEvent?.('pass', count));
       if (mode === 'playing') renderProgress(actualFill, true);
     }
 
     function finale(bankEmpty, count, masteredCount, newlyAwarded) {
       updateMastered(masteredCount);
-      actualFill = count;
-      const actualFinished = !bankEmpty && count >= ROOM_SIZE;
+      actualFill = storyProgress(count);
+      const actualFinished = !bankEmpty && count >= ROOM_SIZE * passesPerStep();
       if (actualFinished && newlyAwarded) updateCoins(LEVEL_COIN, rewardEvent?.('complete', count));
       if (mode === 'playing' || mode === 'intro') renderProgress(actualFill);
       get('restartBtn').textContent = actualFinished ? (endingShown && STAGES[stage].endingNext ? STAGES[stage].endingNext : STAGES[stage].next) : '继续练这一关';
@@ -947,7 +957,7 @@
       endingShown = false;
       arrivalUntil = 0;
       stage = savedStage;
-      actualFill = count;
+      actualFill = storyProgress(count);
       display(stage);
       renderProgress(actualFill);
       setMode(resume ? 'playing' : 'intro');

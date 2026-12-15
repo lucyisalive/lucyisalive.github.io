@@ -79,7 +79,9 @@ function sandbox(bank, queue = [], day = '2026-12-07') {
     onTap(button, handler) { handlers.set(button, handler); },
   };
   vm.createContext(context);
-  vm.runInContext(constants + '\n' + functions + '\n' + closeHandler, context);
+  const roundTarget = source.match(/^let activeRoundGoal = [^\n]+/m);
+  assert.ok(roundTarget, 'Actual per-round goal declaration is present');
+  vm.runInContext(constants + '\n' + roundTarget[0] + '\n' + functions + '\n' + closeHandler, context);
   return {
     context,
     day(value) { time = new Date(value + 'T12:00:00').getTime(); },

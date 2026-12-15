@@ -157,6 +157,12 @@
         completed: bool(session.completed, 'completed'),
         sceneAwarded: bool(session.sceneAwarded, 'sceneAwarded')
       };
+      // Keep the earned threshold of an older finished round. New rounds use
+      // twenty real formal passes; an absent value remains a legacy save.
+      if (own(session, 'roundGoal')) {
+        if (session.roundGoal !== 10 && session.roundGoal !== 20) throw problem('本轮目标格式不正确');
+        result.sessionProgress.roundGoal = session.roundGoal;
+      }
       if (!result.sessionProgress.roundId) throw problem('本轮编号不能为空');
     }
     return result;

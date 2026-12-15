@@ -151,7 +151,7 @@ async function test() {
   assert.equal(merged.scenesUnlocked, old.scenesUnlocked);
   assert.deepEqual(merged.sessionProgress, old.sessionProgress);
   assert.equal(Object.hasOwn(merged, 'herbalistStage'), false);
-  assert.deepEqual(savedStory, { version: 1, herbalistStage: 'stars', scenesUnlocked: 1, sessionProgress: round('new-round', 2) });
+  assert.deepEqual(savedStory, { version: 1, herbalistStage: 'stars', scenesUnlocked: 1, sessionProgress: {...round('new-round', 2), roundGoal:20} });
   assert.equal(read(game.storage, BACKUP).raw, JSON.stringify(old));
   assert.equal(game.storage.get(NEW_SAVE), JSON.stringify(independent));
   assert.equal(game.storage.get(OLD_INK), originalInk);
@@ -735,7 +735,7 @@ async function progressSurvivesPrimaryQuota() {
     assert.equal(page.storage.get(STORY), storyBytes);
     assert.equal(page.ids.get('localProgressNotice').hidden, true);
     assert.deepEqual(passedDays(JSON.parse(active().learning), '止'), [TODAY], 'Keep a formal pass even before cloud connection');
-    assert.deepEqual(JSON.parse(active().story).sessionProgress, round('primary-quota-level', 2));
+    assert.deepEqual(JSON.parse(active().story).sessionProgress, {...round('primary-quota-level', 2), roundGoal:20});
 
     if (interrupted) {
       database.connection.set('active', { value: {

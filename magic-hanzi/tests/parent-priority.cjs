@@ -74,7 +74,7 @@ const request = (char, word = char, pinyin = 'zì', sentence) => ({ char, word, 
 function reset(state = initialState) {
   clockTime = new Date(2026, 10, 2, 12).getTime();
   context.testState = clone(state); context.testRandom = seeded(90);
-  run(`state=testState;passedCount=0;currentItem=null;currentMode='free';currentRound=1;
+  run(`state=testState;passedCount=0;activeRoundGoal=ROUND_GOAL;currentItem=null;currentMode='free';currentRound=1;
     stepIndex=0;stepAttempts=0;pendingRetests=[];priorityConsumedToday=new Set();
     selectionSession=window.HanziPracticeSelector.createSession(testRandom);
     currentParentRequestId=null;parentQueueChanged=false;strokesPoints=[];isDrawing=false;finaleCalls=0;finaleBankEmpty=false;
@@ -163,26 +163,26 @@ assert.equal(bankItem('智').word, '智慧');
 assert.equal(bankItem('费').pinyin, 'fei4');
 assert.equal(ui.batchInput.value, '');
 
-// Every requested item runs before random questions, but a level ends at ten
+// Every requested item runs before random questions, but a level ends at twenty
 // actual passes. The remaining same-day requests keep their order and identity.
-const batch = [...'慧警藏器燃澡霎薄燕辩类收历'];
+const batch = [...'慧警藏器燃澡霎薄燕辩类收历山石林森江河湖海雨雪'];
 const arrangedBatch = [...batch].reverse();
 reset({ ...initialState, dailyCount:30 }); enqueueChars(batch.join(''));
 const originalRequests = queue();
-for (let i = 0; i < 10; i++) {
+for (let i = 0; i < 20; i++) {
   next();
   assert.equal(run('finaleCalls'), 0);
   assert.equal(current().char, arrangedBatch[i]);
-  assert.equal((ui.progressPath.innerHTML.match(/class="progress-dot/g) || []).length, 10);
+  assert.equal((ui.progressPath.innerHTML.match(/class="progress-dot/g) || []).length, 20);
   answer(true);
 }
-assert.equal(run('passedCount'), 10);
-assert.ok(queue().slice(0, 10).every(item => item.completedDay === TODAY));
+assert.equal(run('passedCount'), 20);
+assert.ok(queue().slice(0, 20).every(item => item.completedDay === TODAY));
 next(); assert.equal(run('finaleCalls'), 1);
 assert.equal(run('state.dailyCount'), 30, 'Leave a compatible saved legacy goal intact');
-assert.deepEqual(queue().slice(10), originalRequests.slice(10), 'Do not consume the next level’s priority requests');
+assert.deepEqual(queue().slice(20), originalRequests.slice(20), 'Do not consume the next level’s priority requests');
 restart(); assert.equal(run('passedCount'), 0); assert.equal(ui.finale.classList.contains('show'), false);
-for (const expected of originalRequests.slice(10)) {
+for (const expected of originalRequests.slice(20)) {
   assert.equal(current().char, expected.char);
   assert.equal(run('currentParentRequestId'), expected.requestId);
   answer(true); next();
@@ -191,7 +191,7 @@ assert.equal(run('passedCount'), 3);
 assert.ok(queue().every(item => item.completedDay === TODAY));
 
 // A smaller legacy target does not end a live level early, but an exhausted
-// pool with fewer than ten available characters ends without repeating passes.
+// pool with fewer than twenty available characters ends without repeating passes.
 reset({ ...initialState, dailyCount:1, bank:initialState.bank.slice(0, 2) });
 next(); const firstOfTwo = current().char; answer(true); next();
 assert.notEqual(current().char, firstOfTwo); assert.equal(run('finaleCalls'), 0);
@@ -411,13 +411,13 @@ answer(true);
 assert.equal(run('passedCount'), 1);
 
 // A delayed retest at the boundary neither counts as a pass nor takes an
-// eleventh slot. Next level can use the same retest and its first real filler.
-reset(); enqueueChars('石山龙'); run('passedCount=9;'); next();
+// twenty-first slot. Next level can use the same retest and its first real filler.
+reset(); enqueueChars('石山龙'); run('passedCount=19;'); next();
 const carriedRetestId = run('currentParentRequestId');
 answer(false); run('stepIndex=TEACHING_STEPS.length-1;'); answer(true);
-assert.equal(run('passedCount'), 9);
+assert.equal(run('passedCount'), 19);
 next(); assert.equal(current().char, '山'); answer(true); next();
-assert.equal(run('finaleCalls'), 1); assert.equal(run('passedCount'), 10);
+assert.equal(run('finaleCalls'), 1); assert.equal(run('passedCount'), 20);
 assert.equal(plain('pendingRetests')[0].fillersSeen, 1);
 restart(); assert.equal(current().char, '石'); answer(true); next();
 assert.equal(current().char, '龙'); assert.equal(run('currentMode'), 'retest');
@@ -508,4 +508,4 @@ run('renderQueueList()');
 assert.ok(context.queueList.innerHTML.includes('已保存例句'));
 assert.equal(run('sentenceFor(null)'), '');
 
-console.log('parent-priority: ten-pass levels, priority, next-day reviews, star reset and recovery, retest carryover, request races, and parking passed');
+console.log('parent-priority: twenty-pass levels, priority, next-day reviews, star reset and recovery, retest carryover, request races, and parking passed');

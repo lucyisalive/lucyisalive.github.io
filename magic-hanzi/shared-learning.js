@@ -11,7 +11,7 @@
     'structure', 'strokeCount', 'curriculumId', 'unit', 'lesson'];
   const REQUEST_FIELDS = ['char', 'pinyin', 'word', 'sentence', 'requestId', 'addedDay', 'completedDay',
     'requestedAt', 'relearn', 'cancelledDay', 'cancelledAt'];
-  const SESSION_FIELDS = ['version', 'day', 'roundId', 'passedCount', 'completed', 'sceneAwarded'];
+  const SESSION_FIELDS = ['version', 'day', 'roundId', 'passedCount', 'completed', 'sceneAwarded', 'roundGoal'];
 
   function pick(record, fields) {
     return Object.fromEntries(fields.filter(field => Object.hasOwn(record, field))

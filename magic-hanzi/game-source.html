@@ -2,7 +2,7 @@
 <html lang="zh">
 <head>
 <meta charset="UTF-8">
-<meta name="game-version" content="2026.12.14.1">
+<meta name="game-version" content="2026.12.15.1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>魔法闯关汉字游戏</title>
 <link rel="stylesheet" href="game-feedback.css?v=2026.11.02.4">
@@ -642,7 +642,7 @@
       <span class="batch-msg" id="batchMsg"></span>
     </div>
     <p class="hint-text" style="margin-top:6px;">
-      <b>后录入的字先练，最新安排自动置顶。</b>加入后自动保存，未完成的安排会跨日保留。关掉设置即可继续。每关通过 10 个字，剩下的留到下一关或明天。<br>
+      <b>后录入的字先练，最新安排自动置顶。</b>加入后自动保存，未完成的安排会跨日保留。关掉设置即可继续。每关正式通过 20 个字，每通过 2 个字推进一次故事，剩下的留到下一关或明天。<br>
       勾选“重新巩固三天”会保留旧历史，重新验证三个不同日子的正式通过。<br>
       「奇迹的迹」会用“奇迹”提示默写“迹”。语音输入里的句号、逗号、分号等标点和换行都可以分开词条。<br>
       也可以只写一个字（就没有组词提示），或写「单薄的薄 bó」手动指定拼音。<br>
@@ -752,7 +752,7 @@
         </details>
       </div>
     </section>
-    <p class="hint-text" id="gameVersion">版本 2026.12.14.1</p>
+    <p class="hint-text" id="gameVersion">版本 2026.12.15.1</p>
   </div>
 </div>
 
@@ -859,8 +859,9 @@ function defaultBank(){
 // device that has already played keeps its old characters for ever and never sees the new
 // set — the change would reach nobody who actually uses the game.
 const BANK_VERSION = 5;
-const ROUND_GOAL = 10;
-const GAME_VERSION = '2026.12.14.1';
+const ROUND_GOAL = 20;
+let activeRoundGoal = ROUND_GOAL;
+const GAME_VERSION = '2026.12.15.1';
 
 let state = {
   bank: defaultBank(),
@@ -3711,7 +3712,7 @@ onTap(playerDisputeBtn, () => {
 // Cloud progress is deliberately separate from all ink and parent-test logs.
 function syncSessionSnapshot(){
   if(!syncRoundId) syncRoundId = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
-  return {version:1, day:syncRoundDay, roundId:syncRoundId, passedCount,
+  return {version:1, day:syncRoundDay, roundId:syncRoundId, passedCount, roundGoal:activeRoundGoal,
     completed:syncRoundCompleted, sceneAwarded:syncSceneAwarded};
 }
 function getCloudProgressState(){
@@ -3740,10 +3741,15 @@ function syncCanApplyProgress(){
 }
 function restoreSyncedRound(){
   const saved = state.sessionProgress;
+  activeRoundGoal = ROUND_GOAL;
   if(saved && saved.version === 1 && saved.day === todayStr() && typeof saved.roundId === 'string' &&
       Number.isInteger(saved.passedCount) && saved.passedCount >= 0 && saved.passedCount <= 1000){
     syncRoundId = saved.roundId; syncRoundDay = saved.day; passedCount = saved.passedCount;
     syncRoundCompleted = saved.completed === true; syncSceneAwarded = saved.sceneAwarded === true;
+    // A ten-pass round from the old rules has already earned its ending,
+    // even if Continue was not pressed. Preserve that ending and its reward ID.
+    // An unfinished old round keeps its real count and continues toward twenty.
+    if(passedCount >= 10 && (saved.roundGoal === 10 || saved.roundGoal === undefined)) activeRoundGoal = 10;
   } else {
     syncRoundId = ''; syncRoundDay = todayStr(); passedCount = 0; syncRoundCompleted = syncSceneAwarded = false;
   }
@@ -3761,15 +3767,15 @@ function restoreHerbalistStage(){
 function showSyncedFinale(){
   setWritingView(false);
   playzone.classList.add('hide'); finale.classList.add('show');
-  finaleDetail.textContent = state.herbalistStage && passedCount >= ROUND_GOAL
+  finaleDetail.textContent = state.herbalistStage && passedCount >= activeRoundGoal
     ? herbalistCompletionMessage()
     : `这份进度本轮已通过 ${passedCount} 个字。可以休息，也可以再来一轮。`;
   renderProgressPath(); renderPlayerDispute();
-  if(typeof herbalistRoom !== 'undefined' && herbalistRoom) herbalistCall('finale', passedCount < ROUND_GOAL, passedCount, state.bank.filter(isMastered).length, false);
+  if(typeof herbalistRoom !== 'undefined' && herbalistRoom) herbalistCall('finale', passedCount < activeRoundGoal, passedCount, state.bank.filter(isMastered).length, false);
 }
 function presentSyncedProgress(){
   if(syncRoundCompleted){ showSyncedFinale(); return; }
-  if(passedCount >= ROUND_GOAL){
+  if(passedCount >= activeRoundGoal){
     // Completion was earned but the child had not pressed Continue to settle it.
     // Restore the action without replaying a pass or awarding a scene on a pull.
     setWritingView(false); setDoorOpen(); showGlowChar('', false);
@@ -3792,7 +3798,7 @@ function applyProgressToPage(next, connected){
     finale.classList.remove('show'); playzone.classList.remove('hide'); clearCanvas();
     if(connected) restoreSyncedRound();
     else{
-      passedCount = 0; syncRoundId = ''; syncRoundDay = todayStr();
+      passedCount = 0; activeRoundGoal = ROUND_GOAL; syncRoundId = ''; syncRoundDay = todayStr();
       syncRoundCompleted = syncSceneAwarded = false;
     }
     const storyRestored = restoreHerbalistStage();
@@ -4231,7 +4237,7 @@ function pickNextChar(){
 }
 
 function renderProgressPath(){
-  progressPath.innerHTML = Array.from({length: ROUND_GOAL}).map((_, i) => {
+  progressPath.innerHTML = Array.from({length: activeRoundGoal}).map((_, i) => {
     const cls = i < passedCount ? 'progress-dot done' : 'progress-dot';
     return `<div class="${cls}"></div>`;
   }).join('');
@@ -4327,6 +4333,7 @@ const HERBALIST_STAGES = window.HanziStoryStages || {};
 function initHerbalistRoom(){
   try{
     herbalistRoom = window.HanziHerbalist?.create({document, onTap,
+      getPassesPerStep: () => activeRoundGoal / 10,
       rewardEvent: (kind, count) => 'round:' + syncSessionSnapshot().roundId + ':' + kind + ':' + count,
     }) || null;
     if(herbalistRoom) document.body.classList.add('has-herbalist');
@@ -4492,7 +4499,7 @@ function loadNextDoor(){
   if(typeof parentValidation !== 'undefined' && parentValidation) return;
   // Cap formal passes before choosing any new question. Unfinished priority
   // requests and pending retests remain available for the next level.
-  if(passedCount >= ROUND_GOAL){
+  if(passedCount >= activeRoundGoal){
     showFinale();
     return;
   }
@@ -4601,7 +4608,8 @@ function markPassed(item, outcome, message){
   if(typeof herbalistRoom !== 'undefined' && herbalistRoom){
     const cheer = outcome === 'first-try' ? '一次就写对啦！' : '隔了一会儿还记得！';
     const reward = HERBALIST_STAGES[state.herbalistStage]?.reward || '加入一种草药。';
-    resultBanner.textContent = cheer + reward;
+    const advancesStory = (passedCount + 1) % (activeRoundGoal / 10) === 0;
+    resultBanner.textContent = cheer + (advancesStory ? reward : '再写对一个字，就能推进故事。');
   } else resultBanner.textContent = message;
   resultBanner.className = 'result-banner correct';
   statusLine.textContent = '';
@@ -5008,7 +5016,7 @@ onTap(continueBtn, function(){
 onTap(restartBtn, function(){
   const stage = state.herbalistStage;
   if(stage && !finale.classList.contains('show')) return;
-  if(stage && passedCount < ROUND_GOAL){
+  if(stage && passedCount < activeRoundGoal){
     finale.classList.remove('show');
     playzone.classList.remove('hide');
     loadNextDoor();
@@ -5018,11 +5026,13 @@ onTap(restartBtn, function(){
   // filler counts. Calendar-based learning history and priority dates stay intact.
   if(stage){
     if(herbalistCall('finishEnding') === true) return;
+    activeRoundGoal = ROUND_GOAL;
     state.herbalistStage = HERBALIST_STAGES[stage]?.nextStage || 'herbs';
     herbalistCall('nextLevel', state.herbalistStage);
   }
   if(syncRoundDay !== todayStr()) pendingRetests = [];
   passedCount = 0;
+  activeRoundGoal = ROUND_GOAL;
   syncRoundId = ''; syncRoundDay = todayStr(); syncRoundCompleted = syncSceneAwarded = false;
   priorityConsumedToday = new Set();
   selectionSession = window.HanziPracticeSelector.createSession();
@@ -5040,7 +5050,7 @@ onTap(closePanelBtn, () => {
   sentenceBtn.hidden = !sentenceFor(currentItem);
   if(!parentQueueChanged){ if(typeof syncTick === 'function') syncTick(); return; }
   parentQueueChanged = false;
-  if(passedCount >= ROUND_GOAL){ if(typeof syncTick === 'function') syncTick(); return; }
+  if(passedCount >= activeRoundGoal){ if(typeof syncTick === 'function') syncTick(); return; }
   if(finale.classList.contains('show')){
     syncRoundCompleted = false;
     finale.classList.remove('show');
@@ -5169,7 +5179,7 @@ function renderStuckList(){
       renderQueueList();
       renderLearningOverview();
       // A level stopped early for lack of work can resume; a full level stays complete.
-      if(finale.classList.contains('show') && passedCount < ROUND_GOAL){
+      if(finale.classList.contains('show') && passedCount < activeRoundGoal){
         syncRoundCompleted = false;
         finale.classList.remove('show');
         playzone.classList.remove('hide');
@@ -5379,14 +5389,14 @@ function renderTodayLearning(){
     if(passedToday) passedChars.add(item.char);
     if(passedToday || item.wrongDay === today || item.stuckDay === today) practicedChars.add(item.char);
   }
-  const levelPasses = Math.min(passedCount, ROUND_GOAL);
+  const levelPasses = Math.min(passedCount, activeRoundGoal);
   const remaining = parentPriorityEntries().length;
   const completed = state.priorityQueue.filter(request =>
     !request.cancelledDay && request.completedDay === today).length;
 
   todayPassed.textContent = `今天练了 ${practicedChars.size} 个字 · 已通过 ${passedChars.size} 个`;
-  todayLevel.textContent = `本关已通过 ${levelPasses} / ${ROUND_GOAL} 次`;
-  todayLevelBar.max = ROUND_GOAL;
+  todayLevel.textContent = `本关已通过 ${levelPasses} / ${activeRoundGoal} 次`;
+  todayLevelBar.max = activeRoundGoal;
   todayLevelBar.value = levelPasses;
   todayParentPlan.textContent = remaining + completed
     ? `家长安排 ${remaining + completed} 个字 · 已完成 ${completed} 个 · 剩余 ${remaining} 个`

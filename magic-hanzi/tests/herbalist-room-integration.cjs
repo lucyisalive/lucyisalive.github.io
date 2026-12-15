@@ -24,8 +24,7 @@ const rewardMethods = ['pass', 'finale'];
 // Exercise the real room controller with deterministic scenery and clock. This
 // checks that the new long ending only delays the visual transition, while
 // learning/reward callers return immediately and a departure never replays it.
-function verifyAutomaticEndings() {
-  function roomFixture({reduced=false,missing=false,completeScene=false}={}) {
+function roomFixture({reduced=false,missing=false,completeScene=false,getPassesPerStep,rewardEvent}={}) {
     let now=0,timerId=0;
     const timers=new Map(),storage=new Map(),created=[],renders=[],exits=[],actions=new Map();
     class Node {
@@ -54,16 +53,73 @@ function verifyAutomaticEndings() {
     class ClockDate extends Date { static now(){return now;} }
     const context=vm.createContext({window,document,Date:ClockDate,setTimeout(fn,ms){timers.set(++timerId,{fn,at:now+ms});return timerId;},clearTimeout:id=>timers.delete(id)});
     vm.runInContext(fs.readFileSync(path.join(__dirname,'../herbalist-room.js'),'utf8'),context);
-    const room=window.HanziHerbalist.create({document,onTap(node,fn){node.tap=fn;}});
+    const room=window.HanziHerbalist.create({document,getPassesPerStep,rewardEvent,onTap(node,fn){node.tap=fn;}});
     return {room,document,body,storage,created,renders,exits,actions,advance(ms){const until=now+ms;for(;;){const due=[...timers].filter(([,t])=>t.at<=until).sort((a,b)=>a[1].at-b[1].at);if(!due.length)break;const[id,t]=due[0];timers.delete(id);now=t.at;t.fn();}now=until;}};
   }
+
+function verifyTwoPassProgress() {
+  const stages = ['herbs', 'stars', 'giant', 'bridge', 'train', 'tomb', 'sea', 'dunes', 'library', 'ice', 'armor', 'beans', 'rose', 'bagua', 'goose', 'clockbird', 'elves', 'zoo', 'butterfly', 'laser', 'arrows', 'map', 'pirate', 'seed'];
+  for (const stage of stages) {
+    const events = [];
+    const e = roomFixture({rewardEvent(kind, count) { events.push([kind, count]); return stage + ':' + kind + ':' + count; }});
+    e.room.restoreStage(stage, 0, true);
+    for (let count = 1; count <= 20; count++) {
+      const renders = e.renders.length;
+      e.room.pass(count, 0);
+      assert.match(e.document.getElementById('herbMeasure').textContent, new RegExp('^' + Math.floor(count / 2) + ' / 10 '), stage + ' needs two real passes per visual step');
+      if (count % 2) assert.equal(e.renders.length, renders, stage + ' odd passes never replay the previous visual step');
+      assert.equal(e.storage.get('hanzi-herbalist-wallet-v1'), String(count), 'Every formal pass earns its original one coin');
+      if (count === 10 || count === 19) {
+        e.room.finale(false, count, 0, true);
+        assert.equal(e.document.getElementById('restartBtn').textContent, '继续练这一关', 'No premature ending at ' + count + ' passes');
+        assert.equal(e.storage.get('hanzi-herbalist-wallet-v1'), String(count));
+      }
+    }
+    assert.deepEqual(events, Array.from({length: 20}, (_, i) => ['pass', i + 1]), 'Reward events keep raw formal counts, including odd passes');
+    e.room.finale(false, 20, 0, true);
+    e.room.finale(false, 20, 0, false);
+    assert.equal(e.storage.get('hanzi-herbalist-wallet-v1'), '25', 'Twenty passes and one original completion bonus');
+    assert.deepEqual(events.at(-1), ['complete', 20]);
+  }
+  for (const count of [1, 9, 10, 19, 20]) {
+    const e = roomFixture();
+    e.room.restoreStage('beans', count, true);
+    assert.match(e.document.getElementById('herbMeasure').textContent, new RegExp('^' + Math.floor(count / 2) + ' / 10 '));
+    assert.equal(e.storage.get('hanzi-herbalist-wallet-v1'), undefined, 'Restoring odd/partial/full progress grants no new rewards');
+    const before = e.renders.length;
+    e.room.arrive(count, 0);
+    assert.equal(e.renders.length, before, 'Restoring and arriving do not replay an unchanged visual');
+  }
+  let factor = 1;
+  const legacy = roomFixture({getPassesPerStep: () => factor});
+  legacy.room.restoreStage('beans', 10, true);
+  assert.match(legacy.document.getElementById('herbMeasure').textContent, /^10 \/ 10 /, 'A previously earned ten-pass ending remains complete');
+  legacy.room.finale(false, 10, 0, false);
+  assert.equal(legacy.storage.get('hanzi-herbalist-wallet-v1'), undefined, 'Grandfathered ending adds no old rewards');
+  factor = 2;
+  legacy.room.nextLevel('rose');
+  legacy.advance(246);
+  legacy.room.pass(1, 0);
+  assert.match(legacy.document.getElementById('herbMeasure').textContent, /^0 \/ 10 /, 'The next round always follows the new two-pass rule');
+
+  const demo = roomFixture();
+  demo.room.restoreStage('beans', 9, true);
+  demo.document.getElementById('herbShowDemo').tap();
+  for (let i = 0; i < 10; i++) demo.document.getElementById('herbDemoDrop').tap();
+  assert.match(demo.document.getElementById('herbMeasure').textContent, /^10 \/ 10 /, 'Demonstrations retain ten direct visual steps');
+  assert.equal(demo.storage.get('hanzi-herbalist-wallet-v1'), undefined, 'Demonstrations do not earn coins');
+  demo.document.getElementById('herbDemoExit').tap();
+  assert.match(demo.document.getElementById('herbMeasure').textContent, /^4 \/ 10 /, 'Exiting a demo returns to the real partial two-pass progress');
+}
+
+function verifyAutomaticEndings() {
   const durations={beans:13700,rose:3800,bagua:5200,goose:9000,clockbird:11000,elves:8800,zoo:6400,laser:8000,arrows:6500,map:9000,pirate:12000},next={beans:'rose',rose:'bagua',bagua:'goose',goose:'clockbird',clockbird:'elves',elves:'zoo',zoo:'butterfly',laser:'arrows',arrows:'map',map:'pirate',pirate:'seed'};
   for(const [stage,duration] of Object.entries(durations))for(const reduced of [false,true])for(const missing of [false,true]) {
     const e=roomFixture({reduced,missing});
     assert.deepEqual(e.created,[],'New scenery stays off the original startup path');
-    e.room.restoreStage(stage,9,true);
+    e.room.restoreStage(stage,19,true);
     assert.equal(e.created.length,missing?0:1,'Only the visited visual module is created');
-    e.room.pass(10,0);e.room.finale(false,10,0,true);
+    e.room.pass(20,0);e.room.finale(false,20,0,true);
     assert.equal(e.storage.get('hanzi-herbalist-wallet-v1'),'6',stage+' pass and completion rewards save before any timer');
     assert.equal(e.room.finishEnding(),false,stage+' has no manual second ending');
     e.room.nextLevel(next[stage]);
@@ -78,7 +134,7 @@ function verifyAutomaticEndings() {
     assert.deepEqual(e.exits,[],stage+' travel never calls playExit for the automatic ending');
     if(!missing)assert.ok(e.renders.some(([name,renderStage])=>name===({beans:'HanziBeanTrainStory',rose:'HanziRoseBaguaStory',bagua:'HanziRoseBaguaStory',goose:'HanziGooseStory',clockbird:'HanziClockbirdStory',elves:'HanziElvesStory',zoo:'HanziWildGardenStory',laser:'HanziTombPirateStory',arrows:'HanziTombPirateStory',map:'HanziTombPirateStory',pirate:'HanziTombPirateStory'}[stage]) && renderStage===next[stage]),'Previously created scenes still render the next stage so they can hide');
     const restored=roomFixture({reduced,missing});
-    restored.room.restoreStage(stage,10,true);restored.room.nextLevel(next[stage]);
+    restored.room.restoreStage(stage,20,true);restored.room.nextLevel(next[stage]);
     restored.advance(245);
     assert.equal(restored.body.dataset.herbStage,next[stage],'Restoring a finished room does not restart or wait for its ending');
     assert.equal(restored.storage.get('hanzi-herbalist-wallet-v1'),undefined,'Restoring does not issue old rewards');
@@ -90,8 +146,8 @@ function verifyAutomaticEndings() {
     ['butterfly',2400,'laser','HanziWildGardenStory'],
     ['seed',1300,'herbs','HanziSeedPlanetStory']
   ])for(const reduced of [false,true])for(const missing of [false,true]) {
-    const e=roomFixture({reduced,missing});e.room.restoreStage(stage,9,true);
-    e.room.pass(10,0);e.room.finale(false,10,0,true);
+    const e=roomFixture({reduced,missing});e.room.restoreStage(stage,19,true);
+    e.room.pass(20,0);e.room.finale(false,20,0,true);
     assert.equal(e.storage.get('hanzi-herbalist-wallet-v1'),'6','Interaction never delays saved pass/settlement');
     e.actions.get(name)?.(stage);assert.deepEqual(e.exits,[],'Scene targets never intercept active handwriting');
     e.room.showWriting(false);
@@ -101,24 +157,27 @@ function verifyAutomaticEndings() {
     assert.equal(e.body.dataset.herbMode,'playing');
     assert.equal(e.room.finishEnding(),false,'A completed interaction is not replayed');
     assert.equal(e.storage.get('hanzi-herbalist-wallet-v1'),'6','The interaction adds no coins');
-    e.room.finale(false,10,0,false);
+    e.room.finale(false,20,0,false);
     assert.match(e.document.getElementById('restartBtn').textContent,stage==='seed'?/草药房/:/古墓/,'A later finale keeps the post-interaction label');
     e.room.nextLevel(nextStage);e.advance(246);assert.equal(e.body.dataset.herbStage,nextStage);
   }
-  const complete=roomFixture({completeScene:true});complete.room.restoreStage('seed',10,true);
-  complete.room.restoreStage('seed',10,true);complete.document.getElementById('finaleDetail').textContent='旧完成文案\n奖励仍保留';
-  complete.room.finale(false,10,0,false);assert.match(complete.document.getElementById('finaleDetail').textContent,/玫瑰.*待续/);assert.match(complete.document.getElementById('finaleDetail').textContent,/奖励仍保留/);assert.equal(complete.room.finishEnding(),false,'Restored arrived seed scene continues without a repeated click');
+  const complete=roomFixture({completeScene:true});complete.room.restoreStage('seed',20,true);
+  complete.room.restoreStage('seed',20,true);complete.document.getElementById('finaleDetail').textContent='旧完成文案\n奖励仍保留';
+  complete.room.finale(false,20,0,false);assert.match(complete.document.getElementById('finaleDetail').textContent,/玫瑰.*待续/);assert.match(complete.document.getElementById('finaleDetail').textContent,/奖励仍保留/);assert.equal(complete.room.finishEnding(),false,'Restored arrived seed scene continues without a repeated click');
   assert.match(complete.document.getElementById('restartBtn').textContent,/草药房/);assert.equal(complete.storage.get('hanzi-herbalist-wallet-v1'),undefined);
 }
 
 async function run() {
+  verifyTwoPassProgress();
   verifyAutomaticEndings();
   const calls = [], endings = [];
   const methods = ['showWriting', 'arrive', 'pass', 'finale'];
   const endingStages = new Set(['sea', 'dunes', 'library', 'ice', 'butterfly', 'seed']);
-  const room = { create({document, onTap}) {
+  const room = { create({document, onTap, getPassesPerStep}) {
     assert.ok(document.body);
     assert.equal(typeof onTap, 'function');
+    assert.equal(typeof getPassesPerStep, 'function');
+    assert.equal(getPassesPerStep(), 2);
     // Each loaded game owns its controller state. Reloading a saved game must
     // not reset the active game's stage/ending, or vice versa.
     let stage = 'herbs', endingSeen = false;
@@ -150,10 +209,10 @@ async function run() {
   const rewards = () => calls.filter(([method]) => rewardMethods.includes(method));
   const passAwards = () => calls.filter(([method]) => method === 'pass').length;
   const levelAwards = () => calls.filter(([method, bankEmpty, count, mastered, newlyAwarded]) =>
-    method === 'finale' && !bankEmpty && count === 10 && newlyAwarded === true).length;
+    method === 'finale' && !bankEmpty && count === 20 && newlyAwarded === true).length;
   const routes = ['herbs', 'stars', 'giant', 'bridge', 'train', 'tomb', 'sea', 'dunes', 'library', 'ice', 'armor', 'beans', 'rose', 'bagua', 'goose', 'clockbird', 'elves', 'zoo', 'butterfly', 'laser', 'arrows', 'map', 'pirate', 'seed'];
   assert.deepEqual(Array.from(game.run('Object.keys(HERBALIST_STAGES)')), routes, 'The formal game exposes all twenty-four story rooms');
-  assert.equal(game.run('GAME_VERSION'),'2026.12.14.1');
+  assert.equal(game.run('GAME_VERSION'),'2026.12.15.1');
   for(const [stage,arrival] of [['beans',13700],['rose',3800],['bagua',5200],['goose',9000],['clockbird',11000],['elves',8800],['zoo',6400],['laser',8000],['arrows',6500],['map',9000],['pirate',12000]]) {
     assert.equal(game.run(`HERBALIST_STAGES.${stage}.arrival`),arrival,stage+' waits only for its remaining scenery');
     assert.equal(game.run(`HERBALIST_STAGES.${stage}.automaticEnding`),true,stage+' must not replay its automatic ending during travel');
@@ -161,9 +220,23 @@ async function run() {
   }
   async function submitReference() {
     await flush();
+    assert.equal(game.run('finale.classList.contains("show")'), false,
+      'A submitted target must be a visible question, never a stale target after the bank is exhausted');
+    assert.equal(game.run('playzone.classList.contains("hide")'), false);
+    assert.equal(game.run('submitBtn.disabled'), false, 'A disabled button cannot issue a formal pass');
+    assert.equal(game.run('currentMode === "free" && !currentParentRequestId && masteryDays(currentItem).includes(todayStr())'), false,
+      'Ordinary questions cannot repeat a character already passed today');
     inkFor(game, game.run('currentItem.char'));
     game.tap('submitBtn');
     await flush();
+  }
+
+  function arrangeNextRoomPractice() {
+    // This small fixture has only 92 starter characters. A parent may arrange
+    // another review even after a same-day pass. Use that real public scheduling
+    // function before leaving each completed room so all 24 rooms have genuine
+    // selectable targets; never manufacture passes from a hidden stale question.
+    game.run('enqueueParentItems(state.bank.map(({char, pinyin, word}) => ({char, pinyin, word})));');
   }
 
   assert.equal(game.run('cloudSyncController'), null);
@@ -182,27 +255,28 @@ async function run() {
   await submitReference();
   assert.equal(game.run('passedCount'), 1);
   assert.deepEqual(rewards(), [['pass', 1, 0]], 'A correct delayed retest awards exactly one pass');
-  assert.match(game.run('resultBanner.textContent'), /加入一种草药/);
+  assert.match(game.run('resultBanner.textContent'), /再写对一个字/);
 
   game.tap('continueBtn');
   game.run('passedCount=ROUND_GOAL-1;');
   await submitReference();
-  assert.equal(game.run('passedCount'), 10);
-  assert.deepEqual(rewards().at(-1), ['pass', 10, 0]);
+  assert.equal(game.run('passedCount'), 20);
+  assert.deepEqual(rewards().at(-1), ['pass', 20, 0]);
   const beforeFinale = game.run('state.scenesUnlocked');
   game.tap('continueBtn');
   game.run('showFinale(false);');
-  assert.deepEqual(rewards().slice(-2), [['finale', false, 10, 0, true], ['finale', false, 10, 0, false]]);
+  assert.deepEqual(rewards().slice(-2), [['finale', false, 20, 0, true], ['finale', false, 20, 0, false]]);
   assert.equal(game.run('state.scenesUnlocked'), beforeFinale + 1);
   assert.match(game.run('finaleDetail.textContent'), /十种草药.*穿墙药水/);
 
+  arrangeNextRoomPractice();
   const beforeRestart = calls.length;
   game.tap('restartBtn');
   assert.deepEqual(calls.slice(beforeRestart), [['nextLevel', 'stars'], ['arrive', 0, 0], ['showWriting', true]],
     'Travel reads the completed room before loading the next question');
   assert.deepEqual(endings.at(-1), {stage: 'herbs', wait: false});
   await submitReference();
-  assert.match(game.run('resultBanner.textContent'), /亮起了一颗星/);
+  assert.match(game.run('resultBanner.textContent'), /再写对一个字/);
   assert.deepEqual(rewards().at(-1), ['pass', 1, 0]);
 
   game.run('showFinale(true);');
@@ -217,7 +291,8 @@ async function run() {
   assert.match(game.run('finaleDetail.textContent'), /星座.*鸟/);
   assert.equal(game.run('state.scenesUnlocked'), beforeFinale + 2);
   game.run('passedCount=ROUND_GOAL;syncRoundCompleted=true;presentSyncedProgress();');
-  assert.deepEqual(rewards().at(-1), ['finale', false, 10, 0, false], 'Restoring a completed level has no bonus');
+  assert.deepEqual(rewards().at(-1), ['finale', false, 20, 0, false], 'Restoring a completed level has no bonus');
+  arrangeNextRoomPractice();
   game.tap('restartBtn');
   assert.deepEqual(calls.filter(([method]) => method === 'nextLevel').at(-1), ['nextLevel', 'giant']);
 
@@ -272,12 +347,12 @@ async function run() {
       await submitReference();
       assert.equal(game.run('passedCount'), 1);
       assert.equal(passAwards(), passesBefore + 1, 'A delayed retest earns exactly one ' + stage + ' reward');
-      assert.match(game.run('resultBanner.textContent'), passMessage);
+      assert.match(game.run('resultBanner.textContent'), /再写对一个字/);
       game.tap('continueBtn');
-      for (let count = 2; count <= 10; count++) {
+      for (let count = 2; count <= 20; count++) {
         await submitReference();
         assert.equal(game.run('passedCount'), count, stage + ' advances once per formal submission');
-        assert.match(game.run('resultBanner.textContent'), passMessage);
+        assert.match(game.run('resultBanner.textContent'), count % 2 ? /再写对一个字/ : passMessage);
         if (count === 5) {
           const midSave = JSON.parse(game.storage.get('hanzi-magic-herbalist-state-v1'));
           const passCount = passAwards(), bonusCount = levelAwards();
@@ -287,9 +362,9 @@ async function run() {
           assert.equal(passAwards(), passCount, 'Partial restoration does not replay stage rewards');
           assert.equal(levelAwards(), bonusCount);
         }
-        if (count < 10) game.tap('continueBtn');
+        if (count < 20) game.tap('continueBtn');
       }
-      assert.equal(passAwards(), passesBefore + 10, stage + ' earns exactly ten formal-pass rewards');
+      assert.equal(passAwards(), passesBefore + 20, stage + ' earns exactly twenty formal-pass rewards');
     } else {
       game.run('passedCount=ROUND_GOAL-1;');
       await submitReference();
@@ -298,8 +373,8 @@ async function run() {
     if(['beans','rose','bagua','goose','clockbird','elves','zoo','laser','arrows','map','pirate'].includes(stage)) {
       const immediateSave=JSON.parse(game.storage.get('hanzi-magic-herbalist-state-v1'));
       assert.equal(immediateSave.herbalistStage,stage);
-      assert.ok(immediateSave.bank.some(item=>item.passedDays?.length),'The tenth formal pass saves learning before scenery finishes');
-      assert.equal(passAwards(),passesBefore+10,'Every pass reward is recorded without waiting for an ending');
+      assert.ok(immediateSave.bank.some(item=>item.passedDays?.length),'The twentieth formal pass saves learning before scenery finishes');
+      assert.equal(passAwards(),passesBefore+20,'Every pass reward is recorded without waiting for an ending');
     }
     const before = game.run('state.scenesUnlocked');
     game.tap('continueBtn');
@@ -309,26 +384,27 @@ async function run() {
     game.run('showFinale(false);');
     assert.equal(game.run('state.scenesUnlocked'), before + 1, stage + ' duplicate finale does not unlock twice');
     assert.equal(levelAwards(), bonusesBefore + 1, stage + ' duplicate finale does not award twice');
-    assert.deepEqual(rewards().at(-1), ['finale', false, 10, 0, false]);
+    assert.deepEqual(rewards().at(-1), ['finale', false, 20, 0, false]);
     if (addedRoom) {
       await flush();
       const completeSave = JSON.parse(game.storage.get('hanzi-magic-herbalist-state-v1'));
       const passesAtCompletion = passAwards(), bonusesAtCompletion = levelAwards();
       const restored = environment({initialSave: completeSave});
       assert.equal(restored.run('state.herbalistStage'), stage);
-      assert.equal(restored.run('passedCount'), 10);
+      assert.equal(restored.run('passedCount'), 20);
       assert.equal(restored.run('state.scenesUnlocked'), before + 1);
       assert.equal(restored.run('syncSceneAwarded'), true);
       assert.equal(passAwards(), passesAtCompletion, 'Completed restoration does not replay passes');
       assert.equal(levelAwards(), bonusesAtCompletion, 'Completed restoration does not duplicate bonuses');
     }
+    arrangeNextRoomPractice();
     const endingStart = endings.length, travelBefore = calls.filter(([method]) => method === 'nextLevel').length;
     const rewardsBeforeEnding = rewards().length;
     const learningBeforeEnding = game.run('JSON.stringify({bank:state.bank,queue:state.priorityQueue,passedCount})');
     game.tap('restartBtn');
     if (endingStages.has(stage)) {
       assert.equal(game.run('state.herbalistStage'), stage, 'The ' + stage + ' ending does not start a new lesson');
-      assert.equal(game.run('passedCount'), 10, 'Watching the ending keeps the completed lesson');
+      assert.equal(game.run('passedCount'), 20, 'Watching the ending keeps the completed lesson');
       assert.equal(calls.filter(([method]) => method === 'nextLevel').length, travelBefore);
       assert.equal(game.run('state.scenesUnlocked'), before + 1, 'Ending animation gives no extra reward');
       assert.equal(rewards().length, rewardsBeforeEnding, 'The ending does not replay pass/finale rewards');
