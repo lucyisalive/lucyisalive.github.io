@@ -9,6 +9,7 @@ const checks = [
   ['tests/glyph-files.cjs'],
   ['tests/offline-startup.cjs'],
   ['tests/feedback-module.cjs'],
+  ['tests/eagle-cry.cjs'],
   ['tests/feedback-integration.cjs'],
   ['tests/ipad-audio-integration.cjs'],
   ['tests/herbalist-room-integration.cjs'],

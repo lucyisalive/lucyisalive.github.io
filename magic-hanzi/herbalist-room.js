@@ -295,7 +295,7 @@
       demoHint: '留意水纹和纸上的墨迹，十滴药水会带来一句话。',
       demoFinished: '信上完整地写着：你就是那个天选魔法师。',
       reward: '一滴药水落进水中，一个字慢慢出现。', completion: '信上的文字全部显现：你就是那个天选魔法师。',
-      next: '前往魔火炉子', nextStage: 'hearth', interval: 1300, arrival: 3200, automaticEnding: true,
+      next: '前往魔火炉子', nextStage: 'hearth', interval: 3200, arrival: 3200, automaticEnding: true,
     },
     hearth: {
       number: '第二十八关', title: '魔火行走城堡', unit: '根添入的柴',
@@ -325,7 +325,7 @@
       demoHint: '看草料怎样被吃掉，羽翼和鬃毛怎样从空气里慢慢显现。',
       demoFinished: '十根草料都吃完了，天马现身，伏下身邀请你骑上去。',
       reward: '一根草料被吃掉，隐形生物的轮廓更清楚了。', completion: '天马完全现身，邀请你骑上它，展开双翼飞进云海。',
-      next: '寻找石中剑', nextStage: 'sword', interval: 1500, arrival: 10000, automaticEnding: true,
+      next: '寻找石中剑', nextStage: 'sword', interval: 2800, arrival: 11000, automaticEnding: true,
     },
     sword: {
       number: '第三十一关', title: '拔出石中剑', unit: '根大力菠菜',
@@ -340,12 +340,12 @@
     eagle: {
       number: '第三十二关', title: '召唤神鹰', unit: '根发光的羽毛',
       intro: '山巅的召唤台上，还没有神鹰的踪迹。十根发光羽毛能把它从云海中唤来。',
-      task: '每通过两个字，收集一根发光的羽毛。十根集齐，神鹰就会应召而来。',
+      task: '每通过两个字，双手接住一根金色羽毛。十根集齐，神鹰从远处振翅飞来。',
       start: '收集神鹰羽毛', step: '收集一根发光羽毛', auto: '播放到神鹰翱翔', retry: '重新召唤神鹰',
-      demoHint: '让十根羽毛在召唤台上聚拢，留意远处云层里的巨大身影。',
+      demoHint: '看小手怎样一根根捧起金羽，再留意远处云层里的神鹰。',
       demoFinished: '十根羽毛汇成光，神鹰从云海中飞来，带你翱翔天空。',
-      reward: '一根发光的羽毛飞来，落在召唤台上。', completion: '十根发光羽毛唤来了神鹰。它载着你展开双翼，飞过山峰和云海。',
-      next: '回到草药房', nextStage: 'herbs', interval: 1400, arrival: 11000, automaticEnding: true,
+      reward: '一根金色羽毛落进你的手心，双手捧住了它。', completion: '十根发光羽毛唤来了神鹰。它载着你展开双翼，飞过山峰和云海。',
+      next: '回到草药房', nextStage: 'herbs', interval: 1400, arrival: 15000, automaticEnding: true,
     },
   };
 

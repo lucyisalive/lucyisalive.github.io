@@ -1,0 +1,62 @@
+{
+  "mode": "built-in image_gen",
+  "assets": [
+    {
+      "key": "cage",
+      "prompt": "Use case: illustration-story. Asset type: high-detail transparent PNG GAME SPRITE ATLAS with TWO equal square frames side by side, LEFT closed cage, RIGHT exactly the SAME cage with right-side door open. An exquisite antique brass and bronze magical birdcage, dimensional hand-painted realism, embossed acanthus feet, engraved metal crown, fine turned brass ribs, believable thickness, subtle aged patina and warm candle reflections, precious old object matching a dark classical European wizard interior. Both cage frames occupy identical coordinates and size in their cell, completely isolated on genuine alpha transparency; empty inside, no animals, no background. Camera sees the FRONT and the RIGHT SIDE in three-quarter perspective, slightly looking down onto the elliptical base. IMPORTANT: the functional doorway is on the RIGHT SIDE PANEL of the cage, facing diagonally SCREEN RIGHT and slightly AWAY from the viewer toward upper right, not on the front panel. LEFT frame: that right-side door is closed. RIGHT frame: that same right-side door swings outward to the RIGHT, so the opening clearly faces toward screen-right / upper-right, letting tiny fairies fly OUT into a window at that direction. Front ribs remain present and beautifully detailed in both frames. Clear transparent gaps between ribs, no solid dark interior blocking sprites behind it. Leave generous transparent margin around door open on right, keep cage base aligned to same baseline in both frames. Not a flat wireframe, not an icon, not vector, not a cartoon. No text, no labels, no numbering, no frame lines, no shadows on a background, no watermark.",
+      "refinementPrompt": "Use case: background-extraction. This image is the EDIT TARGET. Preserve exactly the SAME TWO FRAMES, cage metalwork, gold/bronze colors, pixels of the cage geometry, scale, closed/open door positions, and frame alignment. REMOVE ALL the white, ivory and light gray background COMPLETELY, including the white background visible THROUGH EVERY GAP BETWEEN ALL BARS and the entire white glow around the cage and inside the dome. There is NO white material or frosted glass in this cage: only metal bars and metal base, so every non-metal area must be genuinely alpha-transparent. Preserve the solid metal base tray and metallic highlights. Keep right frame's side door open toward screen right. Clean isolated metal cage sprites on actual transparent alpha with NO white halos, NO gray mist, NO solid opaque interior. Do not recolor, redraw, simplify or redesign cage. No text or additional elements.",
+      "transparent": true,
+      "asset": "assets/story/enchant-cage-atlas-v2.webp",
+      "tool": "built-in image_gen",
+      "dimensions": [
+        1774,
+        887
+      ],
+      "pngSha256": "69029f448d5783e080ee690d0444f9c8ccda5a7680a0e995cefa48b8830f771e",
+      "webpSha256": "0c45060da6ad7eeb43562ca5e516aec094c06526e98af788118d064c0d2ebf87",
+      "conversion": "Lossless PNG to WebP, no raster edits."
+    },
+    {
+      "key": "potion",
+      "prompt": "Use case: illustration-story. Asset type: single finely painted transparent PNG foreground game prop. One exquisite small antique alchemist potion bottle viewed slightly from above, upright, whole bottle fully visible centered with generous clear margins. Realistic thick hand-blown curved glass, subtle imperfect old glass refraction, engraved antique gold filigree mounting and narrow elegant OPEN neck, luminous muted jade-green liquid filling lower third with a real meniscus, warm candle highlights from upper left and cool moonlight from upper right. Mouth is open with NO cork and NO stopper, clearly centered horizontally at x50%, top opening at about y12% of canvas; bottle base around y88%. Bottle shoulders around y35%, round pear-shaped body, narrow neck. The bottle must remain physically coherent when rotated to pour later in the game. Luxurious painterly realism matching an old wizard's study, no cartoon, no flat vector shape, no floating decoration, no labels, no letters. Genuinely transparent background, no tabletop, no ground, no watermark.",
+      "transparent": true,
+      "asset": "assets/story/enchant-potion-bottle-v2.webp",
+      "tool": "built-in image_gen",
+      "dimensions": [
+        1199,
+        1312
+      ],
+      "pngSha256": "97a4cb1ed5b2d4e0a2fc814a907b9eccb2633fc4d3771bcf611d4750e375c945",
+      "webpSha256": "bd96172048a29755cb03961bed6a6ce445d66256fa1ab81bb8119eef6b0ccb2b",
+      "conversion": "Lossless PNG to WebP, no raster edits."
+    },
+    {
+      "key": "ink",
+      "prompt": "Use case: illustration-story. Asset type: transparent PNG Chinese brush calligraphy sprite sheet. Handwritten ancient Chinese letter in elegant naturally flowing running-regular brush script (行楷), genuine variable brush pressure, irregular hand-drawn strokes, dry brush fiber edges and softly soaked ink, dark warm brown-black ink. EXACT TEN SIMPLIFIED CHINESE CHARACTERS ONLY, arranged in TWO ROWS with FIVE equal, well-separated character cells per row, aligned on a precise invisible 5-column by 2-row grid, every character centered fully inside its own cell with clear transparent margins. Top row EXACTLY: 你 就 是 那 个 . Bottom row EXACTLY: 天 选 魔 法 师 . Reading together exactly 你就是那个天选魔法师. NO punctuation. NO additional characters, no signature, no stamp, no seal, no border, no guide grid, no paper. The style must read as a personal old handwritten brush letter, NOT printed Songti type, NOT typography, NOT evenly monoline. Characters must remain fully readable and correctly spelled, artistic but not wild cursive. Landscape wide canvas about 5:2 aspect ratio. All background GENUINELY TRANSPARENT so these strokes can appear on old parchment in water. No watermark.",
+      "transparent": true,
+      "asset": "assets/story/enchant-letter-calligraphy-v2.webp",
+      "tool": "built-in image_gen",
+      "dimensions": [
+        1983,
+        793
+      ],
+      "pngSha256": "f381ddedcaa783321c6294d938d889feaae89775559ac6b5d8bebc7f8943af1a",
+      "webpSha256": "025e7fe8f503ea8ef0bed09546080cb5451fecd9a12ea90d816ba7973808fb2c",
+      "conversion": "Lossless PNG to WebP, no raster edits."
+    },
+    {
+      "key": "sitting",
+      "prompt": "Use case: precise-object-edit. The supplied image is the EDIT TARGET: keep exactly the same antique wizard sitting room, camera, perspective, open arched window and wall geometry, moonlight, table edges and location, fireplace and sofa. Make the room LOOK DRAMATICALLY TRASHED by mischievous flying fairies: three emerald velvet sofa cushions ripped open with LONG clearly visible torn seams, huge tufts and long trails of ivory cushion stuffing spilling over the sofa and floor, scattered feathers and stuffing caught on the carved sofa edge. Many loose parchment pages in chaotic tilted piles across the foreground floor and some on left of table, an overturned inkpot spilling a SMALL realistic ink patch on a page on floor, two toppled books beside sofa, rug rumpled at corner. It should be unmistakably messy at a glance, not just a few decorative papers. Keep the large tabletop center/right clear for the cage sprite, and keep open window shape and opening completely unchanged. No characters, no cage, no fairies painted into background; those will be animated separately. Preserve beautifully painted rich classical dark European fantasy storybook realism and deep green/antique gold palette. No text, no words, no watermark.",
+      "transparent": false,
+      "asset": "assets/story/enchant-sprites-room-v2.webp",
+      "tool": "built-in image_gen",
+      "dimensions": [
+        1086,
+        1448
+      ],
+      "pngSha256": "c0e6665281fa12b0d6e2b5861e72c5d5ddb8f019119e7f756b882c2cdcfb154a",
+      "webpSha256": "7b0edc17b5a88446f795324d225207b77e279dd31e66a9a49620068e6aee178c",
+      "conversion": "Lossless PNG to WebP, no raster edits."
+    }
+  ]
+}

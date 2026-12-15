@@ -48,23 +48,15 @@
 .enc-free-sprites{position:absolute;inset:0;z-index:4}
 .enc-free-sprites .enc-sprite{animation:enc-fairy-flight var(--sprite-speed) var(--sprite-delay) ease-in-out infinite alternate}
 @keyframes enc-fairy-flight{0%{transform:translate(0,0) rotate(-14deg)}35%{transform:translate(calc(var(--flight-x)*12),calc(var(--flight-y)*10)) rotate(8deg)}70%{transform:translate(calc(var(--flight-x)*-9),calc(var(--flight-y)*14)) rotate(-8deg)}100%{transform:translate(calc(var(--flight-x)*10),calc(var(--flight-y)*-12)) rotate(var(--sprite-turn))}}
-.enc-chaos{position:absolute;inset:0;z-index:3}
-.enc-paper{position:absolute;background:#d6c6a3;border:1px solid #6b5a3e;box-shadow:1px 3px 5px #080d1655;width:5%;height:4%;opacity:calc(.25 + (1 - var(--enc-progress))*.75)}
-.enc-paper:after{content:'';position:absolute;inset:20%;background:repeating-linear-gradient(#584a2e66 0 1px,transparent 1px 6px)}
-.enc-paper-a{left:28%;top:46%;animation:enc-paper-flutter 4.4s -1s ease-in-out infinite}
-.enc-paper-b{left:52%;top:34%;animation:enc-paper-flutter 5.8s -2.7s ease-in-out infinite reverse}
-.enc-paper-c{left:78%;top:53%;animation:enc-paper-flutter 4.9s -3.4s ease-in-out infinite}
-@keyframes enc-paper-flutter{0%,100%{transform:translate(-15%,-10%) rotate(-19deg)}50%{transform:translate(28%,38%) rotate(31deg)}}
-.enc-cushion-stuffing{position:absolute;left:13%;top:56%;width:25%;height:18%;opacity:calc(.3 + (1 - var(--enc-progress))*.7)}
-.enc-cushion-stuffing i{position:absolute;left:var(--fluff-x);top:var(--fluff-y);width:9%;height:7%;border-radius:60% 45% 70% 45%;background:#d7cbb6;filter:blur(.5px);animation:enc-fluff-drift 4s calc(var(--fluff-i)*-.31s) ease-in-out infinite alternate}
-@keyframes enc-fluff-drift{to{transform:translate(70%,-150%) rotate(58deg)}}
-.enc-cage-journey{position:absolute;left:48%;top:38%;width:30%;aspect-ratio:320/370;z-index:7;transform-origin:50% 90%}
+.enc-cage-journey{position:absolute;left:43%;top:36.4%;width:38%;aspect-ratio:1;z-index:7;transform-origin:50% 90%}
 .enc-cage{position:absolute;inset:0}
-.enc-cage-back{position:absolute;inset:12% 7% 7%;border-radius:50% 50% 7% 7%;background:linear-gradient(90deg,#100f1280,#2a252433,#100f1266);border-bottom:3px solid #b29964}
-.enc-cage-shadow{position:absolute;left:1%;bottom:0;width:98%;height:8%;border-radius:50%;background:#0b0c1399;filter:blur(5px)}
-.enc-cage-bars{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(1px 3px 2px #070c1199)}
+.enc-cage-shadow{position:absolute;left:16%;bottom:0;width:65%;height:5%;border-radius:50%;background:#0b0c1399;filter:blur(5px)}
+.enc-cage-art{position:absolute;inset:0;overflow:hidden;filter:drop-shadow(1px 4px 3px #070c1177)}
+.enc-cage-art img{position:absolute;top:0;left:0;width:200%;height:100%;max-width:none;object-fit:fill;user-select:none;-webkit-user-drag:none}
+.enc-cage-art-open{opacity:0;overflow:visible;clip-path:polygon(0 0,110% 0,110% 100%,0 100%)}
+.enc-cage-art-open img{left:-100%;transform:translateX(3%)}
 .enc-captive-sprites{position:absolute;inset:0}
-.enc-captive-sprites .enc-sprite{left:var(--cage-x);top:var(--cage-y);width:21%;transform:translate(-50%,-50%);animation:enc-captive-hover 2.1s var(--sprite-delay) ease-in-out infinite alternate;filter:drop-shadow(0 0 2px #e0d1b733)}
+.enc-captive-sprites .enc-sprite{left:var(--cage-x);top:var(--cage-y);width:17%;transform:translate(-50%,-50%);animation:enc-captive-hover 2.1s var(--sprite-delay) ease-in-out infinite alternate;filter:drop-shadow(0 0 2px #e0d1b733)}
 .enc-captive-sprites .enc-sprite.enc-arriving{animation:enc-captive-appear 1.2s both}
 @keyframes enc-captive-appear{0%,86%{opacity:0}100%{opacity:1}}
 @keyframes enc-captive-hover{to{transform:translate(-50%,-59%) rotate(4deg)}}
@@ -76,46 +68,53 @@
 .enc-catch-active .enc-catching-ring{animation:enc-catching-ring .7s both}
 @keyframes enc-fairy-caught{0%{opacity:1;transform:rotate(-12deg);left:var(--catch-x);top:var(--catch-y)}28%{filter:brightness(1.8) drop-shadow(0 0 9px #d3d8a8)}92%{opacity:1;left:var(--catch-target-x);top:var(--catch-target-y);width:6.3%;transform:translate(-50%,-50%) rotate(12deg)}100%{opacity:0;left:var(--catch-target-x);top:var(--catch-target-y);width:6.3%;transform:translate(-50%,-50%) rotate(0)}}
 @keyframes enc-catching-ring{0%{opacity:0;transform:scale(1.6)}25%{opacity:1}100%{opacity:0;transform:scale(.6)}}
-.enc-release-flock{position:absolute;inset:0;z-index:8;opacity:0}
-.enc-release-flock .enc-sprite{left:74%;top:29%;width:7.5%;opacity:0}
+.enc-release-flock{position:absolute;inset:0;z-index:auto;opacity:1}
+.enc-release-flock .enc-sprite{left:78%;top:30%;width:6.5%;opacity:0;z-index:6}
 .enc-window-shimmer{position:absolute;left:64%;top:13%;width:31%;height:34%;background:radial-gradient(ellipse,#b3d7df44,transparent 65%);opacity:0;z-index:1}
 .enc-ending[data-stage=sprites] .enc-cage-journey{animation:enc-cage-to-window 9s both}
-.enc-ending[data-stage=sprites] .enc-cage-door{transform-box:fill-box;transform-origin:0 50%;animation:enc-cage-door-open 9s both}
+.enc-ending[data-stage=sprites] .enc-cage-art-closed{animation:enc-cage-closed-fade 9s both}
+.enc-ending[data-stage=sprites] .enc-cage-art-open{animation:enc-cage-door-open 9s both}
 .enc-ending[data-stage=sprites] .enc-captive-sprites{animation:enc-captives-out 9s both}
 .enc-ending[data-stage=sprites] .enc-release-flock{opacity:1}
 .enc-ending[data-stage=sprites] .enc-released-sprite{animation:enc-release 4.2s calc(3.4s + var(--release-delay)) both}
 .enc-ending[data-stage=sprites] .enc-window-shimmer{animation:enc-window-light 9s both}
-@keyframes enc-cage-to-window{0%,15%{transform:translate(0,0) scale(1)}36%,100%{transform:translate(50%,-104%) scale(.67)}}
-@keyframes enc-cage-door-open{0%,36%{transform:perspective(200px) rotateY(0)}48%,100%{transform:perspective(200px) rotateY(-105deg)}}
+@keyframes enc-cage-to-window{0%,15%{transform:translate(0,0) scale(1)}36%,100%{transform:translate(40%,-94%) scale(.67)}}
+@keyframes enc-cage-closed-fade{0%,36%{opacity:1}48%,100%{opacity:0}}
+@keyframes enc-cage-door-open{0%,36%{opacity:0}48%,100%{opacity:1}}
 @keyframes enc-captives-out{0%,39%{opacity:1}55%,100%{opacity:0}}
-@keyframes enc-release{0%{opacity:0;transform:translate(0,0) scale(.85)}10%{opacity:1}38%{transform:translate(60%,-30%) scale(.8) rotate(-11deg)}70%{opacity:1;transform:translate(140%,-180%) scale(.45) rotate(8deg)}100%{opacity:0;transform:translate(210%,-280%) scale(.05)}}
+@keyframes enc-release{0%{opacity:0;z-index:6;transform:translate(0,0) scale(.85)}10%{opacity:1;z-index:6}30%{z-index:6;transform:translate(90%,-12%) scale(.8) rotate(-11deg)}31%{z-index:6;transform:translate(102%,-14%) scale(.795) rotate(-10deg)}31.01%{z-index:8;transform:translate(102%,-14%) scale(.795) rotate(-10deg)}65%{opacity:1;z-index:8;transform:translate(210%,-180%) scale(.45) rotate(8deg)}100%{opacity:0;z-index:8;transform:translate(315%,-400%) scale(.05)}}
 @keyframes enc-window-light{0%,30%{opacity:0}45%,75%{opacity:1}100%{opacity:.35}}
-.enc-finished[data-stage=sprites] .enc-cage-journey{transform:translate(50%,-104%) scale(.67)}
-.enc-finished[data-stage=sprites] .enc-captive-sprites,.enc-finished[data-stage=sprites] .enc-chaos{opacity:0}
-.enc-finished[data-stage=sprites] .enc-cage-door{transform-box:fill-box;transform-origin:0 50%;transform:perspective(200px) rotateY(-105deg)}
+.enc-finished[data-stage=sprites] .enc-cage-journey{transform:translate(40%,-94%) scale(.67)}
+.enc-finished[data-stage=sprites] .enc-captive-sprites,.enc-finished[data-stage=sprites] .enc-cage-art-closed{opacity:0}
+.enc-finished[data-stage=sprites] .enc-cage-art-open{opacity:1}
 .enc-finished[data-stage=sprites] .enc-window-shimmer{opacity:.35}
 .enc-basin-water{position:absolute;left:20%;top:43.5%;width:60%;height:25%;transform:perspective(700px) rotateX(10deg);transform-origin:50% 50%;border-radius:10%;z-index:3}
-.enc-letter-text{position:absolute;inset:17% 9% 19%;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(2,1fr);gap:6% 3%;align-items:center;justify-items:center;color:#233e4a;font:600 clamp(16px,3.2dvw,36px)/1.1 "Songti SC","STSong","SimSun",serif;letter-spacing:.06em;filter:drop-shadow(0 1px 1px #fff8)}
-.enc-letter-char{opacity:0;filter:blur(4px);transform:scale(1.08);transition:opacity 1.15s,filter 1.5s,transform 1.5s;text-shadow:0 0 7px #758b7c44}
-.enc-letter-char.is-revealed{opacity:1;filter:blur(0);transform:scale(1)}
-.enc-finished[data-stage=letter] .enc-letter-char{opacity:1;filter:none;transform:none;transition:none;animation:none}
-.enc-letter-char.enc-arriving{animation:enc-ink-spread 1.5s both}
-@keyframes enc-ink-spread{0%{opacity:0;filter:blur(9px);transform:scale(1.35)}48%{opacity:.5;filter:blur(3px)}100%{opacity:1;filter:blur(0);transform:scale(1)}}
+.enc-letter-text{position:absolute;inset:12% 7% 13%;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(2,1fr);gap:8% 1%;align-items:center;justify-items:center}
+.enc-letter-char{position:relative;width:100%;aspect-ratio:1;opacity:0}
+.enc-letter-char.is-revealed{opacity:1}
+.enc-ink-print,.enc-ink-bleed{position:absolute;inset:0;background-image:var(--enc-ink-art);background-size:500% 200%;background-position:var(--ink-x) var(--ink-y);background-repeat:no-repeat}
+.enc-ink-bleed{opacity:0;filter:blur(5px);mix-blend-mode:multiply}
+.enc-letter-char.enc-arriving .enc-ink-print{animation:enc-ink-emerge 1.8s 1.2s both}
+.enc-letter-char.enc-arriving .enc-ink-bleed{animation:enc-ink-bleed 1.8s 1.2s both}
+@keyframes enc-ink-emerge{0%{opacity:0;filter:blur(8px);transform:scale(.7);clip-path:circle(0 at 50% 50%)}26%{opacity:.18;filter:blur(5px);clip-path:circle(26% at 50% 50%)}60%{opacity:.7;filter:blur(2px);transform:scale(1.08);clip-path:circle(65% at 50% 50%)}100%{opacity:1;filter:blur(0);transform:scale(1);clip-path:circle(100% at 50% 50%)}}
+@keyframes enc-ink-bleed{0%{opacity:0;transform:scale(.6)}35%{opacity:.28;transform:scale(1.18);filter:blur(7px)}100%{opacity:0;transform:scale(1.28);filter:blur(2px)}}
+.enc-finished[data-stage=letter] .enc-letter-char,.enc-finished[data-stage=letter] .enc-ink-print{opacity:1;filter:none;transform:none;clip-path:none;animation:none}
+.enc-finished[data-stage=letter] .enc-ink-bleed{animation:none;opacity:0}
+.enc-ink-unavailable .enc-letter-char:after{content:attr(data-character);position:absolute;inset:0;color:#3a2b1e;font:500 clamp(20px,4dvw,45px)/1.2 "Kaiti SC","STKaiti",serif;text-align:center}
 .enc-water-reflection{position:absolute;inset:-4% -8%;border-radius:50%;opacity:.3;background:linear-gradient(130deg,transparent 20%,#dbe6ee33 30%,transparent 42%,#b7d8e82b 60%,transparent 65%);animation:enc-water-shimmer 7s ease-in-out infinite alternate;pointer-events:none}
 @keyframes enc-water-shimmer{to{opacity:.5;transform:translate(1%,2%) skewY(1deg)}}
 .enc-water-ring{position:absolute;left:43%;top:36%;width:10%;aspect-ratio:1;border:1px solid #c9eddb99;border-radius:50%;opacity:0;transform:scale(.2, .14)}
-.enc-pulse[data-stage=letter] .enc-water-ring-a{animation:enc-water-ripple 1.65s .38s both}
-.enc-pulse[data-stage=letter] .enc-water-ring-b{animation:enc-water-ripple 1.65s .62s both}
+.enc-drop-contact[data-stage=letter] .enc-water-ring-a{animation:enc-water-ripple 1.65s both}
+.enc-drop-contact[data-stage=letter] .enc-water-ring-b{animation:enc-water-ripple 1.65s .2s both}
 @keyframes enc-water-ripple{0%{opacity:0;transform:scale(.2,.14)}12%{opacity:.8}100%{opacity:0;transform:scale(8,3.7)}}
-.enc-potion{position:absolute;left:37%;top:29%;width:11%;height:12%;z-index:5;transform:rotate(21deg);transform-origin:50% 80%;filter:drop-shadow(3px 5px 4px #060b1155)}
-.enc-potion-neck{position:absolute;left:38%;top:0;width:26%;height:35%;border:2px solid #d5c69b9e;border-bottom:0;background:linear-gradient(90deg,#a1c6c633,#e9fff333,#336a6544)}
-.enc-potion-bottle{position:absolute;inset:25% 8% 0;border:2px solid #d6d3b5aa;border-radius:24% 24% 35% 35%;overflow:hidden;background:linear-gradient(90deg,#0f464b55,#acd2c636 22%,#193f4f66)}
-.enc-potion-bottle i{position:absolute;inset:calc(20% + var(--enc-progress)*50%) 3% 3%;border-radius:10% 10% 30% 30%;background:linear-gradient(#a9d9a9cc,#286b6099);box-shadow:0 0 10px #8fe1ad66}
-.enc-potion-drop{position:absolute;left:49%;top:35%;width:1.4%;height:1.8%;border-radius:50% 50% 52% 0;background:#c5f2c1;box-shadow:0 0 8px #9ce2ab;transform:rotate(-45deg);opacity:0;z-index:6}
-.enc-pulse[data-stage=letter] .enc-potion{animation:enc-pour-bottle 1.5s both}
-.enc-pulse[data-stage=letter] .enc-potion-drop{animation:enc-letter-drop 1.3s both}
-@keyframes enc-pour-bottle{0%,100%{transform:rotate(21deg)}35%,60%{transform:rotate(83deg) translate(5%,-8%)}}
-@keyframes enc-letter-drop{0%,18%{opacity:0;transform:translateY(0) rotate(-45deg) scale(.6)}30%{opacity:1}65%{opacity:1;transform:translateY(610%) rotate(-45deg) scale(1)}80%,100%{opacity:0;transform:translateY(730%) rotate(-45deg) scale(.2)}}
+.enc-potion{position:absolute;left:28%;top:26%;width:22%;aspect-ratio:1199/1312;z-index:5;transform:rotate(21deg);transform-origin:50% 86%;filter:drop-shadow(3px 5px 4px #060b1155)}
+.enc-potion img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;user-select:none;-webkit-user-drag:none}
+.enc-potion-mouth{position:absolute;left:50%;top:5.5%;width:1px;height:1px;opacity:0}
+.enc-potion-drop{position:absolute;left:var(--drop-x,53%);top:var(--drop-y,37%);width:1.2%;height:1.6%;border-radius:50% 50% 52% 0;background:radial-gradient(ellipse at 30% 30%,#e2f9d6,#6ca684 48%,#295341 85%);box-shadow:inset 0 0 3px #d8ffe9,0 0 7px #8bbe9d88;transform:rotate(-45deg);opacity:0;z-index:6}
+.enc-pulse[data-stage=letter] .enc-potion{animation:enc-pour-bottle 2.6s both}
+.enc-drop-active[data-stage=letter] .enc-potion-drop{animation:enc-letter-drop .7s both}
+@keyframes enc-pour-bottle{0%,100%{transform:rotate(21deg)}18%,45%{transform:rotate(115deg)}72%{transform:rotate(21deg)}}
+@keyframes enc-letter-drop{0%{opacity:0;top:var(--drop-y);transform:rotate(-45deg) scale(.35)}15%{opacity:1}92%{opacity:1;top:56%;transform:rotate(-45deg) scale(1)}100%{opacity:0;top:56%;transform:rotate(-45deg) scale(.15)}}
 .enc-letter-awakening{position:absolute;left:14%;top:38%;width:72%;height:38%;border-radius:50%;opacity:0;z-index:2;background:radial-gradient(ellipse,#b9dbaa44,transparent 65%);mix-blend-mode:screen}
 .enc-ending[data-stage=letter] .enc-letter-awakening{animation:enc-letter-glow 3.2s both}
 .enc-finished[data-stage=letter] .enc-letter-awakening{opacity:.3}

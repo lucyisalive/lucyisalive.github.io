@@ -15,7 +15,7 @@
   get('apprenticeStatus').textContent=passes>=20?story.demoFinished:passes%2?'再通过一个字，就能推进故事。':passes?story.reward:story.intro;
  }
  function render(animate=false){modules.forEach(module=>module.render(stage,Math.floor(passes/2),animate));copy();}
- function select(next){cancel();modules.forEach(module=>module.resetExit?.());stage=next;passes=0;selector.value=next;doc.body.dataset.herbStage=stage;render(false);}
+ function select(next){cancel();window.HanziGameFeedback?.reset();modules.forEach(module=>module.resetExit?.());stage=next;passes=0;selector.value=next;doc.body.dataset.herbStage=stage;render(false);}
  function step(){if(passes>=20)return;passes++;render(passes%2===0);}
  get('apprenticeStep').addEventListener('click',step);
  get('apprenticeReset').addEventListener('click',()=>select(stage));

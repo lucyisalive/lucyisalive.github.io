@@ -6,7 +6,7 @@ vm.runInContext(read('herbalist-room.js'),context);
 const stages=context.window.HanziStoryStages;
 const keys=['transfigure','sprites','letter','hearth','store','pegasus','sword','eagle'];
 const names=['变形咒课堂','捉住捣蛋小精灵','隐形书信','魔火行走城堡','烛光储物间','隐形天马','拔出石中剑','召唤神鹰'];
-const durations=[7000,9000,3200,10000,7500,10000,7000,11000];
+const durations=[7000,9000,3200,10000,7500,11000,7000,15000];
 assert.equal(Object.keys(stages).length,32);
 assert.equal(stages.seed.nextStage,keys[0],'Existing completed sand planet safely leads into the new adventures');
 assert.match(stages.seed.endingNext,/变形咒/);

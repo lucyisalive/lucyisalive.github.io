@@ -233,3 +233,10 @@ Use case lighting-weather / historical-scene. Environment transition background 
 ## 八个新故事（2026.12.15.2）
 
 enchantment-room-story.js/css承载变形咒、小精灵、书信；castle-secrets-story.js/css承载魔火城堡、储物间、石中剑；sky-summons-story.js/css承载隐形天马、神鹰。所用图像为enchant-*、castle-secret-*、sky-summon-*的WebP，以模块实际引用为准。三份对应generation.json保存ImageGen模式、完整提示词和最终选用图；未发布本机路径、密钥或私人存档。PNG原件和可读故事说明保存在固定成品目录的“八关新故事素材”。三联画图集只显示当前面板，不显示整个素材条。
+
+
+## 前景精修（2026.12.15.3）
+
+新纹理/图集使用enchant-、castle-secret-、sky-summon-前缀下v2/v3文件，以三个模块实际引用为准。原v1文件保留。生成与转换记录分别为enchant-refinement-v2-generation.json、castle-secret-generation-v2.json、sky-summon-polish-v2-generation.json及后续剑手臂补充记录。
+
+sky-summon-eagle-cry-v2.wav是本地打包的2.3秒录制猛禽啼声。来源与处理：sky-summon-eagle-cry-source-v2.json；素材页 https://orangefreesounds.com/red-tailed-hawk-sound/ ，来源标注的许可 https://creativecommons.org/publicdomain/zero/1.0/ 。没有运行时外部音频请求。新PNG与提示词在固定“八关画面精修素材”，实际浏览器录制在固定“八关画面精修动画”。

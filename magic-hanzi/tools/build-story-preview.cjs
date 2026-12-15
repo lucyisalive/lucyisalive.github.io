@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname,'..');
-const read = file => fs.readFileSync(path.join(root,file),'utf8');
+const read = file => fs.readFileSync(path.join(root,file.split(/[?#]/)[0]),'utf8');
 const output = process.argv[2];
 if(!output)throw new Error('Supply an output HTML path.');
 

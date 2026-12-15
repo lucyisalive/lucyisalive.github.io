@@ -1,0 +1,19 @@
+{
+  "title": "神鹰应召鸣叫",
+  "sourceTitle": "Red Tailed Hawk Sound",
+  "provider": "Orange Free Sounds",
+  "publisher": "alexander",
+  "published": "2019-11-05",
+  "sourcePage": "https://orangefreesounds.com/red-tailed-hawk-sound/",
+  "originalDownload": "https://www.orangefreesounds.com/wp-content/uploads/2019/11/Red-tailed-hawk-sound.mp3",
+  "license": "CC0 1.0 / Public Domain, as linked by the source page",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "soundIdentity": "Recorded red-tailed hawk, used as a theatrical divine-eagle cry",
+  "edits": "First2.3seconds of the recording; mono PCM44100Hz16bit conversion; peak -2.85dBFS;8ms fade in/55ms fade out; pitch unchanged",
+  "file": "assets/story/sky-summon-eagle-cry-v2.wav",
+  "sha256": "24b0367c992268721cb7cc4bc03fb73ca190ad9bc01f88cd9d6ea5e3a567b269",
+  "seconds": 2.2999773242630384,
+  "channels": 1,
+  "sampleRate": 44100,
+  "originalSha256": "9fee55413883027c3ae45829bc0b95fd727a2ca7e2041bec8a267f1e50707ac9"
+}

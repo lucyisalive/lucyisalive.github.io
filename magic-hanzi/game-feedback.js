@@ -19,6 +19,14 @@
   let fairyDecodePromise = null;
   let fairyDecodeContext = null;
   let fairyEpoch = 0;
+  const eagleVoices = new Set();
+  const EAGLE_VOICE_ASSET = 'assets/story/sky-summon-eagle-cry-v2.wav';
+  let eagleBytesPromise = null;
+  let eagleBuffer = null;
+  let eagleBufferContext = null;
+  let eagleDecodePromise = null;
+  let eagleDecodeContext = null;
+  let eagleEpoch = 0;
   let context = null;
   let master = null;
   let resuming = null;
@@ -196,6 +204,8 @@
     clockbirdVoices.clear();
     fairyVoices.clear();
     fairyEpoch++;
+    eagleVoices.clear();
+    eagleEpoch++;
   }
 
   function startSound(preserveExisting) {
@@ -410,6 +420,88 @@
     return 1900;
   }
 
+  function prepareEagleCry() {
+    // Fetch only after this optional scene is visited. Loading artwork/voice
+    // never creates or resumes an audio context or touches the speech service.
+    if (!eagleBytesPromise) {
+      if (typeof window.fetch !== 'function') return Promise.resolve(false);
+      eagleBytesPromise = Promise.resolve().then(function () {
+        return window.fetch(EAGLE_VOICE_ASSET);
+      }).then(function (response) {
+        if (!response.ok) throw new Error('Optional bundled eagle cry unavailable');
+        return response.arrayBuffer();
+      }).catch(function () { eagleBytesPromise = null; return null; });
+    }
+    const audio = context;
+    return eagleBytesPromise.then(function (bytes) {
+      if (!bytes || !audio || audio !== context || audio.state === 'closed') return false;
+      if (eagleBuffer && eagleBufferContext === audio) return true;
+      if (eagleDecodePromise && eagleDecodeContext === audio) return eagleDecodePromise;
+      eagleDecodeContext = audio;
+      eagleDecodePromise = new Promise(function (resolve, reject) {
+        try {
+          const decoding = audio.decodeAudioData(bytes.slice(0), resolve, reject);
+          decoding?.then?.(resolve, reject);
+        } catch (error) { reject(error); }
+      }).then(function (buffer) {
+        if (audio !== context || audio.state === 'closed') return false;
+        eagleBuffer = buffer; eagleBufferContext = audio;
+        return true;
+      }).catch(function () { return false; }).finally(function () {
+        if (eagleDecodeContext === audio) eagleDecodePromise = null;
+      });
+      return eagleDecodePromise;
+    });
+  }
+
+  function stopEagleCry() {
+    eagleEpoch++;
+    eagleVoices.forEach(function (voice) {
+      try {
+        const now = context ? context.currentTime : 0;
+        voice.gain.gain.cancelScheduledValues(now);
+        voice.gain.gain.setValueAtTime(voice.gain.gain.value, now);
+        voice.gain.gain.linearRampToValueAtTime(0, now + 0.012);
+        voice.oscillator.stop(now + 0.015);
+      } catch (_) {}
+      voices.delete(voice);
+    });
+    eagleVoices.clear();
+  }
+
+  function playEagleCry() {
+    if (muted || document.hidden || !context || context.state === 'closed') return 0;
+    stopEagleCry();
+    const ticket = eagleEpoch;
+    const requestedAt = window.performance?.now?.() ?? Date.now();
+    function playReady() {
+      const now = window.performance?.now?.() ?? Date.now();
+      if (ticket !== eagleEpoch || now - requestedAt > RESULT_SOUND_WAIT_MS ||
+          !eagleBuffer || eagleBufferContext !== context) return;
+      const start = startSound(true);
+      if (start == null) return;
+      let source = null, gain = null;
+      try {
+        source = context.createBufferSource(); source.buffer = eagleBuffer;
+        gain = context.createGain(); gain.gain.setValueAtTime(0.55, start);
+        source.connect(gain); gain.connect(master);
+        const voice = { oscillator: source, gain: gain };
+        voices.add(voice); eagleVoices.add(voice);
+        source.onended = function () {
+          voices.delete(voice); eagleVoices.delete(voice);
+          try { source.disconnect(); gain.disconnect(); } catch (_) {}
+        };
+        source.start(start); source.stop(start + eagleBuffer.duration + 0.025);
+      } catch (_) {
+        try { source?.disconnect(); gain?.disconnect(); } catch (_) {}
+      }
+    }
+    const requestReady = function () { playResultSound(playReady, true); };
+    if (eagleBuffer && eagleBufferContext === context) requestReady();
+    else void prepareEagleCry().then(requestReady).catch(function () {});
+    return 2300;
+  }
+
   function targetRect() {
     const ids = ['writeTile', 'writeSlot', 'doorpanel'];
     for (let i = 0; i < ids.length; i++) {
@@ -565,6 +657,9 @@
     prepareFairyFound: prepareFairyFound,
     playFairyFound: playFairyFound,
     stopFairyFound: stopFairyFound,
+    prepareEagleCry: prepareEagleCry,
+    eagleCry: playEagleCry,
+    stopEagleCry: stopEagleCry,
     celebrate: celebrate,
     reset: reset,
     setMuted: setMuted,

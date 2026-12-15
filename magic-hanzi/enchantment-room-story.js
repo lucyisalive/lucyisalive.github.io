@@ -5,9 +5,12 @@
   const ENDING_TIMES = Object.freeze({transfigure:7000, sprites:9000, letter:3200});
   const ASSETS = Object.freeze({
     classroom:'assets/story/enchant-transfigure-room-v1.webp',
-    sitting:'assets/story/enchant-sprites-room-v1.webp',
+    sitting:'assets/story/enchant-sprites-room-v2.webp',
     basin:'assets/story/enchant-letter-basin-v1.webp',
-    actors:'assets/story/enchant-actors-atlas-v1.webp'
+    actors:'assets/story/enchant-actors-atlas-v1.webp',
+    cage:'assets/story/enchant-cage-atlas-v2.webp',
+    potion:'assets/story/enchant-potion-bottle-v2.webp',
+    ink:'assets/story/enchant-letter-calligraphy-v2.webp'
   });
   const MESSAGE = '你就是那个天选魔法师';
   const RUNE_PATHS = [
@@ -28,7 +31,7 @@
 
   function spriteMarkup(index, released = false) {
     const [x,y,dx,dy]=FLIGHTS[index];
-    return `<div class="enc-sprite${released?' enc-released-sprite':''}" data-sprite="${index}" style="--sprite-x:${x}%;--sprite-y:${y}%;--flight-x:${dx}%;--flight-y:${dy}%;--sprite-turn:${index%2?-11:14}deg;--sprite-delay:${-index*.39}s;--sprite-speed:${3.2+index*.19}s;--release-delay:${index*.1}s;--cage-x:${20+(index%5)*14}%;--cage-y:${42+Math.floor(index/5)*31}%">
+    return `<div class="enc-sprite${released?' enc-released-sprite':''}" data-sprite="${index}" style="--sprite-x:${x}%;--sprite-y:${y}%;--flight-x:${dx}%;--flight-y:${dy}%;--sprite-turn:${index%2?-11:14}deg;--sprite-delay:${-index*.39}s;--sprite-speed:${3.2+index*.19}s;--release-delay:${index*.1}s;--cage-x:${30+(index%5)*9}%;--cage-y:${58+Math.floor(index/5)*17}%">
       <i class="enc-fairy-halo"></i><i class="enc-sprite-body enc-sprite-variant-${index%2}"></i>
       <svg class="enc-sprite-fallback" viewBox="0 0 100 100"><path d="M49 45C7 4 1 45 39 58 7 57 15 90 43 66M52 45C91 4 99 45 62 58 93 57 86 88 58 66" fill="#c8c69b80" stroke="#e6dab3" stroke-width="1.4"/><path d="M47 36L42 17 56 18 55 36 66 56 58 67 64 85 56 91 49 70 43 86 35 82 40 62 32 56Z" fill="#3a6a47" stroke="#deb77a" stroke-width="2"/><circle cx="50" cy="28" r="10" fill="#d4b394"/></svg>
     </div>`;
@@ -39,6 +42,7 @@
     const scene=doc.createElement('div');
     scene.className='story-enchantment';scene.hidden=true;scene.setAttribute('aria-hidden','true');
     scene.style.setProperty('--enc-actors',`url("${ASSETS.actors}")`);
+    scene.style.setProperty('--enc-ink-art',`url("${ASSETS.ink}")`);
     scene.innerHTML=`<div class="enc-frame">
       <section class="enc-panel enc-transfigure" data-enc-stage="transfigure" hidden>
         <div class="enc-room-fallback"></div><img class="enc-background" src="${ASSETS.classroom}" alt="" draggable="false">
@@ -53,18 +57,18 @@
         <div class="enc-room-fallback"></div><img class="enc-background" src="${ASSETS.sitting}" alt="" draggable="false">
         <div class="enc-free-sprites">${FLIGHTS.map((_,i)=>spriteMarkup(i)).join('')}</div>
         <div class="enc-catch-travel">${spriteMarkup(0)}<i class="enc-catching-ring"></i></div>
-        <div class="enc-chaos"><i class="enc-paper enc-paper-a"></i><i class="enc-paper enc-paper-b"></i><i class="enc-paper enc-paper-c"></i><span class="enc-cushion-stuffing">${Array.from({length:16},(_,i)=>`<i style="--fluff-i:${i};--fluff-x:${(i*29)%90}%;--fluff-y:${(i*17)%70}%"></i>`).join('')}</span></div>
         <div class="enc-cage-journey"><div class="enc-cage-shadow"></div><div class="enc-cage">
-          <div class="enc-cage-back"></div><div class="enc-captive-sprites">${FLIGHTS.map((_,i)=>spriteMarkup(i)).join('')}</div>
-          <svg class="enc-cage-bars" viewBox="0 0 320 360"><defs><linearGradient id="${id}-brass"><stop stop-color="#44321d"/><stop offset=".35" stop-color="#dfc68c"/><stop offset=".55" stop-color="#a88143"/><stop offset="1" stop-color="#392c20"/></linearGradient></defs><g fill="none" stroke="url(#${id}-brass)" stroke-width="6"><ellipse cx="160" cy="330" rx="141" ry="19"/><path d="M19 330V120Q26 45 160 39Q294 45 301 120V330M19 120Q160 83 301 120M19 222Q160 196 301 222M47 327V110Q50 60 160 39Q271 60 274 110V327M85 318V97Q92 62 160 39Q228 62 235 97V318M124 313V89L160 39 197 89V313M160 39V311"/><path d="M160 38V24C127 24 130-8 160-8C190-8 193 24 160 24"/></g><path class="enc-cage-door" d="M124 312V155Q160 132 197 155V312" fill="#151a2040" stroke="#c5a461" stroke-width="5"/></svg>
+          <div class="enc-captive-sprites">${FLIGHTS.map((_,i)=>spriteMarkup(i)).join('')}</div>
+          <div class="enc-cage-art enc-cage-art-closed"><img src="${ASSETS.cage}" alt="" draggable="false"></div>
+          <div class="enc-cage-art enc-cage-art-open"><img src="${ASSETS.cage}" alt="" draggable="false"></div>
         </div></div>
         <div class="enc-release-flock">${FLIGHTS.map((_,i)=>spriteMarkup(i,true)).join('')}</div>
         <div class="enc-window-shimmer"></div>
       </section>
       <section class="enc-panel enc-letter" data-enc-stage="letter" hidden>
         <div class="enc-room-fallback"></div><img class="enc-background" src="${ASSETS.basin}" alt="" draggable="false">
-        <div class="enc-basin-water"><div class="enc-letter-text" aria-hidden="true">${[...MESSAGE].map((char,index)=>`<span class="enc-letter-char" data-letter="${index}" style="--letter-i:${index}">${char}</span>`).join('')}</div><i class="enc-water-reflection"></i><i class="enc-water-ring enc-water-ring-a"></i><i class="enc-water-ring enc-water-ring-b"></i></div>
-        <div class="enc-potion"><div class="enc-potion-neck"></div><div class="enc-potion-bottle"><i></i></div></div><i class="enc-potion-drop"></i><div class="enc-letter-awakening"></div>
+        <div class="enc-basin-water"><div class="enc-letter-text" aria-label="${MESSAGE}">${[...MESSAGE].map((char,index)=>`<span class="enc-letter-char" data-letter="${index}" data-character="${char}" style="--letter-i:${index};--ink-x:${(index%5)*25}%;--ink-y:${Math.floor(index/5)*100}%"><i class="enc-ink-bleed"></i><i class="enc-ink-print"></i></span>`).join('')}</div><i class="enc-water-reflection"></i><i class="enc-water-ring enc-water-ring-a"></i><i class="enc-water-ring enc-water-ring-b"></i></div>
+        <div class="enc-potion"><img src="${ASSETS.potion}" alt="" draggable="false"><i class="enc-potion-mouth"></i></div><i class="enc-potion-drop"></i><div class="enc-letter-awakening"></div>
       </section>
       <div class="enc-frame-vignette"></div>
     </div>`;
@@ -80,7 +84,7 @@
     const now=()=>window.performance?.now?.()??Date.now();
     function clearTimers(){generation++;timers.forEach(timer=>window.clearTimeout(timer));timers.clear();}
     function later(delay,fn){const token=generation;const timer=window.setTimeout(()=>{timers.delete(timer);if(!disposed&&token===generation)fn();},delay);timers.add(timer);}
-    function finalPose(){endingDeadline=0;scene.classList.remove('enc-ending','enc-pulse');scene.classList.toggle('enc-finished',count===10);scene.dataset.phase=count===10?({transfigure:'prince',sprites:'released',letter:'revealed'}[stage]||'finished'):'progress';}
+    function finalPose(){endingDeadline=0;scene.classList.remove('enc-ending','enc-pulse','enc-drop-active','enc-drop-contact');scene.classList.toggle('enc-finished',count===10);scene.dataset.phase=count===10?({transfigure:'prince',sprites:'released',letter:'revealed'}[stage]||'finished'):'progress';}
     function resetExit(){clearTimers();finalPose();scene.querySelectorAll('.enc-arriving').forEach(item=>item.classList.remove('enc-arriving'));}
     function beginEnding(){
       clearTimers();
@@ -99,6 +103,23 @@
     actors.addEventListener('load',()=>scene.classList.toggle('enc-has-actors',Boolean(actors.naturalWidth)));
     actors.addEventListener('error',()=>scene.classList.remove('enc-has-actors'));
     actors.src=ASSETS.actors;
+    const ink=doc.createElement('img');
+    ink.addEventListener('error',()=>scene.classList.add('enc-ink-unavailable'));
+    ink.src=ASSETS.ink;
+    function beginPotionDrop(){
+      scene.classList.remove('enc-drop-active','enc-drop-contact');
+      scene.dataset.dropContact='waiting';
+      later(550,()=>{
+        // The mouth marker rotates with the painted glass bottle. Measure that
+        // actual point, rather than guessing a drop origin elsewhere on screen.
+        const mouth=scene.querySelector('.enc-potion-mouth').getBoundingClientRect?.(),frame=scene.querySelector('.enc-frame').getBoundingClientRect?.();
+        let x=53,y=37;
+        if(mouth&&frame?.width&&frame?.height){x=(mouth.left+mouth.width/2-frame.left)/frame.width*100;y=(mouth.top+mouth.height/2-frame.top)/frame.height*100;}
+        scene.style.setProperty('--drop-x',x+'%');scene.style.setProperty('--drop-y',y+'%');
+        scene.classList.add('enc-drop-active');scene.dataset.dropContact='falling';
+        later(650,()=>{scene.classList.add('enc-drop-contact');scene.dataset.dropContact='paper';});
+      });
+    }
     function render(nextStage,nextCount,animate=false){
       if(disposed)return;
       const switched=stage!==nextStage;
@@ -106,6 +127,7 @@
       if(scene.hidden){resetExit();stage=nextStage;return;}
       const next=Math.max(0,Math.min(10,Math.floor(Number(nextCount)||0)));
       const previous=count,changed=Boolean(animate&&!switched&&next>previous);
+      if(changed)clearTimers();
       if(switched||next<previous)resetExit();
       stage=nextStage;count=next;
       scene.dataset.stage=stage;scene.dataset.count=String(count);
@@ -130,15 +152,16 @@
         if(stage==='sprites'&&changed&&index===count-1&&!reduced()&&!doc.hidden)sprite.classList.add('enc-arriving');
       });
       if(stage==='sprites'&&changed&&!reduced()&&!doc.hidden){
-        const index=count-1,[x,y]=captureOrigin||FLIGHTS[index],cageX=20+(index%5)*14,cageY=42+Math.floor(index/5)*31;
+        const index=count-1,[x,y]=captureOrigin||FLIGHTS[index],cageX=30+(index%5)*9,cageY=58+Math.floor(index/5)*17;
         scene.style.setProperty('--catch-x',x+'%');scene.style.setProperty('--catch-y',y+'%');
-        scene.style.setProperty('--catch-target-x',(48+.3*cageX)+'%');scene.style.setProperty('--catch-target-y',(38+.26015625*cageY)+'%');
+        scene.style.setProperty('--catch-target-x',(43+.38*cageX)+'%');scene.style.setProperty('--catch-target-y',(36.4+.285*cageY)+'%');
         const body=scene.querySelector('.enc-catch-travel .enc-sprite-body');body.classList.toggle('enc-sprite-variant-0',index%2===0);body.classList.toggle('enc-sprite-variant-1',index%2===1);
         scene.classList.remove('enc-catch-active');void scene.offsetWidth;scene.classList.add('enc-catch-active');
       }else if(switched||next!==previous)scene.classList.remove('enc-catch-active');
-      if(changed&&!reduced()&&!doc.hidden){scene.classList.remove('enc-pulse');void scene.offsetWidth;scene.classList.add('enc-pulse');later(1700,()=>scene.classList.remove('enc-pulse'));}
+      if(changed&&!reduced()&&!doc.hidden){scene.classList.remove('enc-pulse');void scene.offsetWidth;scene.classList.add('enc-pulse');later(stage==='letter'?3100:1700,()=>scene.classList.remove('enc-pulse'));}
       if(count===10){if(changed)beginEnding();else if(switched||previous!==count)finalPose();}
       else if(switched||previous!==count){scene.classList.remove('enc-ending','enc-finished');scene.dataset.phase='progress';}
+      if(stage==='letter'&&changed&&!reduced()&&!doc.hidden)beginPotionDrop();
     }
     function playExit(nextStage){if(nextStage!==stage||count!==10||scene.classList.contains('enc-finished'))return 0;if(scene.classList.contains('enc-ending'))return Math.max(0,endingDeadline-now());return beginEnding();}
     function onVisibility(){if(doc.hidden)resetExit();}

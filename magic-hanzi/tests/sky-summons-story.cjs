@@ -4,7 +4,7 @@ const source=fs.readFileSync(path.join(__dirname,'../sky-summons-story.js'),'utf
 let assertions=0;
 function check(actual,expected,label){assert.deepEqual(actual,expected,label);assertions++;}
 function fixture({reduced=false,hidden=false}={}){
-  let time=0,serial=0;const timers=new Map(),listeners=new Map(),probes=[];
+  let time=0,serial=0;const timers=new Map(),listeners=new Map(),probes=[],audio=[];
   class Node{
     constructor(tag='div'){this.tagName=tag;this.children=[];this.parentNode=null;this.attrs={};this.dataset={};this.className='';this.hidden=false;this.events=new Map();this.style={setProperty(k,v){this[k]=String(v);}};this.classList={contains:n=>this.className.split(/\s+/).includes(n),add:(...ns)=>{this.className=[...new Set(this.className.split(/\s+/).filter(Boolean).concat(ns))].join(' ');},remove:(...ns)=>{this.className=this.className.split(/\s+/).filter(n=>!ns.includes(n)).join(' ');},toggle:(n,f)=>{const on=f===undefined?!this.classList.contains(n):f;this.classList[on?'add':'remove'](n);return on;}};}
     setAttribute(k,v){this.attrs[k]=String(v);if(k==='class')this.className=String(v);if(k.startsWith('data-'))this.dataset[k.slice(5).replace(/-([a-z])/g,(_,c)=>c.toUpperCase())]=String(v);}
@@ -20,10 +20,11 @@ function fixture({reduced=false,hidden=false}={}){
   const motion={matches:reduced,addEventListener(k,f){this.change=f;},removeEventListener(){this.change=null;}};
   const body=new Node('body');
   const window={performance:{now:()=>time},matchMedia:()=>motion,setTimeout(f,ms){timers.set(++serial,{at:time+ms,f});return serial;},clearTimeout:id=>timers.delete(id)};
+  window.HanziGameFeedback={prepareEagleCry(){audio.push(['prepare',time]);},eagleCry(){audio.push(['cry',time]);},stopEagleCry(){audio.push(['stop',time]);}};
   const document={body,defaultView:window,hidden,createElement(t){const n=new Node(t);if(t==='img')probes.push(n);return n;},addEventListener:(k,f)=>listeners.set(k,f),removeEventListener:k=>listeners.delete(k)};
   vm.runInNewContext(source,{window,document,Date});
   const story=window.HanziSkySummonsStory.create({document});
-  return{story,node:story.element,timers,motion,document,probes,listeners,advance(ms){const stop=time+ms;for(;;){const due=[...timers].filter(([,t])=>t.at<=stop).sort((a,b)=>a[1].at-b[1].at);if(!due.length)break;const[id,t]=due[0];timers.delete(id);time=t.at;t.f();}time=stop;}};
+  return{story,node:story.element,timers,motion,document,probes,listeners,audio,advance(ms){const stop=time+ms;for(;;){const due=[...timers].filter(([,t])=>t.at<=stop).sort((a,b)=>a[1].at-b[1].at);if(!due.length)break;const[id,t]=due[0];timers.delete(id);time=t.at;t.f();}time=stop;}};
 }
 for(const stage of ['pegasus','eagle']){
   const e=fixture(),node=e.node;
@@ -37,15 +38,27 @@ for(const stage of ['pegasus','eagle']){
     check(node.querySelectorAll('.ss-food-tray .ss-is-eaten').length,i,'One stalk consumed per visual increment');
     check(node.querySelectorAll('.ss-is-collected').length,i,'One feather collected per visual increment');
     check(e.story.isEndingComplete(stage),false,'No early ending before tenth increment');
-    e.advance(1250);
+    if(stage==='pegasus'){
+      check(node.dataset.feedPhase,'pluck','Child first plucks actual hay from the bucket');e.advance(1250);
+      check(node.dataset.feedPhase,'muzzle-contact','Hay is offered at the actual horse muzzle');e.advance(600);
+      check(node.dataset.feedPhase,'consumed','Hay is eaten while the hand stays in contact');e.advance(500);
+    }else e.advance(2350);
   }
   e.story.render(stage,10,true);
   check(node.dataset.phase,stage==='pegasus'?'revealed':'calling','Tenth increment starts its own ending');
   check(node.style['--ss-mount-opacity'],stage==='pegasus'?'1':'0','Eagle remains absent until actually summoned');
-  e.advance(stage==='pegasus'?1600:2000);
-  check(node.dataset.phase,stage==='pegasus'?'inviting':'landing','Mount bows or eagle visibly lands');
-  const total=stage==='pegasus'?10000:11000;
-  e.advance(total-(stage==='pegasus'?1600:2000)-1);
+  let elapsed;
+  if(stage==='pegasus'){
+    e.advance(2700);elapsed=2700;check(node.dataset.phase,'inviting','Fed horse visibly invites the rider');
+  }else{
+    e.advance(1200);check(node.dataset.phase,'approaching','Eagle appears far away before landing');
+    const firstFrame=node.dataset.wingFrame;e.advance(120);check(node.dataset.wingFrame!==firstFrame,true,'Generated wing frames actually change');
+    e.advance(2180);check(e.audio.filter(([name])=>name==='cry').length,1,'Arrival cry plays once at3500ms');
+    e.advance(3400);elapsed=6900;check(node.dataset.phase,'landing','Eagle reaches the foreground before landing');
+    check(node.dataset.wingFrame,'3','Landing uses the actual raster talons frame');
+  }
+  const total=stage==='pegasus'?11000:15000;
+  e.advance(total-elapsed-1);
   check(node.dataset.phase,'flying','First-person flight plays before settlement');
   check(e.story.playExit(stage),1,'Only the remaining millisecond is waited');
   e.advance(1);check(node.dataset.phase,'arrived','Ending settles on recognizable first-person flight');
@@ -63,6 +76,7 @@ for(const options of [{reduced:true},{hidden:true}])for(const stage of ['pegasus
 for(const stage of ['pegasus','eagle']){
   const e=fixture();e.story.render(stage,9,false);e.story.render(stage,10,true);e.advance(2300);
   e.document.hidden=true;e.listeners.get('visibilitychange')();check(e.node.dataset.phase,'arrived','Hiding during ending safely settles');check(e.timers.size,0,'Hidden ending cancels future phase changes');
+  check(e.audio.filter(([name])=>name==='cry').length,0,'Hiding before arrival prevents a late bird cry');
   e.document.hidden=false;e.listeners.get('visibilitychange')();e.advance(20000);check(e.node.dataset.phase,'arrived','Returning to page never replays flight');
   e.story.render(stage,9,false);e.story.render(stage,10,true);e.motion.matches=true;e.motion.change();check(e.node.dataset.phase,'arrived','Changing motion preference immediately settles');
   e.probes.forEach(img=>img.events.get('error')());check(e.node.classList.contains('ss-'+stage+'-art-unavailable'),true,'Missing art is contained by visual fallback');
@@ -70,6 +84,7 @@ for(const stage of ['pegasus','eagle']){
   e.story.render(stage,10,false);e.story.resetExit();check(e.timers.size,0,'Explicit exit reset does not replay');
 }
 const files=[...source.matchAll(/assets\/story\/sky-summon-[a-z0-9-]+\.webp/g)].map(m=>m[0]);
-check(files.length,2,'Exactly two atlas resources');
+check(files.length,5,'Two scene atlases plus three detailed raster prop/wing resources');
 for(const file of files){const bytes=fs.readFileSync(path.join(__dirname,'..',file));check(bytes.subarray(0,4).toString(),'RIFF','Generated WebP resource exists');}
+check(/<svg|<path/.test(source),false,'No vector stand-ins remain for grass, hands, pails, feathers or eagle');
 console.log('sky-summons-story: '+assertions+' checks passed; ten-step feeding/feather collection, summoning, invitation, flight, restore/reduced/hidden/failure and cancellation.');

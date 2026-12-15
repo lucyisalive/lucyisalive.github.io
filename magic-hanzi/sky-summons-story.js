@@ -1,15 +1,18 @@
 (function (window) {
   'use strict';
 
-  const ENDING_TIMES = Object.freeze({ pegasus: 10000, eagle: 11000 });
+  const ENDING_TIMES = Object.freeze({ pegasus: 11000, eagle: 15000 });
   const ASSETS = Object.freeze({
     pegasus: 'assets/story/sky-summon-pegasus-atlas-v1.webp',
-    eagle: 'assets/story/sky-summon-eagle-atlas-v1.webp'
+    eagle: 'assets/story/sky-summon-eagle-atlas-v1.webp',
+    stableProps: 'assets/story/sky-summon-stable-props-v2.webp',
+    handsFeather: 'assets/story/sky-summon-hands-feather-v2.webp',
+    eagleFlight: 'assets/story/sky-summon-eagle-flight-v2.webp'
   });
   const clamp = value => Math.max(0, Math.min(10, Math.floor(Number(value) || 0)));
   const FEATHERS = Array.from({length:10}, (_, i) => ({
-    x: 24 + (i % 5) * 12.5, y: 75 + Math.floor(i / 5) * 8,
-    tilt: -34 + (i % 5) * 17, delay: i * .078
+    x: 39 + i * 2.45, y: 78 + Math.abs(i-4.5)*.38,
+    tilt: -42 + i * 8, delay: i * .078
   }));
 
   function imageUrl(source, doc, urls) {
@@ -25,12 +28,12 @@
   }
 
   function grassMarkup(i) {
-    return `<span class="ss-grass" data-grass="${i + 1}" style="--grass-index:${i}"><svg viewBox="0 0 48 100" aria-hidden="true"><path d="M22 96C18 61 14 24 4 4C28 18 31 45 25 80C34 52 31 25 41 12C49 47 35 63 25 88" fill="#497d43"/><path d="M24 97C24 69 22 37 15 14M24 89C28 61 35 34 40 17" fill="none" stroke="#a5c475" stroke-width="1.6"/></svg></span>`;
+    return `<span class="ss-grass" data-grass="${i + 1}" style="--grass-index:${i}"><i class="ss-grass-art"></i></span>`;
   }
 
   function featherMarkup(i) {
     const f = FEATHERS[i];
-    return `<span class="ss-feather" data-feather="${i+1}" style="--feather-x:${f.x}%;--feather-y:${f.y}%;--feather-tilt:${f.tilt}deg;--feather-delay:${f.delay}s"><svg viewBox="0 0 60 150" aria-hidden="true"><path d="M28 135C4 113 5 81 18 49C27 27 44 9 54 3C60 37 54 71 43 97C38 111 32 124 28 135Z" fill="#c5a669" stroke="#f0d599" stroke-width="1.7"/><path d="M23 148C27 115 36 75 51 14M29 117L12 97M33 101L13 77M38 81L20 58M43 58L28 36M33 105L48 92M39 80L54 68M44 56L57 44" fill="none" stroke="#fff0be" stroke-width="1.4" stroke-linecap="round"/></svg></span>`;
+    return `<span class="ss-feather" data-feather="${i+1}" style="--feather-x:${f.x}%;--feather-y:${f.y}%;--feather-tilt:${f.tilt}deg;--feather-delay:${f.delay}s"><i class="ss-feather-art"></i></span>`;
   }
 
   function create({document:doc} = {}) {
@@ -39,14 +42,17 @@
     scene.className = 'story-sky-summons';
     scene.hidden = true;
     scene.setAttribute('aria-hidden', 'true');
+    scene.style.setProperty('--ss-stable-props',`url("${art.stableProps}")`);
+    scene.style.setProperty('--ss-hands-feather',`url("${art.handsFeather}")`);
+    scene.style.setProperty('--ss-eagle-flight',`url("${art.eagleFlight}")`);
     scene.innerHTML = `<div class="ss-ambient"></div><div class="ss-frame">
       <div class="ss-world"><div class="ss-empty ss-paint"></div><div class="ss-mount ss-paint"></div>
         <div class="ss-disturbance"><i class="ss-air-warp"></i><i class="ss-hoof-dust ss-hoof-a"></i><i class="ss-hoof-dust ss-hoof-b"></i><i class="ss-hoof-dust ss-hoof-c"></i>
-          <span class="ss-moving-pail"><svg viewBox="0 0 72 70"><path d="M10 22L18 62Q37 69 54 60L62 21Z" fill="#735333" stroke="#c0a16b" stroke-width="2"/><ellipse cx="36" cy="21" rx="27" ry="9" fill="#2d261d" stroke="#ab9067" stroke-width="3"/><path d="M20 28L23 60M33 30L34 64M47 28L46 62" stroke="#392f26" stroke-width="2"/><path d="M11 35Q-1 -8 36 1Q73 -2 63 36" fill="none" stroke="#9e8b67" stroke-width="3"/></svg></span>
           ${Array.from({length:9},(_,i)=>`<i class="ss-straw-fleck" style="--straw-i:${i};left:${26+i*6}%;top:${78+(i%3)*3}%"></i>`).join('')}</div>
-        <div class="ss-food-tray">${Array.from({length:10},(_,i)=>grassMarkup(i)).join('')}</div>
-        <div class="ss-feed-motion">${grassMarkup(10)}</div>
-        <div class="ss-feathers">${Array.from({length:10},(_,i)=>featherMarkup(i)).join('')}</div>
+        <div class="ss-feedbucket"><i class="ss-bucket-back"></i><div class="ss-food-tray">${Array.from({length:10},(_,i)=>grassMarkup(i)).join('')}</div><i class="ss-bucket-front"></i></div>
+        <div class="ss-feed-motion"><i class="ss-feeding-hand"></i><i class="ss-fed-grass ss-grass-art"></i></div>
+        <div class="ss-collection"><i class="ss-hands-back"></i><div class="ss-feathers">${Array.from({length:10},(_,i)=>featherMarkup(i)).join('')}</div><i class="ss-hands-front"></i></div>
+        <div class="ss-eagle-approach"><i class="ss-eagle-wing-frame"></i></div>
         <div class="ss-summon-light"><i></i><b></b></div>
         <div class="ss-flight"><div class="ss-riding ss-paint"></div><div class="ss-forward-mist ss-mist-far"></div><div class="ss-forward-mist ss-mist-near"></div></div>
         <div class="ss-feeding-spark"></div><div class="ss-edge-shade"></div>
@@ -76,8 +82,27 @@
       scene.classList.toggle('ss-is-arrived', next==='arrived');
     }
     function clearTransient() {
-      scene.classList.remove('ss-is-feeding','ss-is-inviting','ss-is-landing','ss-is-calling');
+      scene.classList.remove('ss-is-feeding','ss-is-inviting','ss-is-landing','ss-is-calling','ss-is-approaching');
+      scene.dataset.feedPhase='idle';
+      try { window.HanziGameFeedback?.stopEagleCry?.(); } catch (_) {}
       feathers.forEach(feather => feather.classList.remove('ss-new-feather'));
+    }
+    function feed() {
+      scene.classList.remove('ss-is-feeding');void scene.offsetWidth;scene.classList.add('ss-is-feeding');
+      scene.dataset.feedPhase='pluck';
+      later(600,()=>{scene.dataset.feedPhase='offering';});
+      later(1250,()=>{scene.dataset.feedPhase='muzzle-contact';});
+      later(1850,()=>{scene.dataset.feedPhase='consumed';});
+      later(2350,()=>{scene.classList.remove('ss-is-feeding');scene.dataset.feedPhase='idle';});
+    }
+    function wingbeat(index=0) {
+      const order=[0,1,2,4,5,1];
+      if(!['approaching','landing'].includes(phase))return;
+      const frame=phase==='landing'?3:order[index%order.length];
+      scene.dataset.wingFrame=String(frame);
+      scene.style.setProperty('--ss-wing-x',(frame%3)*50+'%');
+      scene.style.setProperty('--ss-wing-y',Math.floor(frame/3)*100+'%');
+      if(phase==='approaching')later(120,()=>wingbeat(index+1));
     }
     function settle() {
       cancelTimers();clearTransient();
@@ -99,17 +124,19 @@
       scene.classList.add('ss-is-ending');
       scene.style.setProperty('--ss-mount-opacity',stage==='pegasus'?'1':'0');
       if (stage==='pegasus') {
-        setPhase('revealed');scene.classList.add('ss-is-feeding');
-        later(1250,()=>scene.classList.remove('ss-is-feeding'));
-        later(1600,()=>{setPhase('inviting');scene.classList.add('ss-is-inviting');});
-        later(4500,()=>{setPhase('boarding');scene.classList.remove('ss-is-inviting');});
-        later(7000,()=>setPhase('flying'));
+        setPhase('revealed');feed();
+        later(2700,()=>{setPhase('inviting');scene.classList.add('ss-is-inviting');});
+        later(5300,()=>{setPhase('boarding');scene.classList.remove('ss-is-inviting');});
+        later(8100,()=>setPhase('flying'));
       } else {
         setPhase('calling');scene.classList.add('ss-is-calling');
-        later(2000,()=>{setPhase('landing');scene.classList.add('ss-is-landing');scene.style.setProperty('--ss-mount-opacity','1');});
-        later(4300,()=>{setPhase('inviting');scene.classList.remove('ss-is-landing');scene.classList.add('ss-is-inviting');});
-        later(6500,()=>{setPhase('boarding');scene.classList.remove('ss-is-inviting','ss-is-calling');});
-        later(8500,()=>setPhase('flying'));
+        later(1200,()=>{setPhase('approaching');scene.classList.add('ss-is-approaching');wingbeat();});
+        later(3500,()=>{try{window.HanziGameFeedback?.eagleCry?.();}catch(_){}});
+        later(6900,()=>{setPhase('landing');scene.classList.add('ss-is-landing');wingbeat();});
+        later(7800,()=>{scene.style.setProperty('--ss-mount-opacity','1');scene.classList.remove('ss-is-approaching');});
+        later(8900,()=>{setPhase('inviting');scene.classList.remove('ss-is-landing');scene.classList.add('ss-is-inviting');});
+        later(10500,()=>{setPhase('boarding');scene.classList.remove('ss-is-inviting','ss-is-calling');});
+        later(12700,()=>setPhase('flying'));
       }
       later(ENDING_TIMES[stage],settle);
     }
@@ -122,6 +149,7 @@
       if (switched || next!==count) {cancelTimers();clearTransient();}
       const previous = count;
       count=next;stage=nextStage;
+      if(switched&&stage==='eagle')try{window.HanziGameFeedback?.prepareEagleCry?.();}catch(_){}
       scene.dataset.stage=stage;scene.dataset.count=String(count);
       scene.dataset.fed=String(stage==='pegasus'?count:0);
       scene.dataset.feathers=String(stage==='eagle'?count:0);
@@ -136,7 +164,7 @@
       if (count<10) {
         setPhase('progress');scene.classList.remove('ss-is-ending');
         if (changed && animate && !reduced() && !doc.hidden) {
-          if(stage==='pegasus') {scene.classList.add('ss-is-feeding');later(1250,()=>scene.classList.remove('ss-is-feeding'));}
+          if(stage==='pegasus') feed();
           else {feathers[count-1]?.classList.add('ss-new-feather');later(1250,()=>feathers.forEach(f=>f.classList.remove('ss-new-feather')));}
         }
       } else if (changed && previous===9 && animate && !reduced() && !doc.hidden) playEnding();
@@ -162,6 +190,7 @@
     });
     function dispose() {
       disposed=true;cancelTimers();doc.removeEventListener?.('visibilitychange',visibilityChanged);
+      try{window.HanziGameFeedback?.stopEagleCry?.();}catch(_){}
       motion?.removeEventListener?.('change',motionChanged);motion?.removeListener?.(motionChanged);
       probes.forEach(image=>{image.src='';});
       urls.forEach(([owner,url])=>{try{owner.revokeObjectURL(url);}catch(_){}});

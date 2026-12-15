@@ -22,6 +22,34 @@ function fixture({reduced=false,hidden=false}={}) {
  return {story,node:story.element,document,motion,timers,listeners,advance(ms){const until=now+ms;for(;;){const due=[...timers].filter(([,v])=>v.at<=until).sort((a,b)=>a[1].at-b[1].at);if(!due.length)break;const[id,t]=due[0];timers.delete(id);now=t.at;t.f();}now=until;}};
 }
 const stageSpecs={hearth:{duration:10000,progress:'.cs-added',finish:'cs-outside'},store:{duration:7500,progress:'.cs-lit',finish:'cs-face-changed'},sword:{duration:7000,progress:'.cs-eaten',finish:'cs-sword-raised'}};
+{
+ const e=fixture(),node=e.node;
+ check(node.querySelectorAll('[data-fire-frame]').length,8,'Flame is an eight-frame painted animation');
+ check(node.querySelectorAll('[data-castle-frame]').length,6,'Mechanical legs are painted with the complete castle in six frames');
+ check(node.querySelectorAll('[data-mirror-face]').map(n=>n.dataset.mirrorFace),['elf','old-man','girl'],'Mirror offers the requested three amusing disguises');
+ check(node.querySelectorAll('.cs-fire-tongue').length,0,'No simple vector flames remain');
+ check(node.querySelectorAll('.cs-leg-machine').length,0,'No simple rod-and-joint castle legs remain');
+ check(node.querySelectorAll('.cs-grasped-blade').length,0,'No disconnected hand-and-sword overlay remains');
+ const blade=node.querySelector('[data-sword-layer="same-blade"]'),rig=node.querySelector('[data-sword-rig]'),hands=node.querySelector('.cs-hands-approach');
+ check(blade.parentNode===rig,true,'The only blade belongs to the continuous withdrawal rig');
+ check(hands.parentNode===node.querySelector('[data-sword-rig="player-foreground"]'),true,'Hands share the blade motion in a separate player foreground layer');
+ check(node.querySelectorAll('[data-sword-layer="continuous-sleeves"]').length,1,'Full painted robe forearms continue below the frame');
+ check(node.querySelectorAll('.cs-stone-front').length,1,'Matching stone foreground physically occludes buried blade');
+ check(node.querySelectorAll('.cs-furnace-front').length,1,'Matching furnace rim occludes logs after entering');
+ e.story.render('sword',9,false);const s=node.querySelector('[data-castle-scene="sword"]');e.story.render('sword',10,true);
+ e.advance(799);check(s.dataset.contact,'none','Hands approach before sword movement');
+ e.advance(1);check(s.dataset.contact,'gripped','Hands make contact before first tug');
+ e.advance(1500);check(s.dataset.contact,'pulling','Resistance and contact dust precede release');
+ check(node.querySelector('[data-sword-layer="same-blade"]')===blade,true,'The same blade is retained during the pull');
+ e.advance(2900);check(s.dataset.contact,'clear','Sword clears the stone only after sustained withdrawal');
+ check(node.querySelectorAll('[data-sword-layer="same-blade"]').length,1,'No duplicate old blade is crossfaded under the hands');
+ e.story.render('store',9,false);e.story.render('store',10,true);const store=node.querySelector('[data-castle-scene="store"]');
+ e.advance(1100);check(store.classList.contains('cs-jewel-revealed'),true,'Finding necklace first shows elf face');
+ e.advance(2000);check(store.classList.contains('cs-face-old'),true,'Enchanted mirror next becomes an ugly old man');
+ e.advance(1900);check(store.classList.contains('cs-face-child'),true,'Mirror finally becomes a little girl');
+ check(node.querySelectorAll('.cs-necklace-message').length,1,'In-world inscription explains arbitrary appearance changes');
+ e.story.dispose();
+}
 for(const [stage,spec] of Object.entries(stageSpecs)) {
  const e=fixture(),panel=e.node.querySelector('[data-castle-scene="'+stage+'"]');
  e.story.render(stage,0,false);check(e.node.hidden,false,'Visited module appears');check(panel.hidden,false,'Correct panel visible');
