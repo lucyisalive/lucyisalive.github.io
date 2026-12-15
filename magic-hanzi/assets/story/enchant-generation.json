@@ -1,0 +1,61 @@
+{
+  "mode": "built-in image_gen",
+  "assets": [
+    {
+      "key": "classroom",
+      "asset": "assets/story/enchant-transfigure-room-v1.webp",
+      "prompt": "Use case: illustration-story. Asset type: portrait 3:4 painted game background, full bleed. A mysterious Western classical wizard's transfiguration classroom, polished atmospheric storybook oil painting with intricate carved wood, dark blue and bronze, warm lantern light and moonlit tall arched windows, luxurious texture, believable perspective. View from standing first person toward an EMPTY broad circular stone dais centered at x50% y65% in a spacious high stone chamber. Dais top at y68%, large enough for a frog then a full standing prince, ample empty space above it at center for the actor. Ten unlit engraved rune sockets evenly spaced on a stone arch AROUND the dais, not any readable language. Side desks carry glass bottles and old books but leave the center clear. Camera natural eye level with slight downward perspective to see dais top. No people, no animals, no UI, no text, no letters, no watermark. Painterly realism similar to richly illustrated antique European fairy tales, sophisticated dark magic atmosphere, not cartoon, no pastel colors.",
+      "tool": "built-in image_gen",
+      "transparentBackground": false,
+      "dimensions": [
+        1086,
+        1448
+      ],
+      "pngSha256": "876e759cfd3fdf5bc3143388966a665fd808ebda13dcb2d39c0793697949bc2b",
+      "webpSha256": "64762ec62a65f3532e16eb2d52cef721a9be4be073f3a8c836f790cbf9c913c4",
+      "conversion": "Lossless PNG to WebP; no crop, resize or raster editing."
+    },
+    {
+      "key": "sitting",
+      "asset": "assets/story/enchant-sprites-room-v1.webp",
+      "prompt": "Use case: illustration-story. Asset type: portrait 3:4 painted game background, full bleed. A richly detailed mysterious medieval wizard's sitting room in classical European fairy tale painterly realism, muted dark green velvet, carved walnut furniture, bronze objects, warm candle light and blue moonlight. Tall OPEN arched window at upper-right, window opening around x78% y31%, showing distant moonlit trees and an empty patch of night sky for tiny fairies to fly out. Broad table top near right center, top surface around x64% y72%, leave empty table space for a small brass cage. A large sofa at left bottom with one dark emerald cushion visibly RIPPED with ivory stuffing emerging from a seam around x22% y67%, scattered loose papers and an overturned book on floor, playful magical domestic chaos. No people, no animals, no fairies, no cage yet; scene needs animation overlays. Cohesive dimensional perspective, beautiful sophisticated hand-painted fantasy adventure environment, no cartoon, no text, no watermark.",
+      "tool": "built-in image_gen",
+      "transparentBackground": false,
+      "dimensions": [
+        1086,
+        1448
+      ],
+      "pngSha256": "a78978285c01e30672a1add0798df97d65a73d3420c85d7493f0815076671e78",
+      "webpSha256": "a7cd45bd084c706b9123ca82e5a274aa1819d87773ab4dd911d04afd1d490fb8",
+      "conversion": "Lossless PNG to WebP; no crop, resize or raster editing."
+    },
+    {
+      "key": "basin",
+      "asset": "assets/story/enchant-letter-basin-v1.webp",
+      "prompt": "Use case: illustration-story. Asset type: portrait 3:4 painted game background, full bleed. First person close view looking down at an old wizard's oak desk in a candlelit stone study, intricate brass potion bottle at left and glass stopper, antique books at upper corners. Main subject: large shallow oval silver tray filled with very clear still water in the middle, occupying x10% to90%, y39% to76%. A single rectangular sheet of aged IVORY blank paper is soaked in the water and lies flat, seen nearly front-on with only gentle tabletop perspective, corners clearly visible and the unmarked writing area very clean. Paper center x50% y57%, width57% of frame, height24%. Bright soft moonlight through upper window illuminates wet paper, delicate realistic refraction and watery edges; all text will be added later by game. Elegant classical European magic storybook oil painting, dark blue, antique gold, warm brown and luminous ivory. No letters, no writing, no symbols on paper, no hands, no people, no watermark.",
+      "tool": "built-in image_gen",
+      "transparentBackground": false,
+      "dimensions": [
+        1086,
+        1448
+      ],
+      "pngSha256": "2ae1fbf36ca0b52a29687848e1ddaec53707c0a5b38909cc9ed977e79546fd63",
+      "webpSha256": "c76540068d77ffdcb6b8dc2eda371bfdedf4936f291369a3c7e31b8ae8b9cf3d",
+      "conversion": "Lossless PNG to WebP; no crop, resize or raster editing."
+    },
+    {
+      "key": "actors",
+      "asset": "assets/story/enchant-actors-atlas-v1.webp",
+      "prompt": "Use case: illustration-story. Asset type: one transparent PNG game character sprite ATLAS, exactly FOUR equal square quadrants arranged in a clean 2x2 grid, no borders or labels. Every subject fully inside its own quadrant with generous transparent margins and no contact with another quadrant. TOP LEFT: an emerald green realistic fairy tale frog, whole body sitting, facing slightly to camera, eyes inquisitive, small golden crown, body centered with feet at80% of cell. TOP RIGHT: a handsome young adult human prince, full body standing upright facing viewer, black wavy hair, refined midnight blue velvet doublet, embroidered antique gold trim, fitted dark trousers and leather boots, one hand extended in grateful greeting, full figure with boots insidecell, no frog features. BOTTOM LEFT: one mischievous tiny winged fairy sprite with pointed ears, leafy dark green tunic and amber dragonfly wings, adult fairy proportions, flying sideways with bent knees, carrying a tiny wisp of cushion stuffing; whole character. BOTTOM RIGHT: another tiny mischievous winged sprite in dark plum leaf tunic with silvery wings, flying in a different pose, pointed ears, playful expression; whole character. Unified high quality classical European fairy tale painterly realism, finely textured fabric and delicate wings, realistic anatomy, sophisticated dark jewel tones, warm light from upper left. GENUINELY TRANSPARENT background throughout, no ground plane, no cast backdrop, no text, no frames, no watermark, no emoji, no cartoons, no oversized baby heads.",
+      "tool": "built-in image_gen",
+      "transparentBackground": true,
+      "dimensions": [
+        1262,
+        1246
+      ],
+      "pngSha256": "2eb24994becee9ecb88d7aef5579d17d31200bd1ac750801fc3f6ade0f0178ca",
+      "webpSha256": "12c02c668250e2b22660c7d6723a21c2b204ddcd59f9027e8102f12e7f19461a",
+      "conversion": "Lossless PNG to WebP; no crop, resize or raster editing."
+    }
+  ]
+}

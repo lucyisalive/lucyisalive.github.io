@@ -49,7 +49,7 @@ function roomFixture({reduced=false,missing=false,completeScene=false,getPassesP
     const body=new Node('body');body.innerHTML='<header class="topbar"></header><button id="restartBtn"></button><button id="submitBtn"></button><p id="finaleDetail"></p>';
     const window={matchMedia:()=>({matches:reduced}),addEventListener(){},localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k),key:i=>[...storage.keys()][i],get length(){return storage.size;}}};
     const document={body,defaultView:window,createElement:tag=>new Node(tag),querySelector:s=>body.querySelector(s),getElementById:id=>body.querySelector('#'+id),addEventListener(){}};
-    for(const name of ['HanziDuneStory','HanziLibraryStory','HanziIceArmorStory','HanziBeanTrainStory','HanziRoseBaguaStory','HanziGooseStory','HanziClockbirdStory','HanziElvesStory','HanziWildGardenStory','HanziTombPirateStory','HanziSeedPlanetStory'])if(!missing)window[name]={create(options){created.push(name);actions.set(name,options.onActionRequest);return {isEndingComplete:stage=>completeScene&&stage==='seed',render(...args){renders.push([name,...args]);},playExit(stage){exits.push(stage);return 1000;},resetExit(){}};}};
+    for(const name of ['HanziDuneStory','HanziLibraryStory','HanziIceArmorStory','HanziBeanTrainStory','HanziRoseBaguaStory','HanziGooseStory','HanziClockbirdStory','HanziElvesStory','HanziWildGardenStory','HanziTombPirateStory','HanziSeedPlanetStory','HanziEnchantmentRoomStory','HanziCastleSecretsStory','HanziSkySummonsStory'])if(!missing)window[name]={create(options){created.push(name);actions.set(name,options.onActionRequest);return {isEndingComplete:stage=>completeScene&&stage==='seed',render(...args){renders.push([name,...args]);},playExit(stage){exits.push(stage);return 1000;},resetExit(){}};}};
     class ClockDate extends Date { static now(){return now;} }
     const context=vm.createContext({window,document,Date:ClockDate,setTimeout(fn,ms){timers.set(++timerId,{fn,at:now+ms});return timerId;},clearTimeout:id=>timers.delete(id)});
     vm.runInContext(fs.readFileSync(path.join(__dirname,'../herbalist-room.js'),'utf8'),context);
@@ -58,7 +58,7 @@ function roomFixture({reduced=false,missing=false,completeScene=false,getPassesP
   }
 
 function verifyTwoPassProgress() {
-  const stages = ['herbs', 'stars', 'giant', 'bridge', 'train', 'tomb', 'sea', 'dunes', 'library', 'ice', 'armor', 'beans', 'rose', 'bagua', 'goose', 'clockbird', 'elves', 'zoo', 'butterfly', 'laser', 'arrows', 'map', 'pirate', 'seed'];
+  const stages = ['herbs', 'stars', 'giant', 'bridge', 'train', 'tomb', 'sea', 'dunes', 'library', 'ice', 'armor', 'beans', 'rose', 'bagua', 'goose', 'clockbird', 'elves', 'zoo', 'butterfly', 'laser', 'arrows', 'map', 'pirate', 'seed', 'transfigure', 'sprites', 'letter', 'hearth', 'store', 'pegasus', 'sword', 'eagle'];
   for (const stage of stages) {
     const events = [];
     const e = roomFixture({rewardEvent(kind, count) { events.push([kind, count]); return stage + ':' + kind + ':' + count; }});
@@ -144,7 +144,7 @@ function verifyAutomaticEndings() {
   // flower/grain target or by the existing completion button, never by ink.
   for(const [stage,arrival,nextStage,name] of [
     ['butterfly',2400,'laser','HanziWildGardenStory'],
-    ['seed',1300,'herbs','HanziSeedPlanetStory']
+    ['seed',1300,'transfigure','HanziSeedPlanetStory']
   ])for(const reduced of [false,true])for(const missing of [false,true]) {
     const e=roomFixture({reduced,missing});e.room.restoreStage(stage,19,true);
     e.room.pass(20,0);e.room.finale(false,20,0,true);
@@ -158,13 +158,13 @@ function verifyAutomaticEndings() {
     assert.equal(e.room.finishEnding(),false,'A completed interaction is not replayed');
     assert.equal(e.storage.get('hanzi-herbalist-wallet-v1'),'6','The interaction adds no coins');
     e.room.finale(false,20,0,false);
-    assert.match(e.document.getElementById('restartBtn').textContent,stage==='seed'?/草药房/:/古墓/,'A later finale keeps the post-interaction label');
+    assert.match(e.document.getElementById('restartBtn').textContent,stage==='seed'?/变形咒/:/古墓/,'A later finale keeps the post-interaction label');
     e.room.nextLevel(nextStage);e.advance(246);assert.equal(e.body.dataset.herbStage,nextStage);
   }
   const complete=roomFixture({completeScene:true});complete.room.restoreStage('seed',20,true);
   complete.room.restoreStage('seed',20,true);complete.document.getElementById('finaleDetail').textContent='旧完成文案\n奖励仍保留';
   complete.room.finale(false,20,0,false);assert.match(complete.document.getElementById('finaleDetail').textContent,/玫瑰.*待续/);assert.match(complete.document.getElementById('finaleDetail').textContent,/奖励仍保留/);assert.equal(complete.room.finishEnding(),false,'Restored arrived seed scene continues without a repeated click');
-  assert.match(complete.document.getElementById('restartBtn').textContent,/草药房/);assert.equal(complete.storage.get('hanzi-herbalist-wallet-v1'),undefined);
+  assert.match(complete.document.getElementById('restartBtn').textContent,/变形咒/);assert.equal(complete.storage.get('hanzi-herbalist-wallet-v1'),undefined);
 }
 
 async function run() {
@@ -210,9 +210,9 @@ async function run() {
   const passAwards = () => calls.filter(([method]) => method === 'pass').length;
   const levelAwards = () => calls.filter(([method, bankEmpty, count, mastered, newlyAwarded]) =>
     method === 'finale' && !bankEmpty && count === 20 && newlyAwarded === true).length;
-  const routes = ['herbs', 'stars', 'giant', 'bridge', 'train', 'tomb', 'sea', 'dunes', 'library', 'ice', 'armor', 'beans', 'rose', 'bagua', 'goose', 'clockbird', 'elves', 'zoo', 'butterfly', 'laser', 'arrows', 'map', 'pirate', 'seed'];
-  assert.deepEqual(Array.from(game.run('Object.keys(HERBALIST_STAGES)')), routes, 'The formal game exposes all twenty-four story rooms');
-  assert.equal(game.run('GAME_VERSION'),'2026.12.15.1');
+  const routes = ['herbs', 'stars', 'giant', 'bridge', 'train', 'tomb', 'sea', 'dunes', 'library', 'ice', 'armor', 'beans', 'rose', 'bagua', 'goose', 'clockbird', 'elves', 'zoo', 'butterfly', 'laser', 'arrows', 'map', 'pirate', 'seed', 'transfigure', 'sprites', 'letter', 'hearth', 'store', 'pegasus', 'sword', 'eagle'];
+  assert.deepEqual(Array.from(game.run('Object.keys(HERBALIST_STAGES)')), routes, 'The formal game exposes all thirty-two story rooms');
+  assert.equal(game.run('GAME_VERSION'),'2026.12.15.2');
   for(const [stage,arrival] of [['beans',13700],['rose',3800],['bagua',5200],['goose',9000],['clockbird',11000],['elves',8800],['zoo',6400],['laser',8000],['arrows',6500],['map',9000],['pirate',12000]]) {
     assert.equal(game.run(`HERBALIST_STAGES.${stage}.arrival`),arrival,stage+' waits only for its remaining scenery');
     assert.equal(game.run(`HERBALIST_STAGES.${stage}.automaticEnding`),true,stage+' must not replay its automatic ending during travel');
@@ -234,7 +234,7 @@ async function run() {
   function arrangeNextRoomPractice() {
     // This small fixture has only 92 starter characters. A parent may arrange
     // another review even after a same-day pass. Use that real public scheduling
-    // function before leaving each completed room so all 24 rooms have genuine
+    // function before leaving each completed room so all 32 rooms have genuine
     // selectable targets; never manufacture passes from a hidden stale question.
     game.run('enqueueParentItems(state.bank.map(({char, pinyin, word}) => ({char, pinyin, word})));');
   }
@@ -318,10 +318,18 @@ async function run() {
     ['arrows', 'map', /箭|剑/, /地图|空白/],
     ['map', 'pirate', /海图|航线/, /地图|海盗船/],
     ['pirate', 'seed', /骨架|船长/, /船长|扬帆/],
-    ['seed', 'herbs', /套娃/, /细沙|沙子/],
+    ['seed', 'transfigure', /套娃/, /细沙|沙子/],
+    ['transfigure', 'sprites', /魔法字符/, /青蛙|王子/],
+    ['sprites', 'letter', /小精灵|笼/, /窗外|放|飞/],
+    ['letter', 'hearth', /药水|字/, /你就是那个天选魔法师/],
+    ['hearth', 'store', /柴|魔火/, /城堡|行走/],
+    ['store', 'pegasus', /蜡烛|储物间/, /项链|容颜/],
+    ['pegasus', 'sword', /草料|轮廓/, /天马|云海/],
+    ['sword', 'eagle', /菠菜|双手/, /石中剑|力量/],
+    ['eagle', 'herbs', /羽毛|召唤台/, /神鹰|云海/],
   ];
   for (const [stage, next, passMessage, finishedMessage] of remainingStages) {
-    const addedRoom = ['dunes', 'library', 'ice', 'armor', 'beans', 'rose', 'bagua', 'goose', 'clockbird', 'elves', 'zoo', 'butterfly', 'laser', 'arrows', 'map', 'pirate', 'seed'].includes(stage);
+    const addedRoom = ['dunes', 'library', 'ice', 'armor', 'beans', 'rose', 'bagua', 'goose', 'clockbird', 'elves', 'zoo', 'butterfly', 'laser', 'arrows', 'map', 'pirate', 'seed', 'transfigure', 'sprites', 'letter', 'hearth', 'store', 'pegasus', 'sword', 'eagle'].includes(stage);
     assert.equal(game.run('state.herbalistStage'), stage);
     const saved = JSON.parse(game.storage.get('hanzi-magic-herbalist-state-v1'));
     const passesBeforeReload = passAwards(), bonusesBeforeReload = levelAwards();
@@ -421,9 +429,9 @@ async function run() {
     assert.deepEqual(calls.filter(([method]) => method === 'nextLevel').at(-1), ['nextLevel', next]);
     assert.equal(levelAwards(), bonusesBefore + 1);
   }
-  assert.equal(levelAwards(), 24, 'One bonus per room across the complete twenty-four-room route');
+  assert.equal(levelAwards(), 32, 'One bonus per room across the complete thirty-two-room route');
   assert.ok(game.network.every(call => call.kind !== 'unexpected'));
-  console.log('Story rooms: twenty-four-stage route, teaching/retest rewards, partial/completed restoration, two-step endings, and once-only bonuses passed.');
+  console.log('Story rooms: thirty-two-stage route, teaching/retest rewards, partial/completed restoration, two-step endings, and once-only bonuses passed.');
 }
 
 run().catch(error => { console.error(error); process.exitCode = 1; });

@@ -1,0 +1,33 @@
+:root { color-scheme:dark; font-family:'Songti SC','STSong',serif; color:#f4e3bf; background:#101216; }
+* { box-sizing:border-box; }
+html,body { margin:0;min-height:100%;overflow:hidden; }
+body { min-height:100dvh; background:radial-gradient(ellipse at 50% 30%,#39312b,#101216 80%); }
+.apprentice-controls { position:fixed;z-index:50;left:18px;top:18px;width:280px;max-height:calc(100dvh - 36px);overflow:auto;padding:22px;border:1px solid #b99c625e;border-radius:18px;background:linear-gradient(145deg,#242a2bf0,#171c23f2);box-shadow:0 15px 55px #0006;backdrop-filter:blur(12px); }
+.apprentice-eyebrow { margin:0 0 9px;font-size:12px;letter-spacing:.15em;color:#c4aa73; }
+h1 { margin:0 0 20px;font-size:27px;line-height:1.25; }
+.apprentice-select { display:grid;gap:7px;font-size:13px;color:#c5b590; }
+select { font:inherit;width:100%;padding:10px;border-radius:8px;border:1px solid #bea16f70;color:#f5e3bd;background:#191e24; }
+#apprenticeDescription { line-height:1.7;font-size:14px; }
+.apprentice-count { color:#cfefbe;font-size:16px;line-height:1.6;margin-bottom:6px; }
+.apprentice-status { min-height:44px;font-size:14px;line-height:1.6;color:#d5c5a6; }
+.apprentice-actions { display:grid;grid-template-columns:1fr 1fr;gap:8px; }
+button { cursor:pointer;min-height:43px;border:1px solid #ad925b77;border-radius:9px;background:#33322d;color:#ecdbb8;font:inherit;font-size:13px;padding:9px 6px;touch-action:manipulation; }
+button:first-child { grid-column:1/-1;color:#30271c;background:linear-gradient(#f7dfa0,#c4a262);font-weight:700; }
+button:disabled { opacity:.5;cursor:default; }
+button:focus-visible,select:focus-visible,a:focus-visible { outline:2px solid #d9bd78;outline-offset:3px; }
+.apprentice-note { color:#9c998b;font:12px/1.65 sans-serif;margin:16px 0 12px; }
+a { color:#e5ca91;font-size:13px;text-decoration:none; }
+@media (min-width:1050px) { body > .story-scene,body > [class^="story-"] { transform:translateX(125px); } }
+@media (max-width:700px),(max-height:650px) {
+ .apprentice-controls { top:auto;bottom:9px;left:9px;right:9px;width:auto;max-height:36dvh;padding:14px 16px; }
+ h1 { font-size:20px;margin:0 0 10px; }
+ .apprentice-eyebrow,.apprentice-note { display:none; }
+ .apprentice-select { grid-template-columns:60px 1fr;align-items:center; }
+ #apprenticeDescription { font-size:12px;line-height:1.5;margin:8px 0; }
+ .apprentice-status { min-height:0;font-size:12px;margin:5px 0; }
+ .apprentice-count { font-size:13px;margin:7px 0; }
+ .apprentice-actions { grid-template-columns:repeat(4,1fr);gap:5px; }
+ button:first-child { grid-column:auto; }
+ button { font-size:11px;min-height:37px;padding:6px 4px; }
+ a { display:none; }
+}

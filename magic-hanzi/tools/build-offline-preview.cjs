@@ -106,6 +106,12 @@ const glyphs = ['hanzi-data.js', 'curriculum-hanzi-data.js', 'pinyin-data.js'];
 const destination = process.argv[2];
 if (!destination) throw new Error('Usage: node tools/build-offline-preview.cjs <output.html>');
 
+// The eight new adventures declare literal project-local artwork paths.
+for (const file of ['enchantment-room-story.js','castle-secrets-story.js','sky-summons-story.js']) {
+  for (const match of read(file).toString('utf8').matchAll(/assets\/story\/[a-z0-9-]+\.webp/g)) {
+    if (!assets.includes(match[0])) assets.push(match[0]);
+  }
+}
 let { html } = buildPage(root);
 for (const file of assets) {
   const mimeType = file.endsWith('.svg') ? 'image/svg+xml' : file.endsWith('.wav') ? 'audio/wav' : 'image/webp';

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>汉字魔法门 · 八个新故事演示</title>
+<link rel="stylesheet" href="enchantment-room-story.css">
+<link rel="stylesheet" href="castle-secrets-story.css">
+<link rel="stylesheet" href="sky-summons-story.css">
+<link rel="stylesheet" href="apprentice-stories-preview.css">
+</head>
+<body>
+<aside class="apprentice-controls" aria-label="八个新故事演示">
+  <p class="apprentice-eyebrow">汉字魔法门 · 新故事</p>
+  <h1 id="apprenticeTitle">变形咒课堂</h1>
+  <label class="apprentice-select">选择故事<select id="apprenticeStage"></select></label>
+  <p id="apprenticeDescription"></p>
+  <p class="apprentice-count" id="apprenticeCount" aria-live="polite"></p>
+  <p class="apprentice-status" id="apprenticeStatus" role="status"></p>
+  <div class="apprentice-actions">
+    <button type="button" id="apprenticeStep">演示通过一个字</button>
+    <button type="button" id="apprenticePlay">播放整关</button>
+    <button type="button" id="apprenticeEnd">看完成画面</button>
+    <button type="button" id="apprenticeReset">重看本关</button>
+  </div>
+  <p class="apprentice-note">每通过两个字推进一次画面，共20次通过。此页只看故事，不计学习记录或银币。</p>
+  <a href="./">返回孩子的游戏 →</a>
+</aside>
+<script src="enchantment-room-story.js"></script>
+<script src="castle-secrets-story.js"></script>
+<script src="sky-summons-story.js"></script>
+<script src="herbalist-room.js"></script>
+<script src="apprentice-stories-preview.js"></script>
+</body>
+</html>

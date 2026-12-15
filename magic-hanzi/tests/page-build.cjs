@@ -12,7 +12,7 @@ assert.equal(CSS_FILE, 'game-feedback.css', 'Keep the existing singular CSS expo
 assert.deepEqual(CSS_FILES, [CSS_FILE, 'mountain-journey.css', 'herbalist-room.css', 'observatory.css',
   'giant-kitchen.css', 'bridge-train.css', 'tomb-mermaid.css',
   'dune-story.css', 'library-story.css', 'ice-armor-story.css',
-  'bean-train-story.css', 'rose-bagua-story.css', 'goose-story.css', 'clockbird-story.css', 'elves-story.css', 'wild-garden-story.css', 'tomb-pirate-story.css', 'seed-planet-story.css', 'magic-shop.css']);
+  'bean-train-story.css', 'rose-bagua-story.css', 'goose-story.css', 'clockbird-story.css', 'elves-story.css', 'wild-garden-story.css', 'tomb-pirate-story.css', 'seed-planet-story.css', 'enchantment-room-story.css', 'castle-secrets-story.css', 'sky-summons-story.css', 'magic-shop.css']);
 for (const file of CSS_FILES) assets[file] = '.sample { color: red; }';
 // Include closing tags inside JS and CSS strings, where packaging must escape
 // the HTML terminator without changing the string value used by the program.

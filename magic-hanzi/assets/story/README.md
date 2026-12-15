@@ -228,3 +228,8 @@ Use case lighting-weather / historical-scene. Environment transition background 
 本轮16张新图的完整提示词、选图、尺寸、哈希与参考来源记录在 story-revisions-generation.json。使用内置图像生成工具（ImageGen），原PNG保留；WebP均为保留透明度的无损格式转换，全RGBA逐字节相同。旧素材保留，不覆盖。套娃采用经典头巾、彩绘面孔和花卉围裙，沿原生腰缝打开；骨架为独立人体部位图集，船长恢复真人，木偶为一男一女木质关节玩具。
 
 动物园5图、古墓海盗3图、金鹅及木偶6图、套娃2图。动物园新增专用叶墙/石路材质供原生透视绘制，公主两表情共享同身份；钟表夜莺原三图及声音未改。私人原路径与最终成品记录仅在固定成品目录，公开metadata不含本机私有路径。
+
+
+## 八个新故事（2026.12.15.2）
+
+enchantment-room-story.js/css承载变形咒、小精灵、书信；castle-secrets-story.js/css承载魔火城堡、储物间、石中剑；sky-summons-story.js/css承载隐形天马、神鹰。所用图像为enchant-*、castle-secret-*、sky-summon-*的WebP，以模块实际引用为准。三份对应generation.json保存ImageGen模式、完整提示词和最终选用图；未发布本机路径、密钥或私人存档。PNG原件和可读故事说明保存在固定成品目录的“八关新故事素材”。三联画图集只显示当前面板，不显示整个素材条。
