@@ -1,4 +1,4 @@
-/* 汉字魔法门：独立声音和星光反馈。无外部音频，无判分或学习进度逻辑。
+/* 汉字魔法门：独立声音和星光反馈。音频随游戏打包，无判分或学习进度逻辑。
    Load game-feedback.css and this script, then use window.HanziGameFeedback.
    Web Audio starts only after a user gesture; unavailable or muted audio is optional. */
 (function (window, document) {
@@ -40,6 +40,196 @@
   let announcer = null;
   let celebrationTimer = null;
   let hideTimer = null;
+
+  // Short, event-driven foley. No music loop and no second audio context.
+  const storyVoices = new Set();
+  const storyTimers = new Set();
+  const STORY_AUDIO = Object.freeze({
+    herbs: ['bubble', 'portal', 950], stars: ['star', 'wings', 1100],
+    giant: ['soup', 'giant', 900], bridge: ['plank', 'bridge', 700],
+    train: ['inflate', 'steam', 650], tomb: ['petrify', 'gate', 1200],
+    sea: ['note', 'mermaid', 400], dunes: ['sand', 'dragon', 900],
+    library: ['book', 'spellbook', 1300], ice: ['ice', 'thaw', 1800],
+    armor: ['chain', 'kneel', 1800], beans: ['vine', 'whistle', 7200],
+    rose: ['bloom', 'awaken', 2000], bagua: ['seal', 'unlock', 600],
+    goose: ['waddle', 'delight', 2200], clockbird: ['gear', 'spring', 500],
+    elves: ['cloth', 'tiptoe', 2700], zoo: ['key', 'lights', 1700],
+    butterfly: ['foliage', 'fairy', 1200], laser: ['laser', 'alarm', 3800],
+    arrows: ['parry', 'unfold', 2000], map: ['map', 'ocean', 2300],
+    pirate: ['bone', 'sail', 4300], seed: ['doll', 'cosmos', 500],
+    transfigure: ['rune', 'transform', 650], sprites: ['capture', 'release', 5200],
+    letter: ['inkdrop', 'signature', 1800], hearth: ['fuel', 'walking', 2400],
+    store: ['candle', 'jewel', 1300], pegasus: ['feed', 'horsewing', 900],
+    sword: ['spinach', 'extract', 1500], eagle: ['feather', 'summon', 900]
+  });
+
+  function stopStoryAudio() {
+    storyTimers.forEach(cancelTimer); storyTimers.clear();
+    storyVoices.forEach(function (voice) {
+      try {
+        const now = context ? context.currentTime : 0;
+        voice.gain.gain.cancelScheduledValues(now);
+        voice.gain.gain.setValueAtTime(voice.gain.gain.value, now);
+        voice.gain.gain.linearRampToValueAtTime(0.0001, now + 0.012);
+        voice.oscillator.stop(now + 0.015);
+        voice.aux?.forEach(node=>node.stop(now+0.015));
+      } catch (_) {}
+      voices.delete(voice);
+    });
+    storyVoices.clear();
+  }
+
+  function storyLater(fn, ms) {
+    const handle = later(function () { storyTimers.delete(handle); fn(); }, ms);
+    storyTimers.add(handle);
+  }
+
+  function storyTone(f, at, duration, volume, type, end) {
+    const voice = tone(f, at, duration, volume * 1.6, type || 'sine', end);
+    if (voice) {
+      storyVoices.add(voice);
+      const original = voice.oscillator.onended;
+      voice.oscillator.onended = function () { storyVoices.delete(voice); original?.(); };
+    }
+  }
+
+  function storyNoise(at, duration, volume, frequency, bandwidth) {
+    if (!context || !master) return;
+    try {
+      const buffer = context.createBuffer(1, Math.ceil(context.sampleRate * duration), context.sampleRate);
+      const samples = buffer.getChannelData(0);
+      // A smooth envelope and a bandpass make rustles, air, stone and wood distinct.
+      let seed = 0x6152;
+      for (let i = 0; i < samples.length; i++) {
+        seed = (Math.imul(seed, 1664525) + 1013904223) | 0;
+        samples[i] = ((seed >>> 0) / 2147483648 - 1);
+      }
+      const source = context.createBufferSource(), filter = context.createBiquadFilter(), gain = context.createGain();
+      source.buffer = buffer; filter.type = 'bandpass'; filter.frequency.value = frequency;
+      filter.Q.value = bandwidth || 0.6;
+      gain.gain.setValueAtTime(0.0001, at);
+      gain.gain.linearRampToValueAtTime(volume * 1.6, at + Math.min(0.03, duration * 0.18));
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + duration);
+      source.connect(filter); filter.connect(gain); gain.connect(master);
+      const voice = {oscillator: source, gain: gain}; voices.add(voice); storyVoices.add(voice);
+      source.onended = function () { voices.delete(voice); storyVoices.delete(voice); source.disconnect(); filter.disconnect(); gain.disconnect(); };
+      source.start(at); source.stop(at + duration + 0.012);
+    } catch (_) { /* Missing optional noise nodes never disable grading audio. */ }
+  }
+
+  function storySung(frequency, at, duration) {
+    try {
+      const oscillator=context.createOscillator(),gain=context.createGain(),vowel=context.createBiquadFilter();
+      const vibrato=context.createOscillator(),depth=context.createGain();
+      oscillator.type='triangle';oscillator.frequency.setValueAtTime(frequency,at);
+      vowel.type='lowpass';vowel.frequency.value=1050;vowel.Q.value=1.9;
+      gain.gain.setValueAtTime(.0001,at);gain.gain.linearRampToValueAtTime(.224,at+.10);gain.gain.exponentialRampToValueAtTime(.0001,at+duration);
+      vibrato.frequency.value=5.3;depth.gain.value=3.4;vibrato.connect(depth);depth.connect(oscillator.frequency);
+      oscillator.connect(vowel);vowel.connect(gain);gain.connect(master);
+      const voice={oscillator:oscillator,gain:gain,aux:[vibrato]};voices.add(voice);storyVoices.add(voice);
+      oscillator.onended=function(){voices.delete(voice);storyVoices.delete(voice);[oscillator,gain,vowel,vibrato,depth].forEach(node=>node.disconnect());};
+      oscillator.start(at);oscillator.stop(at+duration);vibrato.start(at);vibrato.stop(at+duration);
+    }catch(_){storyTone(frequency,at,duration,.09);}
+  }
+
+  function playStoryCue(kind, index) {
+    const base = startSound(true); if (base == null) return 0;
+    const p = Math.max(1, Math.min(10, Number(index) || 1));
+    // Leave room for the existing correct chime. All scheduled sources end within 3s.
+    const s = base + 0.22;
+    const t = (f,o,d,v=0.14,type='sine',end) => storyTone(f,s+o,d,v,type,end);
+    const n = (o,d,v,f,q) => storyNoise(s+o,d,v,f,q);
+    const glint = (f=880) => {t(f,0,.32,.14);t(f*1.5,.10,.42,.09);t(f*2,.20,.55,.055);};
+    const knock = (f=160) => {n(0,.10,.32,650);t(f,0,.17,.18,'triangle',f*.65);};
+    const air = () => {n(0,.55,.20,1000);n(.28,.52,.12,1800);};
+    switch(kind) {
+      case 'bubble': case 'soup': case 'inkdrop':
+        t(kind==='soup'?180:560,0,.13,.22,'sine',kind==='soup'?430:1250);n(.10,.16,.09,2300);break;
+      case 'star': case 'note': case 'rune': case 'seal':
+        glint((kind==='note'?[523,587,659,698,784,880,988,1046,1175,1318][p-1]:kind==='rune'?392:kind==='seal'?330:784)*Math.pow(2,(p%3)/12));break;
+      case 'plank': case 'book': case 'bone': case 'doll': case 'gear':
+        knock({plank:145,book:105,bone:540,doll:230,gear:900}[kind]);n(.14,.18,.10,kind==='book'?1400:3200);break;
+      case 'inflate': t(160,0,.3,.10,'sine',240);n(.02,.52,.19,2800);break;
+      case 'petrify': t(94,0,.48,.12,'triangle',56);n(.06,.40,.24,720);n(.27,.13,.15,2400);break;
+      case 'sand': n(0,.46,.30,900);t(90,.03,.11,.12,'triangle',60);break;
+      case 'ice': n(0,.12,.18,4400,2);t(2100,0,.4,.12,'sine',1050);t(3010,.06,.3,.045);break;
+      case 'chain': case 'key':
+        t(1200,0,.14,.13,'triangle');t(1917,.04,.24,.07);t(2609,.07,.21,.035);knock(kind==='chain'?140:240);break;
+      case 'vine': case 'foliage': case 'cloth': case 'bloom':
+        n(0,.45,.22,kind==='cloth'?2500:1300);t(kind==='bloom'?660:210,.1,.32,.055,'sine',kind==='bloom'?990:420);break;
+      case 'waddle': t(210,0,.13,.14,'triangle',130);t(260,.16,.12,.11,'triangle',160);break;
+      case 'laser': t(1700,0,.23,.09,'sine',310);n(.03,.30,.16,3200);break;
+      case 'parry': air();t(1400,.13,.25,.16,'triangle');t(2900,.14,.32,.05);n(.16,.10,.18,4200);break;
+      case 'map': n(0,.50,.20,1600);glint(550+p*22);break;
+      case 'capture':
+        t(900,0,.14,.09,'triangle');n(.65,.30,.16,1800);n(1.12,.25,.10,2400);
+        t(280,2.14,.14,.13,'triangle',180);t(1150,2.18,.16,.07);break;
+      case 'fuel': knock(125);n(.15,.55,.22,1700);n(.26,.13,.12,3500);break;
+      case 'candle': n(0,.13,.18,2800);t(380,.08,.24,.07,'sine',710);break;
+      case 'feed': n(0,.26,.22,1500);n(.22,.12,.17,2300);n(.38,.13,.13,1700);t(140,.08,.15,.045);break;
+      case 'spinach': n(0,.14,.20,1900);n(.17,.12,.14,2600);t(220,.12,.22,.06,'sine',330);break;
+      case 'feather': air();glint(1100);break;
+      case 'portal': case 'spellbook': case 'transform': case 'cosmos':
+        n(0,1.5,.20,900);t(110,0,1.1,.09,'sine',440);
+        [440,660,880,1320].forEach((f,i)=>t(f,.18+i*.16,.78,.07));break;
+      case 'wings': case 'horsewing': case 'summon': case 'release':
+        [0,.34,.72,1.15].forEach((o,i)=>n(o,.34,.22-i*.025,650+i*250));
+        if(kind==='horsewing')t(160,0,.6,.07,'sine',280);else glint(kind==='summon'?330:990);break;
+      case 'giant': case 'dragon': case 'gate': case 'walking':
+        [0,.50,1.02,1.60].forEach((o,i)=>{t(65-i*3,o,.30,.15,'triangle',40);n(o,.27,.24,350);});
+        if(kind==='dragon')n(.5,1.25,.21,700);break;
+      case 'bridge': n(0,.7,.16,500);knock(110);air();break;
+      case 'steam': case 'sail': case 'ocean':
+        n(0,1.8,.28,kind==='ocean'?650:1400);n(.4,1.8,.16,2600);
+        if(kind==='steam')t(490,.15,.6,.09,'sine',540);if(kind==='sail')knock(130);break;
+      case 'mermaid':
+        [392,440,523.25,587.33,523.25,440,392,349.23,392,293.66].forEach((f,i)=>storySung(f,s+.10+i*.15,i===9?.8:.32));
+        n(0,.55,.07,1800);break;
+      case 'thaw': case 'awaken': case 'jewel': case 'signature': case 'fairy':
+        [523,784,1046,1568].forEach((f,i)=>{t(f,.15*i,.60,.08);t(f*2.005,.15*i,.28,.018);});
+        n(0,.6,.08,2200);break;
+      case 'kneel': knock(90);t(520,.18,.55,.09,'triangle');t(1031,.2,.65,.045);break;
+      case 'whistle': n(0,.9,.14,1800);t(660,.08,.75,.08,'sine',700);t(880,.08,.72,.035,'sine',930);break;
+      case 'unlock': case 'spring': t(820,0,.16,.10,'triangle');t(1640,.06,.35,.06);n(.08,.18,.11,2600);break;
+      case 'delight': [392,523,659,784].forEach((f,i)=>t(f,i*.18,.15,.11,'triangle',f*1.16));break;
+      case 'tiptoe': [0,.25,.48,.70,1,1.25].forEach(o=>{n(o,.08,.15,800);t(230,o,.1,.055,'triangle');});break;
+      case 'lights': [0,.25,.55,.85,1.15].forEach((o,i)=>{n(o,.1,.11,3000);t(650+i*140,o,.3,.07);});break;
+      case 'alarm': t(160,0,.8,.09,'triangle',80);[0,.35,.7].forEach(o=>t(880,o,.12,.075));n(.12,1.1,.14,550);break;
+      case 'unfold': n(0,.75,.25,1600);n(.32,.52,.12,2400);break;
+      case 'extract': n(0,.65,.20,1300);t(360,0,.65,.12,'triangle',1250);n(.48,.18,.22,3500);t(1350,.6,.80,.10);t(2707,.61,.55,.025);break;
+      default: return 0;
+    }
+    return 3000;
+  }
+
+  function createStoryAudio() {
+    let stage = '', count = 0, ended = false;
+    const interactive = new Set(['butterfly','seed']);
+    function reset() { stopStoryAudio(); stage = ''; count = 0; ended = false; }
+    function render(next, value, animate) {
+      const spec = STORY_AUDIO[next]; if (!spec) { reset(); return; }
+      const n = Math.max(0,Math.min(10,Math.floor(Number(value)||0)));
+      const changed = stage !== next || n < count;
+      if (changed) { reset(); stage = next; }
+      const increased = n > count; count = n;
+      // Restoring a completed page never plays its old reward or ending again.
+      if (!animate || !increased) return;
+      const contactDelay={letter:1100,hearth:550,pegasus:850};
+      if(contactDelay[next])storyLater(function(){playStoryCue(spec[0],n);},contactDelay[next]);
+      else playStoryCue(spec[0],n);
+      if(n===10&&!interactive.has(next)) {
+        ended = true;
+        storyLater(function () { playStoryCue(spec[1],n); },spec[2]);
+      }
+    }
+    function exit() {
+      const spec=STORY_AUDIO[stage];if(!spec||count!==10)return;
+      if(interactive.has(stage)&&!ended){ended=true;playStoryCue(spec[1],10);}
+      else if(['herbs','stars','giant','bridge','train','tomb','sea','dunes','library','ice'].includes(stage))playStoryCue('portal',10);
+    }
+    return Object.freeze({render:render,exit:exit,reset:reset});
+  }
+
 
   function later(callback, delay) {
     const handle = window.setTimeout(function () {
@@ -191,6 +381,7 @@
   }
 
   function stopSounds() {
+    stopStoryAudio();
     voices.forEach(function (voice) {
       try {
         const now = context ? context.currentTime : 0;
@@ -648,6 +839,10 @@
   }
 
   window.HanziGameFeedback = Object.freeze({
+    createStoryAudio: createStoryAudio,
+    playStoryCue: playStoryCue,
+    stopStoryAudio: stopStoryAudio,
+    storyAudioCatalog: STORY_AUDIO,
     unlock: unlock,
     playCorrect: playCorrect,
     playWrong: playWrong,

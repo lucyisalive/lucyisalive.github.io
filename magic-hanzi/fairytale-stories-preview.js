@@ -1,5 +1,6 @@
 (function (window) {
   'use strict';
+const storyAudio=window.HanziGameFeedback?.createStoryAudio?.();
   const doc=window.document, get=id=>doc.getElementById(id);
   const stories={
     goose:{title:'金鹅黏黏队',unit:'位同行者',duration:9000,description:'每正式通过两个字，一位好奇的人黏到金鹅的队伍后面。十人长队绕过庭院，逗笑阳台上的公主，魔法解开，众人散开庆祝。',initial:'金鹅独自在宫廷庭院里摇摇摆摆。',progress:'又一个人黏到了队尾，长队弯弯曲曲。',ending:'十人长队走过阳台，公主笑起来了。',complete:'黏黏魔法解开，大家高高兴兴地散开。'},
@@ -21,6 +22,7 @@
     get('previewStatus').textContent=count===10?(ending?s.ending:s.complete):count?s.progress:s.initial;
   }
   function render(animate){
+ storyAudio?.render(stage,count,animate);
     modules.forEach(m=>m.render(stage,count,animate));
     if(count===10&&animate&&!reduce()){
       ending=true;window.clearTimeout(endTimer);
@@ -28,7 +30,7 @@
     }
     update();
   }
-  function select(next){
+  function select(next){storyAudio?.reset();
     stop();window.HanziGameFeedback?.reset();modules.forEach(m=>m.resetExit());stage=next;count=0;doc.body.dataset.previewStage=stage;
     doc.querySelectorAll('[data-stage]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.stage===stage)));
     get('previewTitle').textContent=stories[stage].title;get('previewDescription').textContent=stories[stage].description;render(false);
@@ -38,7 +40,7 @@
   get('previewStep').addEventListener('click',next);
   get('previewReset').addEventListener('click',()=>select(stage));
   get('previewAuto').addEventListener('click',()=>{if(auto)return;auto=true;function advance(){next();if(count<10)timer=window.setTimeout(advance,1600);}advance();});
-  get('previewEnding').addEventListener('click',()=>{stop();modules.forEach(m=>m.render(stage,9,false));count=10;render(true);});
+  get('previewEnding').addEventListener('click',()=>{stop();storyAudio?.reset();storyAudio?.render(stage,9,false);modules.forEach(m=>m.render(stage,9,false));count=10;render(true);});
   function finishHidden(){
     stop();window.HanziGameFeedback?.reset();modules.forEach(m=>m.resetExit());
     // A hidden complete scene restores directly to its terminal picture.

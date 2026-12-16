@@ -1,5 +1,6 @@
 (function(window){
 'use strict';
+const storyAudio=window.HanziGameFeedback?.createStoryAudio?.();
 const doc=window.document,get=id=>doc.getElementById(id),motion=window.matchMedia('(prefers-reduced-motion: reduce)');
 const stories={
  goose:{title:'金鹅黏黏队',unit:'位同行者',duration:9000,next:'clockbird',description:'宫廷庭院里，十位同行者黏成金鹅的长队，走过阳台。公主从栏杆后看见游行，终于笑起来。',initial:'公主在宫廷阳台上看着庭院，金鹅正摇摇摆摆。',progress:'又一个人黏到了队尾，长队弯弯曲曲。',ending:'十人长队走过阳台，公主笑起来了。',complete:'黏黏魔法解开，大家高高兴兴地散开。'},
@@ -51,6 +52,7 @@ function watch(){
  if(phase==='arrival'||phase==='ending')uiTimer=window.setTimeout(watch,80);
 }
 function render(animate){
+ storyAudio?.render(stage,count,animate);
  modules.forEach(m=>m.render(stage,count,animate));
  if(count===10){
   if(stories[stage].action){
@@ -59,7 +61,7 @@ function render(animate){
   watch();
  }else{phase='progress';update();}
 }
-function select(next,keepChain=false){
+function select(next,keepChain=false){storyAudio?.reset();
  stop();chain=keepChain;window.HanziGameFeedback?.reset();modules.forEach(m=>m.resetExit());
  stage=next;count=0;phase='progress';doc.body.dataset.previewStage=stage;
  doc.querySelectorAll('[data-stage]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.stage===stage)));
@@ -70,6 +72,7 @@ function playAll(){if(auto||count>=10)return;auto=true;function advance(){next()
 function performAction(){
  if(count!==10||!stories[stage].action||phase==='ending'||phase==='complete')return;
  if(phase==='arrival'&&now()<deadline)return;
+ storyAudio?.exit();
  const duration=current().playExit(stage)||0;
  phase=duration&&!motion.matches?'ending':'complete';deadline=now()+duration;watch();
 }

@@ -33,7 +33,8 @@ const stageSpecs={hearth:{duration:10000,progress:'.cs-added',finish:'cs-outside
  const blade=node.querySelector('[data-sword-layer="same-blade"]'),rig=node.querySelector('[data-sword-rig]'),hands=node.querySelector('.cs-hands-approach');
  check(blade.parentNode===rig,true,'The only blade belongs to the continuous withdrawal rig');
  check(hands.parentNode===node.querySelector('[data-sword-rig="player-foreground"]'),true,'Hands share the blade motion in a separate player foreground layer');
- check(node.querySelectorAll('[data-sword-layer="continuous-sleeves"]').length,1,'Full painted robe forearms continue below the frame');
+ check(node.querySelectorAll('.cs-natural-arms').length,1,'One complete anatomically painted arms image is used');
+ check(node.querySelectorAll('.cs-arms-sleeves').length,0,'Sleeves are not cut and stretched separately from the wrists');
  check(node.querySelectorAll('.cs-stone-front').length,1,'Matching stone foreground physically occludes buried blade');
  check(node.querySelectorAll('.cs-furnace-front').length,1,'Matching furnace rim occludes logs after entering');
  e.story.render('sword',9,false);const s=node.querySelector('[data-castle-scene="sword"]');e.story.render('sword',10,true);

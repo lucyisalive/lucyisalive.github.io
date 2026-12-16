@@ -3,7 +3,7 @@
 <html lang="zh">
 <head>
 <meta charset="UTF-8">
-<meta name="game-version" content="2026.12.15.3">
+<meta name="game-version" content="2026.12.15.4">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>魔法闯关汉字游戏</title>
 <style data-source="game-feedback.css">
@@ -5226,19 +5226,26 @@ body[data-herb-mode="playing"].herb-writing .seed-grain-action { display: none !
 @keyframes enc-frog-breathe{50%{transform:translateY(-1%) scaleY(1.025)}}
 .enc-pulse .enc-magic-floor{animation:enc-floor-ripple 1.4s ease-out}
 @keyframes enc-floor-ripple{0%{opacity:1;filter:brightness(2.1);transform:scale(.92)}100%{filter:brightness(1);transform:scale(1)}}
-.enc-transformation{position:absolute;left:21%;top:25%;width:58%;height:47%;z-index:10;opacity:0;filter:drop-shadow(0 0 22px #ccddaa);background:radial-gradient(ellipse at 50% 80%,#edf9c9cc,transparent 58%);mix-blend-mode:screen}
-.enc-transformation i{position:absolute;left:calc(10% + var(--i)*16%);bottom:0;width:2%;height:80%;background:linear-gradient(transparent,#e8f6bc,transparent);transform:rotate(calc((var(--i) - 2.5)*10deg));transform-origin:50% 100%}
-.enc-transformation i:nth-child(1){--i:0}.enc-transformation i:nth-child(2){--i:1}.enc-transformation i:nth-child(3){--i:2}.enc-transformation i:nth-child(4){--i:3}.enc-transformation i:nth-child(5){--i:4}.enc-transformation i:nth-child(6){--i:5}
+.enc-transform-veil{position:absolute;left:33%;top:17%;width:34%;height:52%;opacity:0;transform-origin:50% 94%;pointer-events:none}
+.enc-transform-veil img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;user-select:none;-webkit-user-drag:none}
+.enc-transform-veil-back{z-index:4}
+.enc-transform-veil-front{z-index:8}
+.enc-spell-dust{position:absolute;left:28%;top:21%;width:44%;height:48%;z-index:9;opacity:0}
+.enc-spell-dust i{position:absolute;left:var(--dust-x);top:var(--dust-y);width:2px;height:2px;background:#ead8aa;border-radius:50%;box-shadow:0 0 4px #d9b97177}
 .enc-ending[data-stage=transfigure] .enc-frog{animation:enc-frog-vanish 7s both}
-.enc-ending[data-stage=transfigure] .enc-transformation{animation:enc-transform-light 7s both}
-.enc-ending[data-stage=transfigure] .enc-prince{animation:enc-prince-appear 7s both}
+.enc-ending[data-stage=transfigure] .enc-transform-veil-back{animation:enc-veil-rise 7s both}
+.enc-ending[data-stage=transfigure] .enc-transform-veil-front{animation:enc-veil-unweave 7s both}
+.enc-ending[data-stage=transfigure] .enc-prince{mask-image:linear-gradient(to top,#000 0 48%,transparent 60% 100%);mask-size:100% 300%;mask-repeat:no-repeat;mask-position:50% 0;-webkit-mask-image:linear-gradient(to top,#000 0 48%,transparent 60% 100%);-webkit-mask-size:100% 300%;-webkit-mask-repeat:no-repeat;-webkit-mask-position:50% 0;animation:enc-prince-unweave 7s both}
+.enc-ending[data-stage=transfigure] .enc-spell-dust{animation:enc-spell-dust 7s both}
+.enc-ending[data-stage=transfigure] .enc-spell-dust i{animation:enc-dust-drift 5.3s var(--dust-delay) both}
 .enc-finished[data-stage=transfigure] .enc-frog{opacity:0;animation:none}
-.enc-finished[data-stage=transfigure] .enc-prince{opacity:1;transform:scale(1)}
-.enc-prince-glimmer{position:absolute;left:24%;top:26%;width:52%;height:45%;background:radial-gradient(ellipse at 50% 80%,#e4e2a322,transparent 62%);opacity:0;z-index:1}
-.enc-finished .enc-prince-glimmer{opacity:1}
-@keyframes enc-frog-vanish{0%,24%{opacity:1;transform:scale(1)}36%{opacity:1;transform:scale(.3) translateY(-30%)}40%,100%{opacity:0;transform:scale(.1)}}
-@keyframes enc-transform-light{0%,15%{opacity:0;transform:scale(.4)}34%,49%{opacity:1;transform:scale(1.1)}78%,100%{opacity:0;transform:scale(1.35)}}
-@keyframes enc-prince-appear{0%,35%{opacity:0;transform:scale(.2) translateY(20%);filter:brightness(5) blur(8px)}51%{opacity:1;transform:scale(1.04);filter:brightness(2) blur(0)}72%,100%{opacity:1;transform:scale(1);filter:brightness(1)}}
+.enc-finished[data-stage=transfigure] .enc-prince{opacity:1;transform:scale(1);mask-image:none;-webkit-mask-image:none}
+@keyframes enc-frog-vanish{0%,12%{opacity:1;transform:scale(1);filter:brightness(1)}24%{opacity:.85;transform:translateY(-3%) scale(.86);filter:brightness(1.16)}37%{opacity:0;transform:translateY(-5%) scale(.56);filter:brightness(1.1)}100%{opacity:0;transform:scale(.56)}}
+@keyframes enc-veil-rise{0%,7%{opacity:0;transform:translateY(2%) scale(.48,.08) rotate(-7deg)}20%{opacity:.46;transform:translateY(1%) scale(.64,.30) rotate(-5deg)}42%{opacity:.54;transform:translateY(0) scale(.96,1) rotate(2deg)}67%{opacity:.30;transform:translateY(-2%) scale(1.1,1.03) rotate(5deg)}93%,100%{opacity:0;transform:translateY(-9%) scale(1.2,1.04) rotate(8deg)}}
+@keyframes enc-veil-unweave{0%,12%{opacity:0;transform:scale(.45,.1) rotate(8deg)}26%{opacity:.34;transform:scale(.7,.5) rotate(6deg)}45%{opacity:.33;transform:scale(1,1) rotate(-3deg)}66%{opacity:.12;transform:translate(9%,-4%) scale(1.1,1.02) rotate(-8deg)}86%,100%{opacity:0;transform:translate(23%,-12%) scale(1.18,1.05) rotate(-12deg)}}
+@keyframes enc-prince-unweave{0%,17%{opacity:0;transform:scale(.96);mask-position:50% 0;-webkit-mask-position:50% 0;filter:brightness(1.12)}24%{opacity:1;mask-position:50% 5%;-webkit-mask-position:50% 5%}43%{mask-position:50% 45%;-webkit-mask-position:50% 45%;transform:scale(.985);filter:brightness(1.10)}64%{mask-position:50% 86%;-webkit-mask-position:50% 86%}80%,100%{opacity:1;transform:scale(1);mask-position:50% 100%;-webkit-mask-position:50% 100%;filter:brightness(1)}}
+@keyframes enc-spell-dust{0%,12%{opacity:0}28%,68%{opacity:.7}100%{opacity:0}}
+@keyframes enc-dust-drift{0%{opacity:0;transform:translate(0,28px) scale(.4)}20%{opacity:.65}75%{opacity:.7}100%{opacity:0;transform:translate(var(--dust-drift),-45px) scale(.2)}}
 .enc-sprite{position:absolute;left:var(--sprite-x);top:var(--sprite-y);width:8.8%;aspect-ratio:1;z-index:5;transform-origin:50% 50%;filter:drop-shadow(0 0 7px #bfd0a344)}
 .enc-sprite-body{position:absolute;inset:0;background-image:var(--enc-actors);background-size:200% 200%;background-repeat:no-repeat;opacity:0}
 .enc-sprite-variant-0{background-position:0 100%}.enc-sprite-variant-1{background-position:100% 100%}
@@ -5257,17 +5264,20 @@ body[data-herb-mode="playing"].herb-writing .seed-grain-action { display: none !
 .enc-cage-art-open img{left:-100%;transform:translateX(3%)}
 .enc-captive-sprites{position:absolute;inset:0}
 .enc-captive-sprites .enc-sprite{left:var(--cage-x);top:var(--cage-y);width:17%;transform:translate(-50%,-50%);animation:enc-captive-hover 2.1s var(--sprite-delay) ease-in-out infinite alternate;filter:drop-shadow(0 0 2px #e0d1b733)}
-.enc-captive-sprites .enc-sprite.enc-arriving{animation:enc-captive-appear 1.2s both}
-@keyframes enc-captive-appear{0%,86%{opacity:0}100%{opacity:1}}
+.enc-captive-sprites .enc-sprite.enc-arriving{animation:enc-captive-appear 2.4s both}
+@keyframes enc-captive-appear{0%,91%{opacity:0}92%,100%{opacity:1}}
 @keyframes enc-captive-hover{to{transform:translate(-50%,-59%) rotate(4deg)}}
-.enc-catch-travel{position:absolute;inset:0;z-index:8;opacity:0}
-.enc-catch-active .enc-catch-travel{opacity:1}
-.enc-catch-travel .enc-sprite{left:var(--catch-x);top:var(--catch-y);width:8.8%;opacity:0}
-.enc-catch-active .enc-catch-travel .enc-sprite{animation:enc-fairy-caught 1.2s both}
-.enc-catching-ring{position:absolute;left:var(--catch-x);top:var(--catch-y);width:9.5%;aspect-ratio:1;border:1px solid #e9deb4;border-radius:50%;box-shadow:0 0 12px #d5d4a688,inset 0 0 10px #b2d6af66;opacity:0}
+.enc-catch-travel{position:absolute;inset:0;z-index:auto;opacity:1}
+.enc-catch-travel .enc-sprite{left:var(--catch-x);top:var(--catch-y);width:8.8%;opacity:0;z-index:8;transform:translate(-50%,-50%)}
+.enc-catch-active .enc-catch-travel .enc-sprite{animation:enc-fairy-caught 2.4s both}
+.enc-catching-ring{position:absolute;left:var(--catch-x);top:var(--catch-y);width:9.5%;aspect-ratio:1;border:1px solid #e9deb4;border-radius:50%;box-shadow:0 0 12px #d5d4a688,inset 0 0 10px #b2d6af66;opacity:0;z-index:8}
 .enc-catch-active .enc-catching-ring{animation:enc-catching-ring .7s both}
-@keyframes enc-fairy-caught{0%{opacity:1;transform:rotate(-12deg);left:var(--catch-x);top:var(--catch-y)}28%{filter:brightness(1.8) drop-shadow(0 0 9px #d3d8a8)}92%{opacity:1;left:var(--catch-target-x);top:var(--catch-target-y);width:6.3%;transform:translate(-50%,-50%) rotate(12deg)}100%{opacity:0;left:var(--catch-target-x);top:var(--catch-target-y);width:6.3%;transform:translate(-50%,-50%) rotate(0)}}
-@keyframes enc-catching-ring{0%{opacity:0;transform:scale(1.6)}25%{opacity:1}100%{opacity:0;transform:scale(.6)}}
+@keyframes enc-fairy-caught{0%,12%{opacity:1;z-index:8;left:var(--catch-x);top:var(--catch-y);transform:translate(-50%,-50%) rotate(-12deg)}28%{left:var(--catch-safe-x);top:var(--catch-safe-y);width:7.5%;transform:translate(-50%,-50%) rotate(8deg)}47%{left:80%;top:28%;transform:translate(-50%,-50%) rotate(4deg)}64%{left:80%;top:53%;transform:translate(-50%,-50%) rotate(0)}77%{z-index:8;left:70%;top:53%;width:6.46%;transform:translate(-50%,-50%)}77.01%{z-index:6;left:70%;top:53%;width:6.46%;transform:translate(-50%,-50%)}91%{opacity:1;z-index:6;left:var(--catch-target-x);top:var(--catch-target-y);width:6.46%;transform:translate(-50%,-50%)}92%,100%{opacity:0;z-index:6;left:var(--catch-target-x);top:var(--catch-target-y);width:6.46%;transform:translate(-50%,-50%)}}
+@keyframes enc-catching-ring{0%{opacity:0;transform:translate(-50%,-50%) scale(1.6)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(.6)}}
+.enc-capture-active .enc-cage-art-closed{animation:enc-capture-door-closed 2.4s both}
+.enc-capture-active .enc-cage-art-open{animation:enc-capture-door-open 2.4s both}
+@keyframes enc-capture-door-closed{0%{opacity:1}12%,91%{opacity:0}100%{opacity:1}}
+@keyframes enc-capture-door-open{0%{opacity:0}12%,91%{opacity:1}100%{opacity:0}}
 .enc-release-flock{position:absolute;inset:0;z-index:auto;opacity:1}
 .enc-release-flock .enc-sprite{left:78%;top:30%;width:6.5%;opacity:0;z-index:6}
 .enc-window-shimmer{position:absolute;left:64%;top:13%;width:31%;height:34%;background:radial-gradient(ellipse,#b3d7df44,transparent 65%);opacity:0;z-index:1}
@@ -5276,12 +5286,12 @@ body[data-herb-mode="playing"].herb-writing .seed-grain-action { display: none !
 .enc-ending[data-stage=sprites] .enc-cage-art-open{animation:enc-cage-door-open 9s both}
 .enc-ending[data-stage=sprites] .enc-captive-sprites{animation:enc-captives-out 9s both}
 .enc-ending[data-stage=sprites] .enc-release-flock{opacity:1}
-.enc-ending[data-stage=sprites] .enc-released-sprite{animation:enc-release 4.2s calc(3.4s + var(--release-delay)) both}
+.enc-ending[data-stage=sprites] .enc-released-sprite{animation:enc-release 2.7s calc(5.2s + var(--release-delay)) both}
 .enc-ending[data-stage=sprites] .enc-window-shimmer{animation:enc-window-light 9s both}
-@keyframes enc-cage-to-window{0%,15%{transform:translate(0,0) scale(1)}36%,100%{transform:translate(40%,-94%) scale(.67)}}
-@keyframes enc-cage-closed-fade{0%,36%{opacity:1}48%,100%{opacity:0}}
-@keyframes enc-cage-door-open{0%,36%{opacity:0}48%,100%{opacity:1}}
-@keyframes enc-captives-out{0%,39%{opacity:1}55%,100%{opacity:0}}
+@keyframes enc-cage-to-window{0%,29%{transform:translate(0,0) scale(1)}46%,100%{transform:translate(40%,-94%) scale(.67)}}
+@keyframes enc-cage-closed-fade{0%{opacity:1}3.5%,24.3%{opacity:0}27%,50%{opacity:1}56%,100%{opacity:0}}
+@keyframes enc-cage-door-open{0%{opacity:0}3.5%,24.3%{opacity:1}27%,50%{opacity:0}56%,100%{opacity:1}}
+@keyframes enc-captives-out{0%,57.5%{opacity:1}64%,100%{opacity:0}}
 @keyframes enc-release{0%{opacity:0;z-index:6;transform:translate(0,0) scale(.85)}10%{opacity:1;z-index:6}30%{z-index:6;transform:translate(90%,-12%) scale(.8) rotate(-11deg)}31%{z-index:6;transform:translate(102%,-14%) scale(.795) rotate(-10deg)}31.01%{z-index:8;transform:translate(102%,-14%) scale(.795) rotate(-10deg)}65%{opacity:1;z-index:8;transform:translate(210%,-180%) scale(.45) rotate(8deg)}100%{opacity:0;z-index:8;transform:translate(315%,-400%) scale(.05)}}
 @keyframes enc-window-light{0%,30%{opacity:0}45%,75%{opacity:1}100%{opacity:.35}}
 .enc-finished[data-stage=sprites] .enc-cage-journey{transform:translate(40%,-94%) scale(.67)}
@@ -5403,20 +5413,18 @@ body[data-herb-mode="playing"].herb-writing .seed-grain-action { display: none !
 .cs-face-a {background-position:0 0;opacity:1;}.cs-face-b {background-position:50% 0;opacity:0;}.cs-face-c {background-position:100% 0;opacity:0;}
 .cs-face-old .cs-face-a {opacity:0;}.cs-face-old .cs-face-b {opacity:1;}
 .cs-face-child .cs-face-a,.cs-face-child .cs-face-b {opacity:0;}.cs-face-child .cs-face-c {opacity:1;}
-.cs-necklace-message {position:absolute;z-index:17;left:28%;top:43.6%;width:44%;margin:0;padding:7px 9px;box-sizing:border-box;border:1px solid #aa956954;background:#121c1ac9;color:#ede2bd;font:clamp(12px,1.6dvw,19px)/1.6 serif;text-align:center;letter-spacing:.05em;opacity:0;transition:opacity 1s;border-radius:3px;text-shadow:0 1px 2px #000;}
+.cs-necklace-message {position:absolute;z-index:17;left:14%;bottom:5%;width:72%;margin:0;padding:8px 11px;box-sizing:border-box;border:1px solid #aa956954;background:#121c1ae6;color:#ede2bd;font:clamp(13px,1.8dvh,18px)/1.5 serif;text-align:center;letter-spacing:.05em;opacity:0;transition:opacity 1s;border-radius:3px;text-shadow:0 1px 2px #000;}
 .cs-jewel-revealed .cs-necklace-message {opacity:1;}
 
 .cs-mirror-sheen {position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,#e2f4d918,transparent 70%);box-shadow:inset 0 0 15px #07101b;}
 .cs-sword-world {background:linear-gradient(#46615d,#374b37 60%,#283125);}
 
-.cs-sword-rig,.cs-player-arms {position:absolute;left:18%;top:18.7%;width:64%;aspect-ratio:1;transform-origin:50% 28%;transform:translateY(0) rotate(0);}
+.cs-sword-rig,.cs-player-arms {position:absolute;left:10%;top:40.02%;width:80%;aspect-ratio:1;transform-origin:50% 22.3%;transform:translateY(0) rotate(0);}
 .cs-sword-rig {z-index:6;filter:drop-shadow(1px 2px 3px #0a1212a8);}
 .cs-player-arms {z-index:13;filter:drop-shadow(0 3px 4px #08101577);}
 .cs-blade-layer {position:absolute;inset:0;background-image:var(--cs-sword-rig);background-size:100% 100%;background-repeat:no-repeat;}
 .cs-hands-approach {position:absolute;z-index:2;inset:0;opacity:0;transform:translateY(85%);}
-.cs-arms-grip,.cs-arms-sleeves {position:absolute;left:10.9375%;width:78.125%;pointer-events:none;overflow:hidden;}
-.cs-arms-grip {top:-1.0417%;height:35.395%;}
-.cs-arms-sleeves {top:34.3533%;height:205%;transform-origin:0 0;transform:var(--cs-sleeve-warp,none);}
+.cs-natural-arms {position:absolute;left:-55.65%;top:-117.512%;width:212.5%;height:auto;max-width:none;aspect-ratio:3/4;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none;}
 .cs-is-ending .cs-hands-approach {animation:cs-hands-reach .8s cubic-bezier(.2,.7,.3,1) both;}
 @keyframes cs-hands-reach {0%{opacity:0;transform:translateY(85%);}25%{opacity:1;}100%{opacity:1;transform:translateY(0);}}
 .cs-sword-gripped .cs-hands-approach {opacity:1;transform:translateY(0);}
@@ -5427,14 +5435,14 @@ body[data-herb-mode="playing"].herb-writing .seed-grain-action { display: none !
  16%{transform:translateY(-.4%) rotate(.6deg);}
  29%{transform:translateY(-7%) rotate(-.5deg);}
  38%{transform:translateY(-3%) rotate(.3deg);}
- 53%{transform:translateY(-15%) rotate(-.3deg);}
- 73%{transform:translateY(-39%) rotate(0);}
- 84%{transform:translateY(-43%) rotate(-1.5deg) scale(.92);}
- 100%{transform:translateY(-40%) rotate(-3deg) scale(.92);}
+ 53%{transform:translateY(-20%) rotate(-.3deg);}
+ 73%{transform:translateY(-58%) rotate(0);}
+ 84%{transform:translateY(-62%) rotate(-1deg);}
+ 100%{transform:translateY(-60%) rotate(-1deg);}
 }
-.cs-sword.cs-is-finished .cs-sword-rig,.cs-sword.cs-is-finished .cs-player-arms {transform:translateY(-40%) rotate(-3deg) scale(.92);animation:none!important;}
-.cs-stone-front {z-index:10;clip-path:polygon(0 49.5%,13% 49.3%,29% 47%,47% 46.7%,50% 47.5%,53% 46.8%,72% 47%,88% 49.5%,100% 51%,100% 100%,0 100%);}
-.cs-stone-contact {position:absolute;z-index:12;left:43%;top:46.8%;width:14%;height:9%;pointer-events:none;opacity:0;}
+.cs-sword.cs-is-finished .cs-sword-rig,.cs-sword.cs-is-finished .cs-player-arms {transform:translateY(-60%) rotate(-1deg);animation:none!important;}
+.cs-stone-front {z-index:10;clip-path:polygon(0 69.4%,44% 69.4%,48.5% 68.9%,51.8% 68.9%,56% 69.4%,100% 69.4%,100% 100%,0 100%);}
+.cs-stone-contact {position:absolute;z-index:12;left:43%;top:68.1%;width:14%;height:9%;pointer-events:none;opacity:0;}
 .cs-sword-pulling .cs-stone-contact {animation:cs-contact-puff 3s ease-out both;}
 .cs-stone-contact i {position:absolute;left:45%;top:0;width:10%;height:6%;border-radius:30% 50%;background:#958b6d;box-shadow:0 0 5px #c8bd9670;}
 .cs-stone-contact i:nth-child(2){left:34%;animation-delay:.08s!important;}.cs-stone-contact i:nth-child(3){left:60%;animation-delay:.15s!important;}.cs-stone-contact i:nth-child(4){left:22%;animation-delay:.2s!important;}.cs-stone-contact i:nth-child(5){left:70%;animation-delay:.1s!important;}.cs-stone-contact i:nth-child(6){filter:blur(6px);width:80%;height:20%;left:10%;background:#b1a88b65;}
@@ -5443,13 +5451,13 @@ body[data-herb-mode="playing"].herb-writing .seed-grain-action { display: none !
 @keyframes cs-stone-chip {0%{opacity:0;transform:translate(0,0);}12%{opacity:1;}60%{opacity:.7;transform:translate(-9px,-8px) rotate(70deg);}100%{opacity:0;transform:translate(-14px,24px) rotate(110deg);}}
 .cs-sword-raised .cs-strength-streams {opacity:0;}
 
-.cs-stone-aura {position:absolute;z-index:2;left:26%;top:39%;width:48%;height:23%;border-radius:50%;background:radial-gradient(ellipse,#d7efbc3d,transparent 70%);opacity:calc(var(--cs-progress)*.45);filter:blur(5px);transition:opacity .8s;}
+.cs-stone-aura {position:absolute;z-index:2;left:26%;top:58%;width:48%;height:23%;border-radius:50%;background:radial-gradient(ellipse,#d7efbc3d,transparent 70%);opacity:calc(var(--cs-progress)*.45);filter:blur(5px);transition:opacity .8s;}
 .cs-spinach-item {position:absolute;z-index:8;left:var(--leaf-x);top:var(--leaf-y);width:16%;aspect-ratio:1;transform:translate(-50%,-50%) rotate(var(--leaf-turn));filter:drop-shadow(0 3px 3px #07120bb8);transition:opacity .35s,scale .5s;}
 .cs-spinach-item.cs-eaten {opacity:0;scale:.5;}
 .cs-spinach-bite {position:absolute;z-index:14;left:23%;top:72%;width:32%;aspect-ratio:1;opacity:0;transform-origin:50% 70%;}
 .cs-take-bite .cs-spinach-bite {animation:cs-eat-leaf 1.1s ease-in both;}
 @keyframes cs-eat-leaf {0%{opacity:0;transform:translate(-15%,35%) rotate(-25deg) scale(.5);}15%{opacity:1;}65%{opacity:1;transform:translate(25%,50%) rotate(8deg) scale(2.4);}100%{opacity:0;transform:translate(25%,180%) rotate(8deg) scale(3);}}
-.cs-strength-streams {position:absolute;z-index:5;left:19%;top:65%;width:64%;height:6%;display:flex;justify-content:center;gap:1%;opacity:.9;}
+.cs-strength-streams {position:absolute;z-index:5;left:19%;top:65%;width:64%;height:6%;display:flex;justify-content:center;gap:1%;opacity:0;visibility:hidden;}
 .cs-strength-streams i {display:block;width:4.8%;height:24%;background:#25482d;border:1px solid #b2b6756b;transform:rotate(-35deg);border-radius:70% 15% 70% 20%;box-shadow:0 1px 3px #0b110c;}
 .cs-strength-streams i.cs-powered {background:#b3d37c;box-shadow:0 0 8px #c6e08a66;}
 .cs-sword-rays {position:absolute;z-index:3;inset:4% 7% 31%;opacity:0;transition:opacity 2s;background:conic-gradient(from 18deg at 50% 65%,transparent 0deg,#f4edbe13 8deg,transparent 15deg,transparent 35deg,#f4edbe17 42deg,transparent 49deg,transparent 75deg,#f4edbe1c 82deg,transparent 90deg,transparent 165deg,#f4edbe15 174deg,transparent 182deg,transparent 230deg,#f4edbe17 239deg,transparent 245deg,transparent 295deg,#f4edbe17 302deg,transparent 310deg);mask-image:radial-gradient(ellipse,#000,transparent 72%);}
@@ -5470,7 +5478,7 @@ body[data-herb-mode="playing"].herb-writing .seed-grain-action { display: none !
 .ss-paint{position:absolute;inset:0;background-image:var(--ss-art);background-size:300% 100%;background-repeat:no-repeat;user-select:none}
 .ss-empty{background-position:0 50%}
 .ss-mount{background-position:50% 50%;opacity:var(--ss-mount-opacity,0);transition:opacity 1.2s ease;clip-path:polygon(5% 12%,94% 12%,99% 88%,7% 89%);transform-origin:50% 78%}
-.story-sky-summons[data-stage="pegasus"] .ss-mount{filter:brightness(calc(.9 + var(--ss-reveal,0)*.1)) drop-shadow(0 0 14px #cbe7fa24)}
+.story-sky-summons[data-stage="pegasus"] .ss-mount{filter:brightness(calc(.9 + var(--ss-reveal,0)*.1)) drop-shadow(0 0 14px #cbe7fa24);-webkit-mask-image:var(--ss-reveal-mask);mask-image:var(--ss-reveal-mask);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 .ss-disturbance{position:absolute;inset:0;opacity:var(--ss-agitation,1);transition:opacity 1s}
 .ss-air-warp{position:absolute;left:28%;top:35%;width:43%;height:46%;border-radius:49% 43% 31% 48%;backdrop-filter:blur(1.2px);-webkit-backdrop-filter:blur(1.2px);background:linear-gradient(112deg,transparent 25%,#e8f6ff0e 45%,transparent 65%);animation:ss-hidden-creature 4.3s ease-in-out infinite}
 @keyframes ss-hidden-creature{0%,100%{transform:translate(-10%,4%) skew(-7deg);opacity:.25}30%{transform:translate(15%,-2%) skew(5deg);opacity:.6}68%{transform:translate(-4%,5%) skew(-5deg);opacity:.1}}
@@ -6219,7 +6227,7 @@ body[data-herb-mode="playing"].herb-writing .seed-grain-action { display: none !
         </details>
       </div>
     </section>
-    <p class="hint-text" id="gameVersion">版本 2026.12.15.3</p>
+    <p class="hint-text" id="gameVersion">版本 2026.12.15.4</p>
   </div>
 </div>
 
@@ -8439,7 +8447,7 @@ window.HANZI_CURRICULUM = {
 
 </script>
 <script data-source="game-feedback.js">
-/* 汉字魔法门：独立声音和星光反馈。无外部音频，无判分或学习进度逻辑。
+/* 汉字魔法门：独立声音和星光反馈。音频随游戏打包，无判分或学习进度逻辑。
    Load game-feedback.css and this script, then use window.HanziGameFeedback.
    Web Audio starts only after a user gesture; unavailable or muted audio is optional. */
 (function (window, document) {
@@ -8481,6 +8489,196 @@ window.HANZI_CURRICULUM = {
   let announcer = null;
   let celebrationTimer = null;
   let hideTimer = null;
+
+  // Short, event-driven foley. No music loop and no second audio context.
+  const storyVoices = new Set();
+  const storyTimers = new Set();
+  const STORY_AUDIO = Object.freeze({
+    herbs: ['bubble', 'portal', 950], stars: ['star', 'wings', 1100],
+    giant: ['soup', 'giant', 900], bridge: ['plank', 'bridge', 700],
+    train: ['inflate', 'steam', 650], tomb: ['petrify', 'gate', 1200],
+    sea: ['note', 'mermaid', 400], dunes: ['sand', 'dragon', 900],
+    library: ['book', 'spellbook', 1300], ice: ['ice', 'thaw', 1800],
+    armor: ['chain', 'kneel', 1800], beans: ['vine', 'whistle', 7200],
+    rose: ['bloom', 'awaken', 2000], bagua: ['seal', 'unlock', 600],
+    goose: ['waddle', 'delight', 2200], clockbird: ['gear', 'spring', 500],
+    elves: ['cloth', 'tiptoe', 2700], zoo: ['key', 'lights', 1700],
+    butterfly: ['foliage', 'fairy', 1200], laser: ['laser', 'alarm', 3800],
+    arrows: ['parry', 'unfold', 2000], map: ['map', 'ocean', 2300],
+    pirate: ['bone', 'sail', 4300], seed: ['doll', 'cosmos', 500],
+    transfigure: ['rune', 'transform', 650], sprites: ['capture', 'release', 5200],
+    letter: ['inkdrop', 'signature', 1800], hearth: ['fuel', 'walking', 2400],
+    store: ['candle', 'jewel', 1300], pegasus: ['feed', 'horsewing', 900],
+    sword: ['spinach', 'extract', 1500], eagle: ['feather', 'summon', 900]
+  });
+
+  function stopStoryAudio() {
+    storyTimers.forEach(cancelTimer); storyTimers.clear();
+    storyVoices.forEach(function (voice) {
+      try {
+        const now = context ? context.currentTime : 0;
+        voice.gain.gain.cancelScheduledValues(now);
+        voice.gain.gain.setValueAtTime(voice.gain.gain.value, now);
+        voice.gain.gain.linearRampToValueAtTime(0.0001, now + 0.012);
+        voice.oscillator.stop(now + 0.015);
+        voice.aux?.forEach(node=>node.stop(now+0.015));
+      } catch (_) {}
+      voices.delete(voice);
+    });
+    storyVoices.clear();
+  }
+
+  function storyLater(fn, ms) {
+    const handle = later(function () { storyTimers.delete(handle); fn(); }, ms);
+    storyTimers.add(handle);
+  }
+
+  function storyTone(f, at, duration, volume, type, end) {
+    const voice = tone(f, at, duration, volume * 1.6, type || 'sine', end);
+    if (voice) {
+      storyVoices.add(voice);
+      const original = voice.oscillator.onended;
+      voice.oscillator.onended = function () { storyVoices.delete(voice); original?.(); };
+    }
+  }
+
+  function storyNoise(at, duration, volume, frequency, bandwidth) {
+    if (!context || !master) return;
+    try {
+      const buffer = context.createBuffer(1, Math.ceil(context.sampleRate * duration), context.sampleRate);
+      const samples = buffer.getChannelData(0);
+      // A smooth envelope and a bandpass make rustles, air, stone and wood distinct.
+      let seed = 0x6152;
+      for (let i = 0; i < samples.length; i++) {
+        seed = (Math.imul(seed, 1664525) + 1013904223) | 0;
+        samples[i] = ((seed >>> 0) / 2147483648 - 1);
+      }
+      const source = context.createBufferSource(), filter = context.createBiquadFilter(), gain = context.createGain();
+      source.buffer = buffer; filter.type = 'bandpass'; filter.frequency.value = frequency;
+      filter.Q.value = bandwidth || 0.6;
+      gain.gain.setValueAtTime(0.0001, at);
+      gain.gain.linearRampToValueAtTime(volume * 1.6, at + Math.min(0.03, duration * 0.18));
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + duration);
+      source.connect(filter); filter.connect(gain); gain.connect(master);
+      const voice = {oscillator: source, gain: gain}; voices.add(voice); storyVoices.add(voice);
+      source.onended = function () { voices.delete(voice); storyVoices.delete(voice); source.disconnect(); filter.disconnect(); gain.disconnect(); };
+      source.start(at); source.stop(at + duration + 0.012);
+    } catch (_) { /* Missing optional noise nodes never disable grading audio. */ }
+  }
+
+  function storySung(frequency, at, duration) {
+    try {
+      const oscillator=context.createOscillator(),gain=context.createGain(),vowel=context.createBiquadFilter();
+      const vibrato=context.createOscillator(),depth=context.createGain();
+      oscillator.type='triangle';oscillator.frequency.setValueAtTime(frequency,at);
+      vowel.type='lowpass';vowel.frequency.value=1050;vowel.Q.value=1.9;
+      gain.gain.setValueAtTime(.0001,at);gain.gain.linearRampToValueAtTime(.224,at+.10);gain.gain.exponentialRampToValueAtTime(.0001,at+duration);
+      vibrato.frequency.value=5.3;depth.gain.value=3.4;vibrato.connect(depth);depth.connect(oscillator.frequency);
+      oscillator.connect(vowel);vowel.connect(gain);gain.connect(master);
+      const voice={oscillator:oscillator,gain:gain,aux:[vibrato]};voices.add(voice);storyVoices.add(voice);
+      oscillator.onended=function(){voices.delete(voice);storyVoices.delete(voice);[oscillator,gain,vowel,vibrato,depth].forEach(node=>node.disconnect());};
+      oscillator.start(at);oscillator.stop(at+duration);vibrato.start(at);vibrato.stop(at+duration);
+    }catch(_){storyTone(frequency,at,duration,.09);}
+  }
+
+  function playStoryCue(kind, index) {
+    const base = startSound(true); if (base == null) return 0;
+    const p = Math.max(1, Math.min(10, Number(index) || 1));
+    // Leave room for the existing correct chime. All scheduled sources end within 3s.
+    const s = base + 0.22;
+    const t = (f,o,d,v=0.14,type='sine',end) => storyTone(f,s+o,d,v,type,end);
+    const n = (o,d,v,f,q) => storyNoise(s+o,d,v,f,q);
+    const glint = (f=880) => {t(f,0,.32,.14);t(f*1.5,.10,.42,.09);t(f*2,.20,.55,.055);};
+    const knock = (f=160) => {n(0,.10,.32,650);t(f,0,.17,.18,'triangle',f*.65);};
+    const air = () => {n(0,.55,.20,1000);n(.28,.52,.12,1800);};
+    switch(kind) {
+      case 'bubble': case 'soup': case 'inkdrop':
+        t(kind==='soup'?180:560,0,.13,.22,'sine',kind==='soup'?430:1250);n(.10,.16,.09,2300);break;
+      case 'star': case 'note': case 'rune': case 'seal':
+        glint((kind==='note'?[523,587,659,698,784,880,988,1046,1175,1318][p-1]:kind==='rune'?392:kind==='seal'?330:784)*Math.pow(2,(p%3)/12));break;
+      case 'plank': case 'book': case 'bone': case 'doll': case 'gear':
+        knock({plank:145,book:105,bone:540,doll:230,gear:900}[kind]);n(.14,.18,.10,kind==='book'?1400:3200);break;
+      case 'inflate': t(160,0,.3,.10,'sine',240);n(.02,.52,.19,2800);break;
+      case 'petrify': t(94,0,.48,.12,'triangle',56);n(.06,.40,.24,720);n(.27,.13,.15,2400);break;
+      case 'sand': n(0,.46,.30,900);t(90,.03,.11,.12,'triangle',60);break;
+      case 'ice': n(0,.12,.18,4400,2);t(2100,0,.4,.12,'sine',1050);t(3010,.06,.3,.045);break;
+      case 'chain': case 'key':
+        t(1200,0,.14,.13,'triangle');t(1917,.04,.24,.07);t(2609,.07,.21,.035);knock(kind==='chain'?140:240);break;
+      case 'vine': case 'foliage': case 'cloth': case 'bloom':
+        n(0,.45,.22,kind==='cloth'?2500:1300);t(kind==='bloom'?660:210,.1,.32,.055,'sine',kind==='bloom'?990:420);break;
+      case 'waddle': t(210,0,.13,.14,'triangle',130);t(260,.16,.12,.11,'triangle',160);break;
+      case 'laser': t(1700,0,.23,.09,'sine',310);n(.03,.30,.16,3200);break;
+      case 'parry': air();t(1400,.13,.25,.16,'triangle');t(2900,.14,.32,.05);n(.16,.10,.18,4200);break;
+      case 'map': n(0,.50,.20,1600);glint(550+p*22);break;
+      case 'capture':
+        t(900,0,.14,.09,'triangle');n(.65,.30,.16,1800);n(1.12,.25,.10,2400);
+        t(280,2.14,.14,.13,'triangle',180);t(1150,2.18,.16,.07);break;
+      case 'fuel': knock(125);n(.15,.55,.22,1700);n(.26,.13,.12,3500);break;
+      case 'candle': n(0,.13,.18,2800);t(380,.08,.24,.07,'sine',710);break;
+      case 'feed': n(0,.26,.22,1500);n(.22,.12,.17,2300);n(.38,.13,.13,1700);t(140,.08,.15,.045);break;
+      case 'spinach': n(0,.14,.20,1900);n(.17,.12,.14,2600);t(220,.12,.22,.06,'sine',330);break;
+      case 'feather': air();glint(1100);break;
+      case 'portal': case 'spellbook': case 'transform': case 'cosmos':
+        n(0,1.5,.20,900);t(110,0,1.1,.09,'sine',440);
+        [440,660,880,1320].forEach((f,i)=>t(f,.18+i*.16,.78,.07));break;
+      case 'wings': case 'horsewing': case 'summon': case 'release':
+        [0,.34,.72,1.15].forEach((o,i)=>n(o,.34,.22-i*.025,650+i*250));
+        if(kind==='horsewing')t(160,0,.6,.07,'sine',280);else glint(kind==='summon'?330:990);break;
+      case 'giant': case 'dragon': case 'gate': case 'walking':
+        [0,.50,1.02,1.60].forEach((o,i)=>{t(65-i*3,o,.30,.15,'triangle',40);n(o,.27,.24,350);});
+        if(kind==='dragon')n(.5,1.25,.21,700);break;
+      case 'bridge': n(0,.7,.16,500);knock(110);air();break;
+      case 'steam': case 'sail': case 'ocean':
+        n(0,1.8,.28,kind==='ocean'?650:1400);n(.4,1.8,.16,2600);
+        if(kind==='steam')t(490,.15,.6,.09,'sine',540);if(kind==='sail')knock(130);break;
+      case 'mermaid':
+        [392,440,523.25,587.33,523.25,440,392,349.23,392,293.66].forEach((f,i)=>storySung(f,s+.10+i*.15,i===9?.8:.32));
+        n(0,.55,.07,1800);break;
+      case 'thaw': case 'awaken': case 'jewel': case 'signature': case 'fairy':
+        [523,784,1046,1568].forEach((f,i)=>{t(f,.15*i,.60,.08);t(f*2.005,.15*i,.28,.018);});
+        n(0,.6,.08,2200);break;
+      case 'kneel': knock(90);t(520,.18,.55,.09,'triangle');t(1031,.2,.65,.045);break;
+      case 'whistle': n(0,.9,.14,1800);t(660,.08,.75,.08,'sine',700);t(880,.08,.72,.035,'sine',930);break;
+      case 'unlock': case 'spring': t(820,0,.16,.10,'triangle');t(1640,.06,.35,.06);n(.08,.18,.11,2600);break;
+      case 'delight': [392,523,659,784].forEach((f,i)=>t(f,i*.18,.15,.11,'triangle',f*1.16));break;
+      case 'tiptoe': [0,.25,.48,.70,1,1.25].forEach(o=>{n(o,.08,.15,800);t(230,o,.1,.055,'triangle');});break;
+      case 'lights': [0,.25,.55,.85,1.15].forEach((o,i)=>{n(o,.1,.11,3000);t(650+i*140,o,.3,.07);});break;
+      case 'alarm': t(160,0,.8,.09,'triangle',80);[0,.35,.7].forEach(o=>t(880,o,.12,.075));n(.12,1.1,.14,550);break;
+      case 'unfold': n(0,.75,.25,1600);n(.32,.52,.12,2400);break;
+      case 'extract': n(0,.65,.20,1300);t(360,0,.65,.12,'triangle',1250);n(.48,.18,.22,3500);t(1350,.6,.80,.10);t(2707,.61,.55,.025);break;
+      default: return 0;
+    }
+    return 3000;
+  }
+
+  function createStoryAudio() {
+    let stage = '', count = 0, ended = false;
+    const interactive = new Set(['butterfly','seed']);
+    function reset() { stopStoryAudio(); stage = ''; count = 0; ended = false; }
+    function render(next, value, animate) {
+      const spec = STORY_AUDIO[next]; if (!spec) { reset(); return; }
+      const n = Math.max(0,Math.min(10,Math.floor(Number(value)||0)));
+      const changed = stage !== next || n < count;
+      if (changed) { reset(); stage = next; }
+      const increased = n > count; count = n;
+      // Restoring a completed page never plays its old reward or ending again.
+      if (!animate || !increased) return;
+      const contactDelay={letter:1100,hearth:550,pegasus:850};
+      if(contactDelay[next])storyLater(function(){playStoryCue(spec[0],n);},contactDelay[next]);
+      else playStoryCue(spec[0],n);
+      if(n===10&&!interactive.has(next)) {
+        ended = true;
+        storyLater(function () { playStoryCue(spec[1],n); },spec[2]);
+      }
+    }
+    function exit() {
+      const spec=STORY_AUDIO[stage];if(!spec||count!==10)return;
+      if(interactive.has(stage)&&!ended){ended=true;playStoryCue(spec[1],10);}
+      else if(['herbs','stars','giant','bridge','train','tomb','sea','dunes','library','ice'].includes(stage))playStoryCue('portal',10);
+    }
+    return Object.freeze({render:render,exit:exit,reset:reset});
+  }
+
 
   function later(callback, delay) {
     const handle = window.setTimeout(function () {
@@ -8632,6 +8830,7 @@ window.HANZI_CURRICULUM = {
   }
 
   function stopSounds() {
+    stopStoryAudio();
     voices.forEach(function (voice) {
       try {
         const now = context ? context.currentTime : 0;
@@ -9089,6 +9288,10 @@ window.HANZI_CURRICULUM = {
   }
 
   window.HanziGameFeedback = Object.freeze({
+    createStoryAudio: createStoryAudio,
+    playStoryCue: playStoryCue,
+    stopStoryAudio: stopStoryAudio,
+    storyAudioCatalog: STORY_AUDIO,
     unlock: unlock,
     playCorrect: playCorrect,
     playWrong: playWrong,
@@ -11600,140 +11803,7 @@ window.HANZI_GLYPH_CATALOG={"version":"41b38d977b270e08ea493526a4ee0f8643a59bbf2
     doc.body.insertBefore(sea, doc.body.firstChild);
     const notes = Array.from(sea.querySelectorAll('.deep-note'));
     const counts = { tomb: 0, sea: 0 };
-    let audio;
-    let master;
-    const voices = new Set();
-
-    function unlock(event) {
-      if (doc.hidden || event?.isTrusted === false || event?.target?.closest?.('#speakBtn, #sentenceBtn')) return;
-      if (!['tomb', 'sea'].includes(doc.body.dataset.herbStage)) return;
-      try {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContext) return;
-        if (!audio || audio.state === 'closed') {
-          audio = new AudioContext();
-          master = audio.createGain();
-          master.gain.value = 0.24;
-          master.connect(audio.destination);
-        }
-        if (audio.state !== 'running') {
-          try {
-            const silent = audio.createBufferSource();
-            silent.buffer = audio.createBuffer(1, 1, audio.sampleRate);
-            silent.connect(master);
-            silent.onended = () => { try { silent.disconnect(); } catch (_) {} };
-            silent.start(0);
-          } catch (_) { /* Still try to resume when a browser refuses the silent source. */ }
-          Promise.resolve(audio.resume()).catch(() => {});
-        }
-      } catch (_) { /* Audio is optional. */ }
-    }
-    doc.addEventListener('pointerdown', unlock, { capture: true, passive: true });
-    doc.addEventListener('pointerup', event => {
-      if (event.pointerType !== 'mouse') unlock(event);
-    }, { capture: true, passive: true });
-    doc.addEventListener('touchend', unlock, { capture: true, passive: true });
-    doc.addEventListener('keydown', unlock, { capture: true });
-
-    function voice(frequency, start, duration, sung) {
-      const oscillator = audio.createOscillator();
-      const gain = audio.createGain();
-      oscillator.type = sung ? 'triangle' : 'sine';
-      oscillator.frequency.setValueAtTime(frequency, start);
-      gain.gain.setValueAtTime(0.001, start);
-      gain.gain.exponentialRampToValueAtTime(sung ? 0.36 : 0.31, start + (sung ? .10 : .025));
-      gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
-      let vowel;
-      let vibrato;
-      let depth;
-      if (sung) {
-        // A filtered, gently vibrating voice for the mermaid's wordless call.
-        vowel = audio.createBiquadFilter();
-        vowel.type = 'lowpass';
-        vowel.frequency.value = 1050;
-        vowel.Q.value = 1.9;
-        oscillator.connect(vowel);
-        vowel.connect(gain);
-        vibrato = audio.createOscillator();
-        depth = audio.createGain();
-        vibrato.frequency.value = 5.3;
-        depth.gain.value = 3.4;
-        vibrato.connect(depth);
-        depth.connect(oscillator.frequency);
-        vibrato.start(start);
-        vibrato.stop(start + duration);
-      } else oscillator.connect(gain);
-      gain.connect(master);
-      voices.add(oscillator);
-      oscillator.onended = () => {
-        voices.delete(oscillator);
-        [oscillator, gain, vowel, vibrato, depth].forEach(node => node?.disconnect());
-      };
-      oscillator.start(start);
-      oscillator.stop(start + duration);
-    }
-
-    function playNote(index) {
-      if (!audio || audio.state !== 'running' || doc.hidden) return;
-      try {
-        const now = audio.currentTime + .02;
-        voice(NOTES[index], now, .38, false);
-        voice(NOTES[index] * 2, now + .05, .19, false);
-        if (index === NOTES.length - 1) {
-          const melody = [392, 440, 523.25, 587.33, 523.25, 440, 392, 349.23, 392, 293.66];
-          melody.forEach((frequency, note) => voice(frequency, now + .40 + note * .18, note === 9 ? .95 : .32, true));
-        }
-      } catch (_) { /* Muting or suspending audio never blocks progress. */ }
-    }
-
-    function playGrowl() {
-      if (!audio || audio.state !== 'running' || doc.hidden) return;
-      try {
-        const now = audio.currentTime + .012;
-        const oscillator = audio.createOscillator();
-        const filter = audio.createBiquadFilter();
-        const gain = audio.createGain();
-        oscillator.type = 'sawtooth';
-        oscillator.frequency.setValueAtTime(92, now);
-        oscillator.frequency.linearRampToValueAtTime(71, now + .18);
-        oscillator.frequency.exponentialRampToValueAtTime(43, now + .66);
-        filter.type = 'lowpass';
-        filter.frequency.value = 245;
-        filter.Q.value = 1.6;
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.exponentialRampToValueAtTime(0.26, now + .15);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + .69);
-        oscillator.connect(filter);
-        filter.connect(gain);
-        gain.connect(master);
-        voices.add(oscillator);
-        oscillator.onended = () => {
-          voices.delete(oscillator);
-          [oscillator, filter, gain].forEach(node => node.disconnect());
-        };
-        oscillator.start(now);
-        oscillator.stop(now + .70);
-      } catch (_) { /* Sound is optional. */ }
-    }
-
-    function stopSounds() {
-      for (const oscillator of voices) {
-        try { oscillator.stop(); }
-        catch (_) { /* An ended source may still be awaiting cleanup. */ }
-      }
-    }
-    function releaseAudio() {
-      stopSounds();
-      voices.clear();
-      const previous = audio;
-      audio = master = null;
-      if (previous && previous.state !== 'closed') {
-        try { Promise.resolve(previous.close?.()).catch(() => {}); }
-        catch (_) { /* A later gesture can open a fresh context. */ }
-      }
-    }
-    doc.addEventListener('visibilitychange', () => { if (doc.hidden) releaseAudio(); });
-    window.addEventListener('pagehide', releaseAudio);
+    // Scene sounds are coordinated by the shared story soundtrack.
 
     function mark(items, count, changed, completeClass) {
       items.forEach((item, index) => {
@@ -11756,23 +11826,18 @@ window.HANZI_GLYPH_CATALOG={"version":"41b38d977b270e08ea493526a4ee0f8643a59bbf2
       if (stage === 'tomb') {
         tomb.dataset.count = String(count);
         mark(guards, count, changed, 'is-stone');
-        if (count < previous) stopSounds();
-        if (changed === 0 || changed === 3) playGrowl();
       } else if (stage === 'sea') {
         sea.dataset.count = String(count);
         mark(notes, count, changed, 'is-lit');
         sea.classList.toggle('is-found', count === NOTES.length);
         sea.classList.remove('is-arriving');
         if (count === NOTES.length && added) sea.classList.add('is-arriving');
-        if (count < previous) stopSounds();
-        if (added) playNote(changed);
       }
     }
 
     function resetExit() {
       tomb.classList.remove('is-leaving');
       sea.classList.remove('is-leaving');
-      stopSounds();
     }
 
     function playExit(stage) {
@@ -14398,7 +14463,7 @@ function updateArmorBindings(chains,count,changed) {
         cages[index].classList.toggle('is-open', released && door > .9);
         cages[index].classList.toggle('is-unlocked', released && elapsed >= 680);
         if (running) moving = true;
-        if (running && elapsed >= 680 && !unlockedSound[index]) { unlockedSound[index] = true; sound('playZooUnlock', index); }
+        if (running && elapsed >= 680 && !unlockedSound[index]) { unlockedSound[index] = true; /* Shared soundtrack supplies the key/latch cue. */ }
       });
       const newest = counts.zoo - 1;
       const keyElapsed = newest >= 0 && releaseStarts[newest] !== null && !settled ? time - releaseStarts[newest] : TIMES.release;
@@ -14423,7 +14488,7 @@ function updateArmorBindings(chains,count,changed) {
       zoo.style.setProperty('--wg-party-glow', String(party ? ease((partyElapsed - 2100) / 1300) : 0));
       zoo.style.setProperty('--wg-park-light', String(party ? ease((partyElapsed - 1950) / 1800) : 0));
       zoo.classList.toggle('wg-party-ready', party && partyElapsed >= 2900);
-      if (party && partyElapsed >= 2200 && !partySound && zooPartyStart !== null && !settled) { partySound = true; sound('playZooParty'); }
+      if (party && partyElapsed >= 2200 && !partySound && zooPartyStart !== null && !settled) { partySound = true; /* Shared soundtrack supplies the lights/party reveal. */ }
       if (party && partyElapsed < TIMES.zoo && !settled) { moving = true; setPhase('zoo', partyElapsed < 2000 ? 'last-release' : partyElapsed < 3800 ? 'lights-on' : 'party'); }
       else setPhase('zoo', party ? 'finished' : 'cages');
       return moving;
@@ -15241,7 +15306,8 @@ function updateArmorBindings(chains,count,changed) {
     actors:'assets/story/enchant-actors-atlas-v1.webp',
     cage:'assets/story/enchant-cage-atlas-v2.webp',
     potion:'assets/story/enchant-potion-bottle-v2.webp',
-    ink:'assets/story/enchant-letter-calligraphy-v2.webp'
+    ink:'assets/story/enchant-letter-calligraphy-v2.webp',
+    veil:'assets/story/enchant-transfigure-veil-v3.webp'
   });
   const MESSAGE = '你就是那个天选魔法师';
   const RUNE_PATHS = [
@@ -15257,7 +15323,9 @@ function updateArmorBindings(chains,count,changed) {
     'M-18 0L0-21 18 0 0 21Z M0-11V11M-8 0H8'
   ];
   const RUNE_POSITIONS = [[150,496],[196,371],[284,259],[388,184],[500,157],[612,184],[716,259],[804,371],[850,496],[500,846]];
-  const FLIGHTS = [[19,31,12,-9],[42,24,-15,7],[67,33,14,10],[30,45,-13,-12],[83,45,-14,9],[16,58,11,-8],[52,48,12,-10],[73,57,-11,-9],[39,62,14,7],[62,23,-15,-8]];
+  // Free flight stays outside the cage's solid volume. Captures can then take
+  // a continuous route above it and through its real right-side doorway.
+  const FLIGHTS = [[19,31,12,-9],[42,24,-15,7],[67,30,10,3],[30,45,-13,-12],[90,45,-6,6],[16,58,11,-8],[39,48,-8,-10],[85,61,-6,-7],[30,68,8,3],[62,23,-15,-8]];
   let instances = 0;
 
   function spriteMarkup(index, released = false) {
@@ -15281,8 +15349,9 @@ function updateArmorBindings(chains,count,changed) {
         <svg class="enc-runes" viewBox="0 0 1000 1333" preserveAspectRatio="none">${RUNE_PATHS.map((path,index)=>`<g class="enc-rune" data-rune="${index}" transform="translate(${RUNE_POSITIONS[index][0]} ${RUNE_POSITIONS[index][1]})"><circle r="27"/><path d="${path}"/></g>`).join('')}</svg>
         <div class="enc-frog"><div class="enc-actor enc-frog-art"></div><svg class="enc-frog-fallback" viewBox="0 0 160 120"><ellipse cx="80" cy="80" rx="48" ry="26" fill="#416942" stroke="#c2b67c" stroke-width="2"/><path d="M38 76Q4 82 16 104L49 98M123 76Q155 82 143 104L112 98" fill="#315135" stroke="#b5b471" stroke-width="3"/><circle cx="55" cy="57" r="15" fill="#8c9e52"/><circle cx="105" cy="57" r="15" fill="#8c9e52"/><circle cx="55" cy="54" r="6" fill="#172315"/><circle cx="105" cy="54" r="6" fill="#172315"/></svg></div>
         <div class="enc-prince"><div class="enc-actor enc-prince-art"></div><svg class="enc-prince-fallback" viewBox="0 0 180 380"><path d="M61 91L32 132 17 224 38 232 56 166 61 248 120 248 126 164 147 216 168 209 145 128 115 92Z" fill="#192f4a" stroke="#b59b60" stroke-width="4"/><path d="M65 244L60 357H84L93 272 101 357H125L118 244" fill="#192333" stroke="#6c6352" stroke-width="3"/><path d="M63 46C60 6 123 3 124 46L118 85 94 101 70 83Z" fill="#d2af91"/><path d="M64 53Q47 1 94 8Q136 1 125 54L111 27 78 34Z" fill="#211b1c"/></svg></div>
-        <div class="enc-transformation"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="enc-prince-glimmer"></div>
+        <div class="enc-transform-veil enc-transform-veil-back"><img src="${ASSETS.veil}" alt="" draggable="false"></div>
+        <div class="enc-transform-veil enc-transform-veil-front"><img src="${ASSETS.veil}" alt="" draggable="false"></div>
+        <div class="enc-spell-dust">${Array.from({length:28},(_,i)=>`<i style="--dust-x:${18+(i*23)%65}%;--dust-y:${17+(i*19)%73}%;--dust-delay:${(i%7)*.15}s;--dust-drift:${(i%2?1:-1)*(6+i%11)}px"></i>`).join('')}</div>
       </section>
       <section class="enc-panel enc-sprites" data-enc-stage="sprites" hidden>
         <div class="enc-room-fallback"></div><img class="enc-background" src="${ASSETS.sitting}" alt="" draggable="false">
@@ -15315,7 +15384,7 @@ function updateArmorBindings(chains,count,changed) {
     const now=()=>window.performance?.now?.()??Date.now();
     function clearTimers(){generation++;timers.forEach(timer=>window.clearTimeout(timer));timers.clear();}
     function later(delay,fn){const token=generation;const timer=window.setTimeout(()=>{timers.delete(timer);if(!disposed&&token===generation)fn();},delay);timers.add(timer);}
-    function finalPose(){endingDeadline=0;scene.classList.remove('enc-ending','enc-pulse','enc-drop-active','enc-drop-contact');scene.classList.toggle('enc-finished',count===10);scene.dataset.phase=count===10?({transfigure:'prince',sprites:'released',letter:'revealed'}[stage]||'finished'):'progress';}
+    function finalPose(){endingDeadline=0;scene.classList.remove('enc-ending','enc-pulse','enc-drop-active','enc-drop-contact','enc-capture-active','enc-catch-active');scene.classList.toggle('enc-finished',count===10);scene.dataset.capturePhase='closed';scene.dataset.phase=count===10?({transfigure:'prince',sprites:'released',letter:'revealed'}[stage]||'finished'):'progress';}
     function resetExit(){clearTimers();finalPose();scene.querySelectorAll('.enc-arriving').forEach(item=>item.classList.remove('enc-arriving'));}
     function beginEnding(){
       clearTimers();
@@ -15323,7 +15392,7 @@ function updateArmorBindings(chains,count,changed) {
       scene.classList.remove('enc-finished','enc-ending');void scene.offsetWidth;scene.classList.add('enc-ending');
       endingDeadline=now()+ENDING_TIMES[stage];
       scene.dataset.phase={transfigure:'transforming',sprites:'carrying',letter:'revealing'}[stage];
-      if(stage==='sprites')later(3400,()=>{scene.dataset.phase='releasing';});
+      if(stage==='sprites')later(5200,()=>{scene.dataset.phase='releasing';});
       later(ENDING_TIMES[stage],finalPose);
       return ENDING_TIMES[stage];
     }
@@ -15351,6 +15420,23 @@ function updateArmorBindings(chains,count,changed) {
         later(650,()=>{scene.classList.add('enc-drop-contact');scene.dataset.dropContact='paper';});
       });
     }
+    function beginCapture(index,origin){
+      const [x,y]=origin||FLIGHTS[index],cageX=30+(index%5)*9,cageY=58+Math.floor(index/5)*17;
+      // Reach a point ABOVE the cage from the current safe side, then go
+      // around its right exterior. Never cut diagonally through the bars.
+      const safeX=x<49?43:x>77?82:x;
+      scene.style.setProperty('--catch-x',x+'%');scene.style.setProperty('--catch-y',y+'%');
+      scene.style.setProperty('--catch-safe-x',safeX+'%');scene.style.setProperty('--catch-safe-y','28%');
+      scene.style.setProperty('--catch-target-x',(43+.38*cageX)+'%');scene.style.setProperty('--catch-target-y',(36.4+.285*cageY)+'%');
+      const body=scene.querySelector('.enc-catch-travel .enc-sprite-body');body.classList.toggle('enc-sprite-variant-0',index%2===0);body.classList.toggle('enc-sprite-variant-1',index%2===1);
+      scene.classList.remove('enc-catch-active','enc-capture-active');void scene.offsetWidth;
+      scene.classList.add('enc-catch-active','enc-capture-active');scene.dataset.capturePhase='opening';
+      later(300,()=>{scene.dataset.capturePhase='routing';});
+      later(1500,()=>{scene.dataset.capturePhase='approaching';});
+      later(1850,()=>{scene.dataset.capturePhase='entering';});
+      later(2200,()=>{scene.dataset.capturePhase='closing';});
+      later(2450,()=>{scene.classList.remove('enc-catch-active','enc-capture-active');scene.dataset.capturePhase='closed';});
+    }
     function render(nextStage,nextCount,animate=false){
       if(disposed)return;
       const switched=stage!==nextStage;
@@ -15374,7 +15460,7 @@ function updateArmorBindings(chains,count,changed) {
       let captureOrigin;
       if(stage==='sprites'&&changed){
         const box=freeSprites[count-1]?.getBoundingClientRect?.(),frame=scene.querySelector('.enc-frame').getBoundingClientRect?.();
-        if(box?.width&&frame?.width&&frame?.height)captureOrigin=[(box.left-frame.left)/frame.width*100,(box.top-frame.top)/frame.height*100];
+        if(box?.width&&frame?.width&&frame?.height)captureOrigin=[(box.left+box.width/2-frame.left)/frame.width*100,(box.top+box.height/2-frame.top)/frame.height*100];
       }
       freeSprites.forEach((sprite,index)=>{sprite.hidden=index<count;});
       captives.forEach((sprite,index)=>{
@@ -15382,17 +15468,12 @@ function updateArmorBindings(chains,count,changed) {
         if(switched||next!==previous)sprite.classList.remove('enc-arriving');
         if(stage==='sprites'&&changed&&index===count-1&&!reduced()&&!doc.hidden)sprite.classList.add('enc-arriving');
       });
-      if(stage==='sprites'&&changed&&!reduced()&&!doc.hidden){
-        const index=count-1,[x,y]=captureOrigin||FLIGHTS[index],cageX=30+(index%5)*9,cageY=58+Math.floor(index/5)*17;
-        scene.style.setProperty('--catch-x',x+'%');scene.style.setProperty('--catch-y',y+'%');
-        scene.style.setProperty('--catch-target-x',(43+.38*cageX)+'%');scene.style.setProperty('--catch-target-y',(36.4+.285*cageY)+'%');
-        const body=scene.querySelector('.enc-catch-travel .enc-sprite-body');body.classList.toggle('enc-sprite-variant-0',index%2===0);body.classList.toggle('enc-sprite-variant-1',index%2===1);
-        scene.classList.remove('enc-catch-active');void scene.offsetWidth;scene.classList.add('enc-catch-active');
-      }else if(switched||next!==previous)scene.classList.remove('enc-catch-active');
+      if(switched||next!==previous)scene.classList.remove('enc-catch-active','enc-capture-active');
       if(changed&&!reduced()&&!doc.hidden){scene.classList.remove('enc-pulse');void scene.offsetWidth;scene.classList.add('enc-pulse');later(stage==='letter'?3100:1700,()=>scene.classList.remove('enc-pulse'));}
       if(count===10){if(changed)beginEnding();else if(switched||previous!==count)finalPose();}
       else if(switched||previous!==count){scene.classList.remove('enc-ending','enc-finished');scene.dataset.phase='progress';}
       if(stage==='letter'&&changed&&!reduced()&&!doc.hidden)beginPotionDrop();
+      if(stage==='sprites'&&changed&&!reduced()&&!doc.hidden)beginCapture(count-1,captureOrigin);
     }
     function playExit(nextStage){if(nextStage!==stage||count!==10||scene.classList.contains('enc-finished'))return 0;if(scene.classList.contains('enc-ending'))return Math.max(0,endingDeadline-now());return beginEnding();}
     function onVisibility(){if(doc.hidden)resetExit();}
@@ -15413,14 +15494,14 @@ function updateArmorBindings(chains,count,changed) {
   const ASSETS = Object.freeze({
     hearth:'assets/story/castle-secret-hearth-v1.webp',
     store:'assets/story/castle-secret-store-v1.webp',
-    sword:'assets/story/castle-secret-sword-v1.webp',
+    sword:'assets/story/castle-secret-firstperson-stone-v4.webp',
     road:'assets/story/castle-secret-road-v1.webp',
     atlas:'assets/story/castle-secret-atlas-v1.webp',
     fireCycle:'assets/story/castle-secret-fire-cycle-v2.webp',
     castleCycle:'assets/story/castle-secret-walking-castle-v2.webp',
     faces:'assets/story/castle-secret-mirror-faces-v2.webp',
     swordArt:'assets/story/castle-secret-sword-v3.webp',
-    playerArms:'assets/story/castle-secret-forearms-v3.webp'
+    playerArms:'assets/story/castle-secret-firstperson-arms-v4.webp'
   });
   const CELLS = Object.freeze({castle:[0,0],spinach:[1,0],blade:[2,0],hands:[0,1],necklace:[1,1],woman:[2,1],man:[0,2],log:[1,2],candle:[2,2]});
   const CANDLES = [
@@ -15481,7 +15562,7 @@ function updateArmorBindings(chains,count,changed) {
         <div class="cs-sword-world"><img class="cs-room-art" src="${art.sword}" alt=""/>
           <div class="cs-stone-aura"></div><div class="cs-sword-rig" data-sword-rig="continuous"><i class="cs-blade-layer" data-sword-layer="same-blade"></i></div>
           <img class="cs-room-art cs-stone-front" src="${art.sword}" alt=""/>
-          <div class="cs-player-arms" data-sword-rig="player-foreground"><div class="cs-hands-approach"><svg class="cs-arms-grip cs-contact-hands" data-sword-layer="gripping-hands" viewBox="0 0 1086 492" preserveAspectRatio="none"><image href="${art.playerArms}" width="1086" height="1448"/></svg><svg class="cs-arms-sleeves" data-sword-layer="continuous-sleeves" viewBox="0 492 1086 956" preserveAspectRatio="none"><image href="${art.playerArms}" width="1086" height="1448"/></svg></div></div>
+          <div class="cs-player-arms" data-sword-rig="player-foreground"><div class="cs-hands-approach"><img class="cs-natural-arms cs-contact-hands" data-sword-layer="gripping-hands" src="${art.playerArms}" alt="" draggable="false"/></div></div>
           <div class="cs-stone-contact"><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <div class="cs-strength-streams">${Array.from({length:10},(_,i)=>`<i data-strength="${i}" style="--strength-i:${i}"></i>`).join('')}</div>
           <div class="cs-spinach-tray">${Array.from({length:10},(_,i)=>`<div class="cs-spinach-item" data-spinach="${i}" style="--leaf-x:${10+i*6}%;--leaf-y:${84.5+(i%3)*1.9}%;--leaf-turn:${-34+i*8}deg">${sprite('spinach')}</div>`).join('')}</div>
@@ -15496,15 +15577,6 @@ function updateArmorBindings(chains,count,changed) {
     let current=null,epoch=0,disposed=false;const timers=new Set();
     const motion=doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)');
     const reduced=()=>Boolean(motion?.matches);
-    function layoutPlayerArms(){
-      const rect=scenes.sword.querySelector('.cs-frame').getBoundingClientRect?.();
-      if(!rect?.width||!rect?.height)return;
-      // A perspective warp widens the unchanged lower robe texture toward the
-      // viewer. Its top edge exactly meets the unwarped wrist image; its bottom
-      // stays beyond the viewport even after the entire grip moves upward.
-      const w=rect.width*.5,h=rect.height*.984;
-      element.style.setProperty('--cs-sleeve-warp',`matrix3d(1,0,0,0,${-w/(4*h)},0.5,0,${-.5/h},0,0,1,0,0,0,0,1)`);
-    }
     function cancel(){epoch++;timers.forEach(t=>window.clearTimeout(t));timers.clear();}
     function later(ms,fn){const token=epoch;const t=window.setTimeout(()=>{timers.delete(t);if(!disposed&&token===epoch)fn();},ms);timers.add(t);}
     function clearPhase(stage){const s=scenes[stage];s.classList.remove('cs-is-ending','cs-is-finished','cs-outside','cs-jewel-revealed','cs-face-changed','cs-face-old','cs-face-child','cs-sword-gripped','cs-sword-pulling','cs-sword-raised');s.dataset.contact='none';}
@@ -15524,7 +15596,6 @@ function updateArmorBindings(chains,count,changed) {
       if(switching||next<previous)resetExit();
       const scene=scenes[stage],changed=animate&&!switching&&next>previous&&!reduced()&&!doc.hidden;
       scene.dataset.count=String(next);element.dataset.stage=stage;element.dataset.count=String(next);scene.style.setProperty('--cs-progress',String(next/10));scene.classList.toggle('cs-has-progress',next>0);
-      if(stage==='sword')layoutPlayerArms();
       if(stage==='hearth')logsEls.forEach((e,i)=>{e.classList.toggle('cs-added',i<next);e.classList.remove('cs-new');if(changed&&i===next-1){void e.offsetWidth;e.classList.add('cs-new');}});
       if(stage==='store')candles.forEach((e,i)=>{e.classList.toggle('cs-lit',i<next);e.classList.remove('cs-new');if(changed&&i===next-1){void e.offsetWidth;e.classList.add('cs-new');}});
       if(stage==='sword'){spinach.forEach((e,i)=>e.classList.toggle('cs-eaten',i<next));strength.forEach((e,i)=>e.classList.toggle('cs-powered',i<next));scene.classList.remove('cs-take-bite');if(changed){void scene.offsetWidth;scene.classList.add('cs-take-bite');}}
@@ -15533,12 +15604,11 @@ function updateArmorBindings(chains,count,changed) {
     }
     const visibility=()=>{element.classList.toggle('cs-paused',Boolean(doc.hidden));if(doc.hidden)resetExit();};doc.addEventListener('visibilitychange',visibility);
     const motionChange=()=>{if(reduced())resetExit();};motion?.addEventListener?.('change',motionChange);
-    doc.defaultView?.addEventListener?.('resize',layoutPlayerArms);
     visibility();
     element.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>{img.hidden=true;}));
     return {element,render,resetExit,playExit:()=>0,arrivalTime:stage=>reduced()?0:DURATION[stage]||0,
       isEndingComplete:stage=>counts[stage]===10&&phases[stage]==='done',
-      dispose(){disposed=true;cancel();doc.removeEventListener?.('visibilitychange',visibility);motion?.removeEventListener?.('change',motionChange);doc.defaultView?.removeEventListener?.('resize',layoutPlayerArms);element.remove?.();}};
+      dispose(){disposed=true;cancel();doc.removeEventListener?.('visibilitychange',visibility);motion?.removeEventListener?.('change',motionChange);element.remove?.();}};
   }
   window.HanziCastleSecretsStory=Object.freeze({create});
 })(window);
@@ -15561,6 +15631,13 @@ function updateArmorBindings(chains,count,changed) {
     x: 39 + i * 2.45, y: 78 + Math.abs(i-4.5)*.38,
     tilt: -42 + i * 8, delay: i * .078
   }));
+  // The early meals belong to an unknown invisible creature. A whole horse
+  // silhouette would disclose the answer even at low opacity, so early hints
+  // reveal only isolated hoof/wing edges, with no head or torso until meal8.
+  const PEGASUS_OPACITY = Object.freeze([0,0,0,0,.10,.16,.23,.32,.60,.83,1]);
+  const HOOF_HINT = 'radial-gradient(ellipse 7% 7% at 44% 79%,#000 20%,transparent 100%)';
+  const WING_HINT = 'radial-gradient(ellipse 12% 9% at 82% 35%,#000 12%,transparent 100%)';
+  const FULL_MOUNT = 'linear-gradient(#000,#000)';
 
   function imageUrl(source, doc, urls) {
     if (!/^data:image\/[^,]+;base64,/i.test(source)) return source;
@@ -15628,6 +15705,19 @@ function updateArmorBindings(chains,count,changed) {
       scene.classList.toggle('ss-is-flight', ['boarding','flying','arrived'].includes(next));
       scene.classList.toggle('ss-is-arrived', next==='arrived');
     }
+    function paintReveal() {
+      if(stage!=='pegasus'){
+        scene.dataset.appearance='not-pegasus';
+        scene.style.setProperty('--ss-reveal-mask',FULL_MOUNT);
+        scene.style.setProperty('--ss-mount-opacity','0');return;
+      }
+      const opacity=PEGASUS_OPACITY[count];
+      scene.dataset.appearance=count>=10?'visible':count>=8?'recognizable':count>=4?'local-hints':'invisible';
+      scene.style.setProperty('--ss-reveal',String(opacity));
+      scene.style.setProperty('--ss-mount-opacity',String(opacity));
+      scene.style.setProperty('--ss-reveal-mask',count>=8?FULL_MOUNT:count>=6?HOOF_HINT+','+WING_HINT:HOOF_HINT);
+      scene.style.setProperty('--ss-agitation',String(count<=5?1:count===6?.9:count===7?.8:count===8?.45:count===9?.2:0));
+    }
     function clearTransient() {
       scene.classList.remove('ss-is-feeding','ss-is-inviting','ss-is-landing','ss-is-calling','ss-is-approaching');
       scene.dataset.feedPhase='idle';
@@ -15654,7 +15744,7 @@ function updateArmorBindings(chains,count,changed) {
     function settle() {
       cancelTimers();clearTransient();
       scene.classList.remove('ss-is-ending');
-      scene.style.setProperty('--ss-reveal', stage==='pegasus'?'1':'0');
+      if(stage==='pegasus')paintReveal();
       scene.style.setProperty('--ss-mount-opacity','1');
       setPhase(count===10 ? 'arrived' : 'progress');
       scene.dataset.remaining = '0';
@@ -15701,9 +15791,7 @@ function updateArmorBindings(chains,count,changed) {
       scene.dataset.fed=String(stage==='pegasus'?count:0);
       scene.dataset.feathers=String(stage==='eagle'?count:0);
       scene.style.setProperty('--ss-art',`url("${art[stage]}")`);
-      scene.style.setProperty('--ss-reveal',String(count/10));
-      scene.style.setProperty('--ss-mount-opacity',stage==='pegasus'?String(count/10):'0');
-      scene.style.setProperty('--ss-agitation',String(1-count/10));
+      paintReveal();
       grasses.forEach((grass,i)=>grass.classList.toggle('ss-is-eaten',i<count));
       feathers.forEach((feather,i)=>feather.classList.toggle('ss-is-collected',i<count));
       scene.classList.toggle('ss-is-complete',count===10);
@@ -17378,7 +17466,7 @@ function updateArmorBindings(chains,count,changed) {
       demoHint: '屋里飞舞的精灵越来越少，笼子里的精灵越来越多。',
       demoFinished: '十只小精灵都捉住了。把笼子拿到窗边，开门，让它们飞回夜空。',
       reward: '一只小精灵被捉住，关进了笼子。', completion: '十只小精灵都捉齐了。你把笼子带到窗外，打开笼门，放它们自由飞走。',
-      next: '寻找隐形书信', nextStage: 'letter', interval: 1400, arrival: 9000, automaticEnding: true,
+      next: '寻找隐形书信', nextStage: 'letter', interval: 2600, arrival: 9000, automaticEnding: true,
     },
     letter: {
       number: '第二十七关', title: '隐形书信', unit: '滴显影药水',
@@ -17443,6 +17531,7 @@ function updateArmorBindings(chains,count,changed) {
   };
 
   function create({ document: doc, onTap, rewardEvent, getPassesPerStep }) {
+    const storyAudio = doc.defaultView?.HanziGameFeedback?.createStoryAudio?.();
     const body = doc.body;
     const page = doc.querySelector('.topbar');
     if (!page) return {};
@@ -17833,10 +17922,12 @@ function updateArmorBindings(chains,count,changed) {
         try { entry.visual?.render(displayStage, count, animate); }
         catch (_) { /* A missing scene must not interrupt a question or saving. */ }
       });
+      storyAudio?.render(displayStage, count, animate);
       if (count === ROOM_SIZE && STAGES[displayStage].interactiveEnding && sceneEndingComplete()) endingShown = true;
     }
 
     function display(next) {
+      if (next !== displayStage) { storyAudio?.reset(); doc.defaultView?.HanziGameFeedback?.reset(); }
       displayStage = next;
       body.dataset.herbStage = next;
       demoStage.value = next;
@@ -17904,6 +17995,7 @@ function updateArmorBindings(chains,count,changed) {
     }
 
     function playExit() {
+      storyAudio?.exit();
       activeExit = displayStage === 'stars' ? observatory : visuals[displayStage]
         || additions.find(entry => entry.stages.includes(displayStage))?.visual;
       try { return activeExit?.playExit(displayStage) || 0; }
@@ -18128,6 +18220,7 @@ function updateArmorBindings(chains,count,changed) {
     }
 
     function restoreStage(savedStage, count, resume) {
+      storyAudio?.reset();
       stopDemo();
       resetCurtain();
       endingShown = false;
@@ -18216,7 +18309,7 @@ function defaultBank(){
 const BANK_VERSION = 5;
 const ROUND_GOAL = 20;
 let activeRoundGoal = ROUND_GOAL;
-const GAME_VERSION = '2026.12.15.3';
+const GAME_VERSION = '2026.12.15.4';
 
 let state = {
   bank: defaultBank(),

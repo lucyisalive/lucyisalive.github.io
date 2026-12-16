@@ -240,3 +240,6 @@ enchantment-room-story.js/css承载变形咒、小精灵、书信；castle-secre
 新纹理/图集使用enchant-、castle-secret-、sky-summon-前缀下v2/v3文件，以三个模块实际引用为准。原v1文件保留。生成与转换记录分别为enchant-refinement-v2-generation.json、castle-secret-generation-v2.json、sky-summon-polish-v2-generation.json及后续剑手臂补充记录。
 
 sky-summon-eagle-cry-v2.wav是本地打包的2.3秒录制猛禽啼声。来源与处理：sky-summon-eagle-cry-source-v2.json；素材页 https://orangefreesounds.com/red-tailed-hawk-sound/ ，来源标注的许可 https://creativecommons.org/publicdomain/zero/1.0/ 。没有运行时外部音频请求。新PNG与提示词在固定“八关画面精修素材”，实际浏览器录制在固定“八关画面精修动画”。
+
+
+12月15日动作反馈修订：青蛙变形纹理与第一人称拔剑新增素材/完整提示词另存同目录版本化generation记录，旧素材原字节保留；64种短事件音为game-feedback内本地浏览器合成，无新外部声音请求。原夜莺/仙子/神鹰专门声音沿用已登记来源。

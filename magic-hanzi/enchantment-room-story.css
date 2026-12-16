@@ -26,19 +26,26 @@
 @keyframes enc-frog-breathe{50%{transform:translateY(-1%) scaleY(1.025)}}
 .enc-pulse .enc-magic-floor{animation:enc-floor-ripple 1.4s ease-out}
 @keyframes enc-floor-ripple{0%{opacity:1;filter:brightness(2.1);transform:scale(.92)}100%{filter:brightness(1);transform:scale(1)}}
-.enc-transformation{position:absolute;left:21%;top:25%;width:58%;height:47%;z-index:10;opacity:0;filter:drop-shadow(0 0 22px #ccddaa);background:radial-gradient(ellipse at 50% 80%,#edf9c9cc,transparent 58%);mix-blend-mode:screen}
-.enc-transformation i{position:absolute;left:calc(10% + var(--i)*16%);bottom:0;width:2%;height:80%;background:linear-gradient(transparent,#e8f6bc,transparent);transform:rotate(calc((var(--i) - 2.5)*10deg));transform-origin:50% 100%}
-.enc-transformation i:nth-child(1){--i:0}.enc-transformation i:nth-child(2){--i:1}.enc-transformation i:nth-child(3){--i:2}.enc-transformation i:nth-child(4){--i:3}.enc-transformation i:nth-child(5){--i:4}.enc-transformation i:nth-child(6){--i:5}
+.enc-transform-veil{position:absolute;left:33%;top:17%;width:34%;height:52%;opacity:0;transform-origin:50% 94%;pointer-events:none}
+.enc-transform-veil img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;user-select:none;-webkit-user-drag:none}
+.enc-transform-veil-back{z-index:4}
+.enc-transform-veil-front{z-index:8}
+.enc-spell-dust{position:absolute;left:28%;top:21%;width:44%;height:48%;z-index:9;opacity:0}
+.enc-spell-dust i{position:absolute;left:var(--dust-x);top:var(--dust-y);width:2px;height:2px;background:#ead8aa;border-radius:50%;box-shadow:0 0 4px #d9b97177}
 .enc-ending[data-stage=transfigure] .enc-frog{animation:enc-frog-vanish 7s both}
-.enc-ending[data-stage=transfigure] .enc-transformation{animation:enc-transform-light 7s both}
-.enc-ending[data-stage=transfigure] .enc-prince{animation:enc-prince-appear 7s both}
+.enc-ending[data-stage=transfigure] .enc-transform-veil-back{animation:enc-veil-rise 7s both}
+.enc-ending[data-stage=transfigure] .enc-transform-veil-front{animation:enc-veil-unweave 7s both}
+.enc-ending[data-stage=transfigure] .enc-prince{mask-image:linear-gradient(to top,#000 0 48%,transparent 60% 100%);mask-size:100% 300%;mask-repeat:no-repeat;mask-position:50% 0;-webkit-mask-image:linear-gradient(to top,#000 0 48%,transparent 60% 100%);-webkit-mask-size:100% 300%;-webkit-mask-repeat:no-repeat;-webkit-mask-position:50% 0;animation:enc-prince-unweave 7s both}
+.enc-ending[data-stage=transfigure] .enc-spell-dust{animation:enc-spell-dust 7s both}
+.enc-ending[data-stage=transfigure] .enc-spell-dust i{animation:enc-dust-drift 5.3s var(--dust-delay) both}
 .enc-finished[data-stage=transfigure] .enc-frog{opacity:0;animation:none}
-.enc-finished[data-stage=transfigure] .enc-prince{opacity:1;transform:scale(1)}
-.enc-prince-glimmer{position:absolute;left:24%;top:26%;width:52%;height:45%;background:radial-gradient(ellipse at 50% 80%,#e4e2a322,transparent 62%);opacity:0;z-index:1}
-.enc-finished .enc-prince-glimmer{opacity:1}
-@keyframes enc-frog-vanish{0%,24%{opacity:1;transform:scale(1)}36%{opacity:1;transform:scale(.3) translateY(-30%)}40%,100%{opacity:0;transform:scale(.1)}}
-@keyframes enc-transform-light{0%,15%{opacity:0;transform:scale(.4)}34%,49%{opacity:1;transform:scale(1.1)}78%,100%{opacity:0;transform:scale(1.35)}}
-@keyframes enc-prince-appear{0%,35%{opacity:0;transform:scale(.2) translateY(20%);filter:brightness(5) blur(8px)}51%{opacity:1;transform:scale(1.04);filter:brightness(2) blur(0)}72%,100%{opacity:1;transform:scale(1);filter:brightness(1)}}
+.enc-finished[data-stage=transfigure] .enc-prince{opacity:1;transform:scale(1);mask-image:none;-webkit-mask-image:none}
+@keyframes enc-frog-vanish{0%,12%{opacity:1;transform:scale(1);filter:brightness(1)}24%{opacity:.85;transform:translateY(-3%) scale(.86);filter:brightness(1.16)}37%{opacity:0;transform:translateY(-5%) scale(.56);filter:brightness(1.1)}100%{opacity:0;transform:scale(.56)}}
+@keyframes enc-veil-rise{0%,7%{opacity:0;transform:translateY(2%) scale(.48,.08) rotate(-7deg)}20%{opacity:.46;transform:translateY(1%) scale(.64,.30) rotate(-5deg)}42%{opacity:.54;transform:translateY(0) scale(.96,1) rotate(2deg)}67%{opacity:.30;transform:translateY(-2%) scale(1.1,1.03) rotate(5deg)}93%,100%{opacity:0;transform:translateY(-9%) scale(1.2,1.04) rotate(8deg)}}
+@keyframes enc-veil-unweave{0%,12%{opacity:0;transform:scale(.45,.1) rotate(8deg)}26%{opacity:.34;transform:scale(.7,.5) rotate(6deg)}45%{opacity:.33;transform:scale(1,1) rotate(-3deg)}66%{opacity:.12;transform:translate(9%,-4%) scale(1.1,1.02) rotate(-8deg)}86%,100%{opacity:0;transform:translate(23%,-12%) scale(1.18,1.05) rotate(-12deg)}}
+@keyframes enc-prince-unweave{0%,17%{opacity:0;transform:scale(.96);mask-position:50% 0;-webkit-mask-position:50% 0;filter:brightness(1.12)}24%{opacity:1;mask-position:50% 5%;-webkit-mask-position:50% 5%}43%{mask-position:50% 45%;-webkit-mask-position:50% 45%;transform:scale(.985);filter:brightness(1.10)}64%{mask-position:50% 86%;-webkit-mask-position:50% 86%}80%,100%{opacity:1;transform:scale(1);mask-position:50% 100%;-webkit-mask-position:50% 100%;filter:brightness(1)}}
+@keyframes enc-spell-dust{0%,12%{opacity:0}28%,68%{opacity:.7}100%{opacity:0}}
+@keyframes enc-dust-drift{0%{opacity:0;transform:translate(0,28px) scale(.4)}20%{opacity:.65}75%{opacity:.7}100%{opacity:0;transform:translate(var(--dust-drift),-45px) scale(.2)}}
 .enc-sprite{position:absolute;left:var(--sprite-x);top:var(--sprite-y);width:8.8%;aspect-ratio:1;z-index:5;transform-origin:50% 50%;filter:drop-shadow(0 0 7px #bfd0a344)}
 .enc-sprite-body{position:absolute;inset:0;background-image:var(--enc-actors);background-size:200% 200%;background-repeat:no-repeat;opacity:0}
 .enc-sprite-variant-0{background-position:0 100%}.enc-sprite-variant-1{background-position:100% 100%}
@@ -57,17 +64,20 @@
 .enc-cage-art-open img{left:-100%;transform:translateX(3%)}
 .enc-captive-sprites{position:absolute;inset:0}
 .enc-captive-sprites .enc-sprite{left:var(--cage-x);top:var(--cage-y);width:17%;transform:translate(-50%,-50%);animation:enc-captive-hover 2.1s var(--sprite-delay) ease-in-out infinite alternate;filter:drop-shadow(0 0 2px #e0d1b733)}
-.enc-captive-sprites .enc-sprite.enc-arriving{animation:enc-captive-appear 1.2s both}
-@keyframes enc-captive-appear{0%,86%{opacity:0}100%{opacity:1}}
+.enc-captive-sprites .enc-sprite.enc-arriving{animation:enc-captive-appear 2.4s both}
+@keyframes enc-captive-appear{0%,91%{opacity:0}92%,100%{opacity:1}}
 @keyframes enc-captive-hover{to{transform:translate(-50%,-59%) rotate(4deg)}}
-.enc-catch-travel{position:absolute;inset:0;z-index:8;opacity:0}
-.enc-catch-active .enc-catch-travel{opacity:1}
-.enc-catch-travel .enc-sprite{left:var(--catch-x);top:var(--catch-y);width:8.8%;opacity:0}
-.enc-catch-active .enc-catch-travel .enc-sprite{animation:enc-fairy-caught 1.2s both}
-.enc-catching-ring{position:absolute;left:var(--catch-x);top:var(--catch-y);width:9.5%;aspect-ratio:1;border:1px solid #e9deb4;border-radius:50%;box-shadow:0 0 12px #d5d4a688,inset 0 0 10px #b2d6af66;opacity:0}
+.enc-catch-travel{position:absolute;inset:0;z-index:auto;opacity:1}
+.enc-catch-travel .enc-sprite{left:var(--catch-x);top:var(--catch-y);width:8.8%;opacity:0;z-index:8;transform:translate(-50%,-50%)}
+.enc-catch-active .enc-catch-travel .enc-sprite{animation:enc-fairy-caught 2.4s both}
+.enc-catching-ring{position:absolute;left:var(--catch-x);top:var(--catch-y);width:9.5%;aspect-ratio:1;border:1px solid #e9deb4;border-radius:50%;box-shadow:0 0 12px #d5d4a688,inset 0 0 10px #b2d6af66;opacity:0;z-index:8}
 .enc-catch-active .enc-catching-ring{animation:enc-catching-ring .7s both}
-@keyframes enc-fairy-caught{0%{opacity:1;transform:rotate(-12deg);left:var(--catch-x);top:var(--catch-y)}28%{filter:brightness(1.8) drop-shadow(0 0 9px #d3d8a8)}92%{opacity:1;left:var(--catch-target-x);top:var(--catch-target-y);width:6.3%;transform:translate(-50%,-50%) rotate(12deg)}100%{opacity:0;left:var(--catch-target-x);top:var(--catch-target-y);width:6.3%;transform:translate(-50%,-50%) rotate(0)}}
-@keyframes enc-catching-ring{0%{opacity:0;transform:scale(1.6)}25%{opacity:1}100%{opacity:0;transform:scale(.6)}}
+@keyframes enc-fairy-caught{0%,12%{opacity:1;z-index:8;left:var(--catch-x);top:var(--catch-y);transform:translate(-50%,-50%) rotate(-12deg)}28%{left:var(--catch-safe-x);top:var(--catch-safe-y);width:7.5%;transform:translate(-50%,-50%) rotate(8deg)}47%{left:80%;top:28%;transform:translate(-50%,-50%) rotate(4deg)}64%{left:80%;top:53%;transform:translate(-50%,-50%) rotate(0)}77%{z-index:8;left:70%;top:53%;width:6.46%;transform:translate(-50%,-50%)}77.01%{z-index:6;left:70%;top:53%;width:6.46%;transform:translate(-50%,-50%)}91%{opacity:1;z-index:6;left:var(--catch-target-x);top:var(--catch-target-y);width:6.46%;transform:translate(-50%,-50%)}92%,100%{opacity:0;z-index:6;left:var(--catch-target-x);top:var(--catch-target-y);width:6.46%;transform:translate(-50%,-50%)}}
+@keyframes enc-catching-ring{0%{opacity:0;transform:translate(-50%,-50%) scale(1.6)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(.6)}}
+.enc-capture-active .enc-cage-art-closed{animation:enc-capture-door-closed 2.4s both}
+.enc-capture-active .enc-cage-art-open{animation:enc-capture-door-open 2.4s both}
+@keyframes enc-capture-door-closed{0%{opacity:1}12%,91%{opacity:0}100%{opacity:1}}
+@keyframes enc-capture-door-open{0%{opacity:0}12%,91%{opacity:1}100%{opacity:0}}
 .enc-release-flock{position:absolute;inset:0;z-index:auto;opacity:1}
 .enc-release-flock .enc-sprite{left:78%;top:30%;width:6.5%;opacity:0;z-index:6}
 .enc-window-shimmer{position:absolute;left:64%;top:13%;width:31%;height:34%;background:radial-gradient(ellipse,#b3d7df44,transparent 65%);opacity:0;z-index:1}
@@ -76,12 +86,12 @@
 .enc-ending[data-stage=sprites] .enc-cage-art-open{animation:enc-cage-door-open 9s both}
 .enc-ending[data-stage=sprites] .enc-captive-sprites{animation:enc-captives-out 9s both}
 .enc-ending[data-stage=sprites] .enc-release-flock{opacity:1}
-.enc-ending[data-stage=sprites] .enc-released-sprite{animation:enc-release 4.2s calc(3.4s + var(--release-delay)) both}
+.enc-ending[data-stage=sprites] .enc-released-sprite{animation:enc-release 2.7s calc(5.2s + var(--release-delay)) both}
 .enc-ending[data-stage=sprites] .enc-window-shimmer{animation:enc-window-light 9s both}
-@keyframes enc-cage-to-window{0%,15%{transform:translate(0,0) scale(1)}36%,100%{transform:translate(40%,-94%) scale(.67)}}
-@keyframes enc-cage-closed-fade{0%,36%{opacity:1}48%,100%{opacity:0}}
-@keyframes enc-cage-door-open{0%,36%{opacity:0}48%,100%{opacity:1}}
-@keyframes enc-captives-out{0%,39%{opacity:1}55%,100%{opacity:0}}
+@keyframes enc-cage-to-window{0%,29%{transform:translate(0,0) scale(1)}46%,100%{transform:translate(40%,-94%) scale(.67)}}
+@keyframes enc-cage-closed-fade{0%{opacity:1}3.5%,24.3%{opacity:0}27%,50%{opacity:1}56%,100%{opacity:0}}
+@keyframes enc-cage-door-open{0%{opacity:0}3.5%,24.3%{opacity:1}27%,50%{opacity:0}56%,100%{opacity:1}}
+@keyframes enc-captives-out{0%,57.5%{opacity:1}64%,100%{opacity:0}}
 @keyframes enc-release{0%{opacity:0;z-index:6;transform:translate(0,0) scale(.85)}10%{opacity:1;z-index:6}30%{z-index:6;transform:translate(90%,-12%) scale(.8) rotate(-11deg)}31%{z-index:6;transform:translate(102%,-14%) scale(.795) rotate(-10deg)}31.01%{z-index:8;transform:translate(102%,-14%) scale(.795) rotate(-10deg)}65%{opacity:1;z-index:8;transform:translate(210%,-180%) scale(.45) rotate(8deg)}100%{opacity:0;z-index:8;transform:translate(315%,-400%) scale(.05)}}
 @keyframes enc-window-light{0%,30%{opacity:0}45%,75%{opacity:1}100%{opacity:.35}}
 .enc-finished[data-stage=sprites] .enc-cage-journey{transform:translate(40%,-94%) scale(.67)}

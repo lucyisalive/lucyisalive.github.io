@@ -4,14 +4,14 @@
   const ASSETS = Object.freeze({
     hearth:'assets/story/castle-secret-hearth-v1.webp',
     store:'assets/story/castle-secret-store-v1.webp',
-    sword:'assets/story/castle-secret-sword-v1.webp',
+    sword:'assets/story/castle-secret-firstperson-stone-v4.webp',
     road:'assets/story/castle-secret-road-v1.webp',
     atlas:'assets/story/castle-secret-atlas-v1.webp',
     fireCycle:'assets/story/castle-secret-fire-cycle-v2.webp',
     castleCycle:'assets/story/castle-secret-walking-castle-v2.webp',
     faces:'assets/story/castle-secret-mirror-faces-v2.webp',
     swordArt:'assets/story/castle-secret-sword-v3.webp',
-    playerArms:'assets/story/castle-secret-forearms-v3.webp'
+    playerArms:'assets/story/castle-secret-firstperson-arms-v4.webp'
   });
   const CELLS = Object.freeze({castle:[0,0],spinach:[1,0],blade:[2,0],hands:[0,1],necklace:[1,1],woman:[2,1],man:[0,2],log:[1,2],candle:[2,2]});
   const CANDLES = [
@@ -72,7 +72,7 @@
         <div class="cs-sword-world"><img class="cs-room-art" src="${art.sword}" alt=""/>
           <div class="cs-stone-aura"></div><div class="cs-sword-rig" data-sword-rig="continuous"><i class="cs-blade-layer" data-sword-layer="same-blade"></i></div>
           <img class="cs-room-art cs-stone-front" src="${art.sword}" alt=""/>
-          <div class="cs-player-arms" data-sword-rig="player-foreground"><div class="cs-hands-approach"><svg class="cs-arms-grip cs-contact-hands" data-sword-layer="gripping-hands" viewBox="0 0 1086 492" preserveAspectRatio="none"><image href="${art.playerArms}" width="1086" height="1448"/></svg><svg class="cs-arms-sleeves" data-sword-layer="continuous-sleeves" viewBox="0 492 1086 956" preserveAspectRatio="none"><image href="${art.playerArms}" width="1086" height="1448"/></svg></div></div>
+          <div class="cs-player-arms" data-sword-rig="player-foreground"><div class="cs-hands-approach"><img class="cs-natural-arms cs-contact-hands" data-sword-layer="gripping-hands" src="${art.playerArms}" alt="" draggable="false"/></div></div>
           <div class="cs-stone-contact"><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <div class="cs-strength-streams">${Array.from({length:10},(_,i)=>`<i data-strength="${i}" style="--strength-i:${i}"></i>`).join('')}</div>
           <div class="cs-spinach-tray">${Array.from({length:10},(_,i)=>`<div class="cs-spinach-item" data-spinach="${i}" style="--leaf-x:${10+i*6}%;--leaf-y:${84.5+(i%3)*1.9}%;--leaf-turn:${-34+i*8}deg">${sprite('spinach')}</div>`).join('')}</div>
@@ -87,15 +87,6 @@
     let current=null,epoch=0,disposed=false;const timers=new Set();
     const motion=doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)');
     const reduced=()=>Boolean(motion?.matches);
-    function layoutPlayerArms(){
-      const rect=scenes.sword.querySelector('.cs-frame').getBoundingClientRect?.();
-      if(!rect?.width||!rect?.height)return;
-      // A perspective warp widens the unchanged lower robe texture toward the
-      // viewer. Its top edge exactly meets the unwarped wrist image; its bottom
-      // stays beyond the viewport even after the entire grip moves upward.
-      const w=rect.width*.5,h=rect.height*.984;
-      element.style.setProperty('--cs-sleeve-warp',`matrix3d(1,0,0,0,${-w/(4*h)},0.5,0,${-.5/h},0,0,1,0,0,0,0,1)`);
-    }
     function cancel(){epoch++;timers.forEach(t=>window.clearTimeout(t));timers.clear();}
     function later(ms,fn){const token=epoch;const t=window.setTimeout(()=>{timers.delete(t);if(!disposed&&token===epoch)fn();},ms);timers.add(t);}
     function clearPhase(stage){const s=scenes[stage];s.classList.remove('cs-is-ending','cs-is-finished','cs-outside','cs-jewel-revealed','cs-face-changed','cs-face-old','cs-face-child','cs-sword-gripped','cs-sword-pulling','cs-sword-raised');s.dataset.contact='none';}
@@ -115,7 +106,6 @@
       if(switching||next<previous)resetExit();
       const scene=scenes[stage],changed=animate&&!switching&&next>previous&&!reduced()&&!doc.hidden;
       scene.dataset.count=String(next);element.dataset.stage=stage;element.dataset.count=String(next);scene.style.setProperty('--cs-progress',String(next/10));scene.classList.toggle('cs-has-progress',next>0);
-      if(stage==='sword')layoutPlayerArms();
       if(stage==='hearth')logsEls.forEach((e,i)=>{e.classList.toggle('cs-added',i<next);e.classList.remove('cs-new');if(changed&&i===next-1){void e.offsetWidth;e.classList.add('cs-new');}});
       if(stage==='store')candles.forEach((e,i)=>{e.classList.toggle('cs-lit',i<next);e.classList.remove('cs-new');if(changed&&i===next-1){void e.offsetWidth;e.classList.add('cs-new');}});
       if(stage==='sword'){spinach.forEach((e,i)=>e.classList.toggle('cs-eaten',i<next));strength.forEach((e,i)=>e.classList.toggle('cs-powered',i<next));scene.classList.remove('cs-take-bite');if(changed){void scene.offsetWidth;scene.classList.add('cs-take-bite');}}
@@ -124,12 +114,11 @@
     }
     const visibility=()=>{element.classList.toggle('cs-paused',Boolean(doc.hidden));if(doc.hidden)resetExit();};doc.addEventListener('visibilitychange',visibility);
     const motionChange=()=>{if(reduced())resetExit();};motion?.addEventListener?.('change',motionChange);
-    doc.defaultView?.addEventListener?.('resize',layoutPlayerArms);
     visibility();
     element.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>{img.hidden=true;}));
     return {element,render,resetExit,playExit:()=>0,arrivalTime:stage=>reduced()?0:DURATION[stage]||0,
       isEndingComplete:stage=>counts[stage]===10&&phases[stage]==='done',
-      dispose(){disposed=true;cancel();doc.removeEventListener?.('visibilitychange',visibility);motion?.removeEventListener?.('change',motionChange);doc.defaultView?.removeEventListener?.('resize',layoutPlayerArms);element.remove?.();}};
+      dispose(){disposed=true;cancel();doc.removeEventListener?.('visibilitychange',visibility);motion?.removeEventListener?.('change',motionChange);element.remove?.();}};
   }
   window.HanziCastleSecretsStory=Object.freeze({create});
 })(window);

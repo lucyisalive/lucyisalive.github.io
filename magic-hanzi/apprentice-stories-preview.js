@@ -1,5 +1,6 @@
 (function(window){
  'use strict';
+const storyAudio=window.HanziGameFeedback?.createStoryAudio?.();
  const doc=window.document,get=id=>doc.getElementById(id);
  const keys=['transfigure','sprites','letter','hearth','store','pegasus','sword','eagle'];
  const stories=window.HanziStoryStages;
@@ -14,12 +15,12 @@
   get('apprenticeStep').disabled=passes>=20||playing;
   get('apprenticeStatus').textContent=passes>=20?story.demoFinished:passes%2?'再通过一个字，就能推进故事。':passes?story.reward:story.intro;
  }
- function render(animate=false){modules.forEach(module=>module.render(stage,Math.floor(passes/2),animate));copy();}
- function select(next){cancel();window.HanziGameFeedback?.reset();modules.forEach(module=>module.resetExit?.());stage=next;passes=0;selector.value=next;doc.body.dataset.herbStage=stage;render(false);}
+ function render(animate=false){storyAudio?.render(stage,Math.floor(passes/2),animate);modules.forEach(module=>module.render(stage,Math.floor(passes/2),animate));copy();}
+ function select(next){storyAudio?.reset();cancel();window.HanziGameFeedback?.reset();modules.forEach(module=>module.resetExit?.());stage=next;passes=0;selector.value=next;doc.body.dataset.herbStage=stage;render(false);}
  function step(){if(passes>=20)return;passes++;render(passes%2===0);}
  get('apprenticeStep').addEventListener('click',step);
  get('apprenticeReset').addEventListener('click',()=>select(stage));
- get('apprenticeEnd').addEventListener('click',()=>{cancel();passes=20;render(false);});
+ get('apprenticeEnd').addEventListener('click',()=>{cancel();window.HanziGameFeedback?.reset();storyAudio?.reset();modules.forEach(module=>module.resetExit?.());passes=20;render(false);});
  selector.addEventListener('change',()=>select(selector.value));
  get('apprenticePlay').addEventListener('click',()=>{
   if(playing){cancel();copy();return;}

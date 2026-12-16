@@ -1,5 +1,6 @@
 (function (window) {
   'use strict';
+const storyAudio=window.HanziGameFeedback?.createStoryAudio?.();
   const doc=window.document, get=id=>doc.getElementById(id);
   const stories={
     beans:{title:'魔豆云梯',unit:'截豆藤',duration:13700,description:'每正式通过两个字，魔豆长高一截。十截穿过云层，露出天堂火车站，列车沿着云轨驶向远方。',initial:'一颗魔豆落在夜色中的泥土里。',progress:'豆藤长高，叶片展开，视线随它上升。',ending:'云层散开，天堂火车站出现，列车准备启程。',complete:'列车沿云轨驶远，消失在未知的云海中。'},
@@ -20,6 +21,7 @@
     get('previewStatus').textContent=count===10?(ending?s.ending:s.complete):count?s.progress:s.initial;
   }
   function render(animate){
+ storyAudio?.render(stage,count,animate);
     modules.forEach(m=>m.render(stage,count,animate));
     if(count===10&&animate&&!reduce()){
       ending=true;window.clearTimeout(endTimer);
@@ -27,7 +29,7 @@
     }
     update();
   }
-  function select(next){
+  function select(next){window.HanziGameFeedback?.reset();storyAudio?.reset();
     stop();modules.forEach(m=>m.resetExit());stage=next;count=0;doc.body.dataset.previewStage=stage;
     doc.querySelectorAll('[data-stage]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.stage===stage)));
     get('previewTitle').textContent=stories[stage].title;get('previewDescription').textContent=stories[stage].description;render(false);
@@ -37,7 +39,7 @@
   get('previewStep').addEventListener('click',next);
   get('previewReset').addEventListener('click',()=>select(stage));
   get('previewAuto').addEventListener('click',()=>{if(auto)return;auto=true;function advance(){next();if(count<10)timer=window.setTimeout(advance,1600);}advance();});
-  get('previewEnding').addEventListener('click',()=>{stop();modules.forEach(m=>m.render(stage,9,false));count=10;render(true);});
+  get('previewEnding').addEventListener('click',()=>{stop();window.HanziGameFeedback?.reset();storyAudio?.reset();storyAudio?.render(stage,9,false);modules.forEach(m=>m.render(stage,9,false));count=10;render(true);});
   function finishHidden(){
     stop();modules.forEach(m=>m.resetExit());
     // A hidden complete scene restores directly to its terminal picture.

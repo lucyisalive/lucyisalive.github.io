@@ -14,6 +14,13 @@
     x: 39 + i * 2.45, y: 78 + Math.abs(i-4.5)*.38,
     tilt: -42 + i * 8, delay: i * .078
   }));
+  // The early meals belong to an unknown invisible creature. A whole horse
+  // silhouette would disclose the answer even at low opacity, so early hints
+  // reveal only isolated hoof/wing edges, with no head or torso until meal8.
+  const PEGASUS_OPACITY = Object.freeze([0,0,0,0,.10,.16,.23,.32,.60,.83,1]);
+  const HOOF_HINT = 'radial-gradient(ellipse 7% 7% at 44% 79%,#000 20%,transparent 100%)';
+  const WING_HINT = 'radial-gradient(ellipse 12% 9% at 82% 35%,#000 12%,transparent 100%)';
+  const FULL_MOUNT = 'linear-gradient(#000,#000)';
 
   function imageUrl(source, doc, urls) {
     if (!/^data:image\/[^,]+;base64,/i.test(source)) return source;
@@ -81,6 +88,19 @@
       scene.classList.toggle('ss-is-flight', ['boarding','flying','arrived'].includes(next));
       scene.classList.toggle('ss-is-arrived', next==='arrived');
     }
+    function paintReveal() {
+      if(stage!=='pegasus'){
+        scene.dataset.appearance='not-pegasus';
+        scene.style.setProperty('--ss-reveal-mask',FULL_MOUNT);
+        scene.style.setProperty('--ss-mount-opacity','0');return;
+      }
+      const opacity=PEGASUS_OPACITY[count];
+      scene.dataset.appearance=count>=10?'visible':count>=8?'recognizable':count>=4?'local-hints':'invisible';
+      scene.style.setProperty('--ss-reveal',String(opacity));
+      scene.style.setProperty('--ss-mount-opacity',String(opacity));
+      scene.style.setProperty('--ss-reveal-mask',count>=8?FULL_MOUNT:count>=6?HOOF_HINT+','+WING_HINT:HOOF_HINT);
+      scene.style.setProperty('--ss-agitation',String(count<=5?1:count===6?.9:count===7?.8:count===8?.45:count===9?.2:0));
+    }
     function clearTransient() {
       scene.classList.remove('ss-is-feeding','ss-is-inviting','ss-is-landing','ss-is-calling','ss-is-approaching');
       scene.dataset.feedPhase='idle';
@@ -107,7 +127,7 @@
     function settle() {
       cancelTimers();clearTransient();
       scene.classList.remove('ss-is-ending');
-      scene.style.setProperty('--ss-reveal', stage==='pegasus'?'1':'0');
+      if(stage==='pegasus')paintReveal();
       scene.style.setProperty('--ss-mount-opacity','1');
       setPhase(count===10 ? 'arrived' : 'progress');
       scene.dataset.remaining = '0';
@@ -154,9 +174,7 @@
       scene.dataset.fed=String(stage==='pegasus'?count:0);
       scene.dataset.feathers=String(stage==='eagle'?count:0);
       scene.style.setProperty('--ss-art',`url("${art[stage]}")`);
-      scene.style.setProperty('--ss-reveal',String(count/10));
-      scene.style.setProperty('--ss-mount-opacity',stage==='pegasus'?String(count/10):'0');
-      scene.style.setProperty('--ss-agitation',String(1-count/10));
+      paintReveal();
       grasses.forEach((grass,i)=>grass.classList.toggle('ss-is-eaten',i<count));
       feathers.forEach((feather,i)=>feather.classList.toggle('ss-is-collected',i<count));
       scene.classList.toggle('ss-is-complete',count===10);

@@ -10,7 +10,8 @@
     actors:'assets/story/enchant-actors-atlas-v1.webp',
     cage:'assets/story/enchant-cage-atlas-v2.webp',
     potion:'assets/story/enchant-potion-bottle-v2.webp',
-    ink:'assets/story/enchant-letter-calligraphy-v2.webp'
+    ink:'assets/story/enchant-letter-calligraphy-v2.webp',
+    veil:'assets/story/enchant-transfigure-veil-v3.webp'
   });
   const MESSAGE = '你就是那个天选魔法师';
   const RUNE_PATHS = [
@@ -26,7 +27,9 @@
     'M-18 0L0-21 18 0 0 21Z M0-11V11M-8 0H8'
   ];
   const RUNE_POSITIONS = [[150,496],[196,371],[284,259],[388,184],[500,157],[612,184],[716,259],[804,371],[850,496],[500,846]];
-  const FLIGHTS = [[19,31,12,-9],[42,24,-15,7],[67,33,14,10],[30,45,-13,-12],[83,45,-14,9],[16,58,11,-8],[52,48,12,-10],[73,57,-11,-9],[39,62,14,7],[62,23,-15,-8]];
+  // Free flight stays outside the cage's solid volume. Captures can then take
+  // a continuous route above it and through its real right-side doorway.
+  const FLIGHTS = [[19,31,12,-9],[42,24,-15,7],[67,30,10,3],[30,45,-13,-12],[90,45,-6,6],[16,58,11,-8],[39,48,-8,-10],[85,61,-6,-7],[30,68,8,3],[62,23,-15,-8]];
   let instances = 0;
 
   function spriteMarkup(index, released = false) {
@@ -50,8 +53,9 @@
         <svg class="enc-runes" viewBox="0 0 1000 1333" preserveAspectRatio="none">${RUNE_PATHS.map((path,index)=>`<g class="enc-rune" data-rune="${index}" transform="translate(${RUNE_POSITIONS[index][0]} ${RUNE_POSITIONS[index][1]})"><circle r="27"/><path d="${path}"/></g>`).join('')}</svg>
         <div class="enc-frog"><div class="enc-actor enc-frog-art"></div><svg class="enc-frog-fallback" viewBox="0 0 160 120"><ellipse cx="80" cy="80" rx="48" ry="26" fill="#416942" stroke="#c2b67c" stroke-width="2"/><path d="M38 76Q4 82 16 104L49 98M123 76Q155 82 143 104L112 98" fill="#315135" stroke="#b5b471" stroke-width="3"/><circle cx="55" cy="57" r="15" fill="#8c9e52"/><circle cx="105" cy="57" r="15" fill="#8c9e52"/><circle cx="55" cy="54" r="6" fill="#172315"/><circle cx="105" cy="54" r="6" fill="#172315"/></svg></div>
         <div class="enc-prince"><div class="enc-actor enc-prince-art"></div><svg class="enc-prince-fallback" viewBox="0 0 180 380"><path d="M61 91L32 132 17 224 38 232 56 166 61 248 120 248 126 164 147 216 168 209 145 128 115 92Z" fill="#192f4a" stroke="#b59b60" stroke-width="4"/><path d="M65 244L60 357H84L93 272 101 357H125L118 244" fill="#192333" stroke="#6c6352" stroke-width="3"/><path d="M63 46C60 6 123 3 124 46L118 85 94 101 70 83Z" fill="#d2af91"/><path d="M64 53Q47 1 94 8Q136 1 125 54L111 27 78 34Z" fill="#211b1c"/></svg></div>
-        <div class="enc-transformation"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="enc-prince-glimmer"></div>
+        <div class="enc-transform-veil enc-transform-veil-back"><img src="${ASSETS.veil}" alt="" draggable="false"></div>
+        <div class="enc-transform-veil enc-transform-veil-front"><img src="${ASSETS.veil}" alt="" draggable="false"></div>
+        <div class="enc-spell-dust">${Array.from({length:28},(_,i)=>`<i style="--dust-x:${18+(i*23)%65}%;--dust-y:${17+(i*19)%73}%;--dust-delay:${(i%7)*.15}s;--dust-drift:${(i%2?1:-1)*(6+i%11)}px"></i>`).join('')}</div>
       </section>
       <section class="enc-panel enc-sprites" data-enc-stage="sprites" hidden>
         <div class="enc-room-fallback"></div><img class="enc-background" src="${ASSETS.sitting}" alt="" draggable="false">
@@ -84,7 +88,7 @@
     const now=()=>window.performance?.now?.()??Date.now();
     function clearTimers(){generation++;timers.forEach(timer=>window.clearTimeout(timer));timers.clear();}
     function later(delay,fn){const token=generation;const timer=window.setTimeout(()=>{timers.delete(timer);if(!disposed&&token===generation)fn();},delay);timers.add(timer);}
-    function finalPose(){endingDeadline=0;scene.classList.remove('enc-ending','enc-pulse','enc-drop-active','enc-drop-contact');scene.classList.toggle('enc-finished',count===10);scene.dataset.phase=count===10?({transfigure:'prince',sprites:'released',letter:'revealed'}[stage]||'finished'):'progress';}
+    function finalPose(){endingDeadline=0;scene.classList.remove('enc-ending','enc-pulse','enc-drop-active','enc-drop-contact','enc-capture-active','enc-catch-active');scene.classList.toggle('enc-finished',count===10);scene.dataset.capturePhase='closed';scene.dataset.phase=count===10?({transfigure:'prince',sprites:'released',letter:'revealed'}[stage]||'finished'):'progress';}
     function resetExit(){clearTimers();finalPose();scene.querySelectorAll('.enc-arriving').forEach(item=>item.classList.remove('enc-arriving'));}
     function beginEnding(){
       clearTimers();
@@ -92,7 +96,7 @@
       scene.classList.remove('enc-finished','enc-ending');void scene.offsetWidth;scene.classList.add('enc-ending');
       endingDeadline=now()+ENDING_TIMES[stage];
       scene.dataset.phase={transfigure:'transforming',sprites:'carrying',letter:'revealing'}[stage];
-      if(stage==='sprites')later(3400,()=>{scene.dataset.phase='releasing';});
+      if(stage==='sprites')later(5200,()=>{scene.dataset.phase='releasing';});
       later(ENDING_TIMES[stage],finalPose);
       return ENDING_TIMES[stage];
     }
@@ -120,6 +124,23 @@
         later(650,()=>{scene.classList.add('enc-drop-contact');scene.dataset.dropContact='paper';});
       });
     }
+    function beginCapture(index,origin){
+      const [x,y]=origin||FLIGHTS[index],cageX=30+(index%5)*9,cageY=58+Math.floor(index/5)*17;
+      // Reach a point ABOVE the cage from the current safe side, then go
+      // around its right exterior. Never cut diagonally through the bars.
+      const safeX=x<49?43:x>77?82:x;
+      scene.style.setProperty('--catch-x',x+'%');scene.style.setProperty('--catch-y',y+'%');
+      scene.style.setProperty('--catch-safe-x',safeX+'%');scene.style.setProperty('--catch-safe-y','28%');
+      scene.style.setProperty('--catch-target-x',(43+.38*cageX)+'%');scene.style.setProperty('--catch-target-y',(36.4+.285*cageY)+'%');
+      const body=scene.querySelector('.enc-catch-travel .enc-sprite-body');body.classList.toggle('enc-sprite-variant-0',index%2===0);body.classList.toggle('enc-sprite-variant-1',index%2===1);
+      scene.classList.remove('enc-catch-active','enc-capture-active');void scene.offsetWidth;
+      scene.classList.add('enc-catch-active','enc-capture-active');scene.dataset.capturePhase='opening';
+      later(300,()=>{scene.dataset.capturePhase='routing';});
+      later(1500,()=>{scene.dataset.capturePhase='approaching';});
+      later(1850,()=>{scene.dataset.capturePhase='entering';});
+      later(2200,()=>{scene.dataset.capturePhase='closing';});
+      later(2450,()=>{scene.classList.remove('enc-catch-active','enc-capture-active');scene.dataset.capturePhase='closed';});
+    }
     function render(nextStage,nextCount,animate=false){
       if(disposed)return;
       const switched=stage!==nextStage;
@@ -143,7 +164,7 @@
       let captureOrigin;
       if(stage==='sprites'&&changed){
         const box=freeSprites[count-1]?.getBoundingClientRect?.(),frame=scene.querySelector('.enc-frame').getBoundingClientRect?.();
-        if(box?.width&&frame?.width&&frame?.height)captureOrigin=[(box.left-frame.left)/frame.width*100,(box.top-frame.top)/frame.height*100];
+        if(box?.width&&frame?.width&&frame?.height)captureOrigin=[(box.left+box.width/2-frame.left)/frame.width*100,(box.top+box.height/2-frame.top)/frame.height*100];
       }
       freeSprites.forEach((sprite,index)=>{sprite.hidden=index<count;});
       captives.forEach((sprite,index)=>{
@@ -151,17 +172,12 @@
         if(switched||next!==previous)sprite.classList.remove('enc-arriving');
         if(stage==='sprites'&&changed&&index===count-1&&!reduced()&&!doc.hidden)sprite.classList.add('enc-arriving');
       });
-      if(stage==='sprites'&&changed&&!reduced()&&!doc.hidden){
-        const index=count-1,[x,y]=captureOrigin||FLIGHTS[index],cageX=30+(index%5)*9,cageY=58+Math.floor(index/5)*17;
-        scene.style.setProperty('--catch-x',x+'%');scene.style.setProperty('--catch-y',y+'%');
-        scene.style.setProperty('--catch-target-x',(43+.38*cageX)+'%');scene.style.setProperty('--catch-target-y',(36.4+.285*cageY)+'%');
-        const body=scene.querySelector('.enc-catch-travel .enc-sprite-body');body.classList.toggle('enc-sprite-variant-0',index%2===0);body.classList.toggle('enc-sprite-variant-1',index%2===1);
-        scene.classList.remove('enc-catch-active');void scene.offsetWidth;scene.classList.add('enc-catch-active');
-      }else if(switched||next!==previous)scene.classList.remove('enc-catch-active');
+      if(switched||next!==previous)scene.classList.remove('enc-catch-active','enc-capture-active');
       if(changed&&!reduced()&&!doc.hidden){scene.classList.remove('enc-pulse');void scene.offsetWidth;scene.classList.add('enc-pulse');later(stage==='letter'?3100:1700,()=>scene.classList.remove('enc-pulse'));}
       if(count===10){if(changed)beginEnding();else if(switched||previous!==count)finalPose();}
       else if(switched||previous!==count){scene.classList.remove('enc-ending','enc-finished');scene.dataset.phase='progress';}
       if(stage==='letter'&&changed&&!reduced()&&!doc.hidden)beginPotionDrop();
+      if(stage==='sprites'&&changed&&!reduced()&&!doc.hidden)beginCapture(count-1,captureOrigin);
     }
     function playExit(nextStage){if(nextStage!==stage||count!==10||scene.classList.contains('enc-finished'))return 0;if(scene.classList.contains('enc-ending'))return Math.max(0,endingDeadline-now());return beginEnding();}
     function onVisibility(){if(doc.hidden)resetExit();}

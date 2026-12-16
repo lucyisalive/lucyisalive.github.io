@@ -64,7 +64,7 @@ for(const stage of Object.keys(durations)){
  e.probes.forEach(img=>img.events.get('error')?.());e.node.querySelectorAll('img').forEach(img=>img.events.get('error')?.());
  e.story.render(stage,4,true);check(e.node.dataset.count,'4','Missing image never blocks progress');
 }
-check([...source.matchAll(/assets\/story\/enchant-[a-z0-9-]+\.webp/g)].length,7,'Seven generated bitmap assets are referenced');
+check([...source.matchAll(/assets\/story\/enchant-[a-z0-9-]+\.webp/g)].length,8,'Eight generated bitmap assets are referenced');
 check(source.includes("const MESSAGE = '你就是那个天选魔法师'"),true,'Exact requested ten-character sentence');
 const css=fs.readFileSync(path.join(__dirname,'../enchantment-room-story.css'),'utf8');
 check(css.includes('.enc-finished[data-stage=sprites] .enc-captive-sprites'),true,'Release ending explicitly empties cage');
@@ -82,6 +82,15 @@ drop.advance(649);check(drop.node.dataset.dropContact,'falling','No contact effe
 drop.advance(1);check(drop.node.dataset.dropContact,'paper','Paper contact starts ripple and timed ink emergence');
 drop.story.render('letter',2,true);drop.advance(550);check(drop.node.dataset.dropContact,'falling','A new response starts a fresh measured drop');
 drop.story.render('herbs',0,false);drop.advance(6000);check(drop.timers.size,0,'Leaving the scene cancels outstanding drops');
+const capture=fixture();capture.story.render('sprites',0,false);capture.story.render('sprites',1,true);
+check(capture.node.dataset.capturePhase,'opening','Capture begins by opening the actual side door');
+capture.advance(300);check(capture.node.dataset.capturePhase,'routing','Only after door opens does the fairy approach it');
+capture.advance(1200);check(capture.node.dataset.capturePhase,'approaching','Fairy approaches the cage from outside');
+capture.advance(350);check(capture.node.dataset.capturePhase,'entering','Entry occurs at the door after approach');
+capture.advance(350);check(capture.node.dataset.capturePhase,'closing','Door closes after fairy enters');
+capture.advance(250);check(capture.node.dataset.capturePhase,'closed','Completed capture ends with door shut');
+check(capture.timers.size,0,'Capture leaves no latent callbacks');
+check(source.includes('enc-transformation'),false,'Coarse solid light-ball markup is removed');
 console.log('enchantment-room-story: '+assertions+' checks passed; ten runes, one-capture-per-step, exact letter text, automatic endings, refresh/reduced/hidden/error containment.');
 
 // Run this with an isolated real-browser page that exposes the scene-only
@@ -143,4 +152,29 @@ async function verifyPotionGravity(page){
  assert.equal(physics.dropPhase,'falling');assert(physics.originDistance<4,'Drop begins at actual downward mouth');
  return {passed:true,...physics};
 }
-module.exports={verifyReleaseLayer,verifyPotionGravity};
+async function verifyCaptureDoor(page){
+ const samples=await page.evaluate(`(async()=>{
+  const story=window.enchantTest;if(!story)throw Error('Scene-only isolated fixture required');
+  story.render('sprites',0,false);story.render('sprites',1,true);await new Promise(requestAnimationFrame);
+  const scene=story.element,animations=scene.getAnimations({subtree:true});animations.forEach(a=>a.pause());
+  const results=[];
+  for(const ms of [0,250,550,1128,1536,1848,1853,2184,2390]){
+   animations.forEach(a=>{a.currentTime=ms;});await new Promise(requestAnimationFrame);
+   const f=scene.querySelector('.enc-frame').getBoundingClientRect(),flyer=scene.querySelector('.enc-catch-travel .enc-sprite'),b=flyer.getBoundingClientRect();
+   const layer=getComputedStyle(flyer),cage=getComputedStyle(scene.querySelector('.enc-cage-journey'));
+   results.push({ms,x:(b.left+b.width/2-f.left)/f.width,y:(b.top+b.height/2-f.top)/f.height,flyerOpacity:Number(layer.opacity),layer:Number(layer.zIndex),cageLayer:Number(cage.zIndex),doorOpen:Number(getComputedStyle(scene.querySelector('.enc-cage-art-open')).opacity),doorClosed:Number(getComputedStyle(scene.querySelector('.enc-cage-art-closed')).opacity),captiveOpacity:Number(getComputedStyle(scene.querySelector('.enc-captive-sprites .enc-arriving')).opacity)});
+  }
+  story.resetExit();return results;
+ })()`);
+ assert(samples[0].doorClosed>.95,'Capture starts with the actual door closed');
+ assert(samples[1].doorOpen>.95,'Door opens before approach');
+ const outside=samples.find(s=>s.ms===1536),atDoor=samples.find(s=>s.ms===1848),inside=samples.find(s=>s.ms===1853),closed=samples.at(-1);
+ assert(outside.x>.77&&outside.doorOpen>.95,'Fairy approaches from the real door exterior');
+ assert(Math.abs(atDoor.x-.70)<.002&&Math.abs(atDoor.y-.53)<.002,'Fairy actually passes the calibrated transparent right-side doorway');
+ assert(atDoor.layer>atDoor.cageLayer,'Outside entry remains in front until door crossing');
+ assert(inside.layer<inside.cageLayer,'Entered fairy is occluded by real bars');
+ assert(closed.flyerOpacity<.05&&closed.captiveOpacity>.95,'Entry reaches captive slot without duplication');
+ assert(closed.doorClosed>.95&&closed.doorOpen<.05,'Door shuts after entry');
+ return{passed:true,samples};
+}
+module.exports={verifyReleaseLayer,verifyPotionGravity,verifyCaptureDoor};

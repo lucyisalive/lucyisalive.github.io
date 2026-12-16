@@ -1,5 +1,6 @@
 (function (window) {
   'use strict';
+const storyAudio=window.HanziGameFeedback?.createStoryAudio?.();
   const doc = window.document;
   const stories = {
     dunes: {
@@ -69,6 +70,7 @@
     get('previewStatus').textContent = count===10 ? story.complete : count ? story.progress : story.initial;
   }
   function render(animate) {
+ storyAudio?.render(stage,count,animate);
     modules.forEach(module => module.render(stage,count,animate));
     update();
     if(count===10 && animate && !reduced()){
@@ -81,6 +83,8 @@
     }
   }
   function select(next) {
+    window.HanziGameFeedback?.reset();
+    storyAudio?.reset();
     stop();
     modules.forEach(module => module.resetExit());
     stage = next;
@@ -114,6 +118,7 @@
     stop();
     get('previewEnding').disabled=true;
     get('previewStatus').textContent=stories[stage].entering || stories[stage].complete;
+    storyAudio?.exit();
     let duration=0;
     modules.forEach(module => { duration=Math.max(duration,module.playExit(stage)||0); });
     endingTimer=window.setTimeout(() => {

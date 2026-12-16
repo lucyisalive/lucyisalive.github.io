@@ -7,7 +7,7 @@
 .ss-paint{position:absolute;inset:0;background-image:var(--ss-art);background-size:300% 100%;background-repeat:no-repeat;user-select:none}
 .ss-empty{background-position:0 50%}
 .ss-mount{background-position:50% 50%;opacity:var(--ss-mount-opacity,0);transition:opacity 1.2s ease;clip-path:polygon(5% 12%,94% 12%,99% 88%,7% 89%);transform-origin:50% 78%}
-.story-sky-summons[data-stage="pegasus"] .ss-mount{filter:brightness(calc(.9 + var(--ss-reveal,0)*.1)) drop-shadow(0 0 14px #cbe7fa24)}
+.story-sky-summons[data-stage="pegasus"] .ss-mount{filter:brightness(calc(.9 + var(--ss-reveal,0)*.1)) drop-shadow(0 0 14px #cbe7fa24);-webkit-mask-image:var(--ss-reveal-mask);mask-image:var(--ss-reveal-mask);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 .ss-disturbance{position:absolute;inset:0;opacity:var(--ss-agitation,1);transition:opacity 1s}
 .ss-air-warp{position:absolute;left:28%;top:35%;width:43%;height:46%;border-radius:49% 43% 31% 48%;backdrop-filter:blur(1.2px);-webkit-backdrop-filter:blur(1.2px);background:linear-gradient(112deg,transparent 25%,#e8f6ff0e 45%,transparent 65%);animation:ss-hidden-creature 4.3s ease-in-out infinite}
 @keyframes ss-hidden-creature{0%,100%{transform:translate(-10%,4%) skew(-7deg);opacity:.25}30%{transform:translate(15%,-2%) skew(5deg);opacity:.6}68%{transform:translate(-4%,5%) skew(-5deg);opacity:.1}}

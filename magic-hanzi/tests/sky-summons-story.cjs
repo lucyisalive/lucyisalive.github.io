@@ -69,6 +69,20 @@ for(const stage of ['pegasus','eagle']){
   e.story.render('herbs',0,false);check(node.hidden,true,'Unrelated stage hides this module');check(e.timers.size,0,'Switching stage cancels all old work');
   e.story.dispose();check(e.listeners.size,0,'Disposal removes document listeners');
 }
+const reveal=fixture();
+for(const n of [0,1,2,3,4,5,6,7,8,9,10]){
+  reveal.story.render('pegasus',n,false);
+  const node=reveal.node,mask=node.style['--ss-reveal-mask'];
+  check(node.dataset.appearance,n===10?'visible':n>=8?'recognizable':n>=4?'local-hints':'invisible','Only meal8 discloses a recognizable whole Pegasus');
+  if(n<=3)check(node.style['--ss-mount-opacity'],'0','The first three meals never expose a faint full horse');
+  if(n<8)check(mask.includes('radial-gradient'),true,'Before meal8 only isolated local hint patches are unmasked');
+  if(n>=8)check(mask,'linear-gradient(#000,#000)','Meal8 onwards permits the head/body/wings to become visible');
+  if(n<=5)check(node.style['--ss-agitation'],'1','Early invisible-creature movement remains strong');
+}
+reveal.story.render('pegasus',7,false);check(reveal.node.dataset.appearance,'local-hints','Refreshing a seventh meal does not reveal the whole horse');
+reveal.story.render('pegasus',8,false);check(reveal.node.style['--ss-mount-opacity'],'0.6','Eighth meal clearly reveals the creature');
+reveal.story.render('pegasus',9,false);check(reveal.node.style['--ss-mount-opacity'],'0.83','Ninth meal becomes clearer');
+reveal.story.render('pegasus',10,false);check(reveal.node.style['--ss-mount-opacity'],'1','Tenth meal restores a fully visible finished horse');
 for(const options of [{reduced:true},{hidden:true}])for(const stage of ['pegasus','eagle']){
   const e=fixture(options);e.story.render(stage,9,false);e.story.render(stage,10,true);
   check(e.node.dataset.phase,'arrived','Reduced or hidden page goes directly to finished state');check(e.timers.size,0,'Reduced/hidden page has no ending timers');

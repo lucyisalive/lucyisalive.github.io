@@ -1,0 +1,13 @@
+{
+  "mode": "built-in image_gen",
+  "asset": "assets/story/enchant-transfigure-veil-v3.webp",
+  "prompt": "Use case: stylized-concept. Asset type: transparent PNG cinematic magical transformation veil for a sophisticated classical European fairy-tale game. ONE isolated tall, delicate spiral of hundreds of fine antique gold and pale silver filaments, floating tiny gold-leaf flakes and fine dust, luminous embroidered silk-thin strands with wispy organic texture, lots of empty genuinely transparent gaps. The strands rise from a narrow gathering point at the BOTTOM center and curl upward in a loose tall S shape, with graceful broken arcs around an empty human-sized center. Subtle amber reflections and moonlit silver edges, tactile hand-painted fantasy realism, precious old alchemical enchantment rather than modern neon. The form is about twice as tall as it is wide. Rich microdetail and varied tiny flecks, elegant sparse translucent tendrils, finely textured shimmering magical fibers; not a thick smoke cloud. IMPORTANT no solid white or colored blob, no radial glow disk, no laser beams, no vertical light bars, no glowing outline person, no characters, no objects, no floor. Not an icon, not a logo, not a smooth vector ribbon, not a cartoon. Actual clean transparent alpha background outside AND through the thin filaments. No text, no runes, no watermark.",
+  "transparentBackground": true,
+  "dimensions": [
+    887,
+    1774
+  ],
+  "pngSha256": "e76a20060fd0aebeda3ab19390baef12f7de7aa4ba54cb05f6b31385f9d6ff8a",
+  "webpSha256": "4a382903c72b90473aea95f0b3875408de3383bb87a0b87ed62587d7ef1dae8f",
+  "conversion": "Lossless PNG to WebP; no crop/resize/raster edits."
+}

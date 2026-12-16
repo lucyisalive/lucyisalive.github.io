@@ -285,7 +285,7 @@
       demoHint: '屋里飞舞的精灵越来越少，笼子里的精灵越来越多。',
       demoFinished: '十只小精灵都捉住了。把笼子拿到窗边，开门，让它们飞回夜空。',
       reward: '一只小精灵被捉住，关进了笼子。', completion: '十只小精灵都捉齐了。你把笼子带到窗外，打开笼门，放它们自由飞走。',
-      next: '寻找隐形书信', nextStage: 'letter', interval: 1400, arrival: 9000, automaticEnding: true,
+      next: '寻找隐形书信', nextStage: 'letter', interval: 2600, arrival: 9000, automaticEnding: true,
     },
     letter: {
       number: '第二十七关', title: '隐形书信', unit: '滴显影药水',
@@ -350,6 +350,7 @@
   };
 
   function create({ document: doc, onTap, rewardEvent, getPassesPerStep }) {
+    const storyAudio = doc.defaultView?.HanziGameFeedback?.createStoryAudio?.();
     const body = doc.body;
     const page = doc.querySelector('.topbar');
     if (!page) return {};
@@ -740,10 +741,12 @@
         try { entry.visual?.render(displayStage, count, animate); }
         catch (_) { /* A missing scene must not interrupt a question or saving. */ }
       });
+      storyAudio?.render(displayStage, count, animate);
       if (count === ROOM_SIZE && STAGES[displayStage].interactiveEnding && sceneEndingComplete()) endingShown = true;
     }
 
     function display(next) {
+      if (next !== displayStage) { storyAudio?.reset(); doc.defaultView?.HanziGameFeedback?.reset(); }
       displayStage = next;
       body.dataset.herbStage = next;
       demoStage.value = next;
@@ -811,6 +814,7 @@
     }
 
     function playExit() {
+      storyAudio?.exit();
       activeExit = displayStage === 'stars' ? observatory : visuals[displayStage]
         || additions.find(entry => entry.stages.includes(displayStage))?.visual;
       try { return activeExit?.playExit(displayStage) || 0; }
@@ -1035,6 +1039,7 @@
     }
 
     function restoreStage(savedStage, count, resume) {
+      storyAudio?.reset();
       stopDemo();
       resetCurtain();
       endingShown = false;

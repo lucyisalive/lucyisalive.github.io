@@ -335,7 +335,7 @@
         cages[index].classList.toggle('is-open', released && door > .9);
         cages[index].classList.toggle('is-unlocked', released && elapsed >= 680);
         if (running) moving = true;
-        if (running && elapsed >= 680 && !unlockedSound[index]) { unlockedSound[index] = true; sound('playZooUnlock', index); }
+        if (running && elapsed >= 680 && !unlockedSound[index]) { unlockedSound[index] = true; /* Shared soundtrack supplies the key/latch cue. */ }
       });
       const newest = counts.zoo - 1;
       const keyElapsed = newest >= 0 && releaseStarts[newest] !== null && !settled ? time - releaseStarts[newest] : TIMES.release;
@@ -360,7 +360,7 @@
       zoo.style.setProperty('--wg-party-glow', String(party ? ease((partyElapsed - 2100) / 1300) : 0));
       zoo.style.setProperty('--wg-park-light', String(party ? ease((partyElapsed - 1950) / 1800) : 0));
       zoo.classList.toggle('wg-party-ready', party && partyElapsed >= 2900);
-      if (party && partyElapsed >= 2200 && !partySound && zooPartyStart !== null && !settled) { partySound = true; sound('playZooParty'); }
+      if (party && partyElapsed >= 2200 && !partySound && zooPartyStart !== null && !settled) { partySound = true; /* Shared soundtrack supplies the lights/party reveal. */ }
       if (party && partyElapsed < TIMES.zoo && !settled) { moving = true; setPhase('zoo', partyElapsed < 2000 ? 'last-release' : partyElapsed < 3800 ? 'lights-on' : 'party'); }
       else setPhase('zoo', party ? 'finished' : 'cages');
       return moving;

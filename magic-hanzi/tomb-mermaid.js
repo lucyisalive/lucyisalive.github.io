@@ -211,140 +211,7 @@
     doc.body.insertBefore(sea, doc.body.firstChild);
     const notes = Array.from(sea.querySelectorAll('.deep-note'));
     const counts = { tomb: 0, sea: 0 };
-    let audio;
-    let master;
-    const voices = new Set();
-
-    function unlock(event) {
-      if (doc.hidden || event?.isTrusted === false || event?.target?.closest?.('#speakBtn, #sentenceBtn')) return;
-      if (!['tomb', 'sea'].includes(doc.body.dataset.herbStage)) return;
-      try {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContext) return;
-        if (!audio || audio.state === 'closed') {
-          audio = new AudioContext();
-          master = audio.createGain();
-          master.gain.value = 0.24;
-          master.connect(audio.destination);
-        }
-        if (audio.state !== 'running') {
-          try {
-            const silent = audio.createBufferSource();
-            silent.buffer = audio.createBuffer(1, 1, audio.sampleRate);
-            silent.connect(master);
-            silent.onended = () => { try { silent.disconnect(); } catch (_) {} };
-            silent.start(0);
-          } catch (_) { /* Still try to resume when a browser refuses the silent source. */ }
-          Promise.resolve(audio.resume()).catch(() => {});
-        }
-      } catch (_) { /* Audio is optional. */ }
-    }
-    doc.addEventListener('pointerdown', unlock, { capture: true, passive: true });
-    doc.addEventListener('pointerup', event => {
-      if (event.pointerType !== 'mouse') unlock(event);
-    }, { capture: true, passive: true });
-    doc.addEventListener('touchend', unlock, { capture: true, passive: true });
-    doc.addEventListener('keydown', unlock, { capture: true });
-
-    function voice(frequency, start, duration, sung) {
-      const oscillator = audio.createOscillator();
-      const gain = audio.createGain();
-      oscillator.type = sung ? 'triangle' : 'sine';
-      oscillator.frequency.setValueAtTime(frequency, start);
-      gain.gain.setValueAtTime(0.001, start);
-      gain.gain.exponentialRampToValueAtTime(sung ? 0.36 : 0.31, start + (sung ? .10 : .025));
-      gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
-      let vowel;
-      let vibrato;
-      let depth;
-      if (sung) {
-        // A filtered, gently vibrating voice for the mermaid's wordless call.
-        vowel = audio.createBiquadFilter();
-        vowel.type = 'lowpass';
-        vowel.frequency.value = 1050;
-        vowel.Q.value = 1.9;
-        oscillator.connect(vowel);
-        vowel.connect(gain);
-        vibrato = audio.createOscillator();
-        depth = audio.createGain();
-        vibrato.frequency.value = 5.3;
-        depth.gain.value = 3.4;
-        vibrato.connect(depth);
-        depth.connect(oscillator.frequency);
-        vibrato.start(start);
-        vibrato.stop(start + duration);
-      } else oscillator.connect(gain);
-      gain.connect(master);
-      voices.add(oscillator);
-      oscillator.onended = () => {
-        voices.delete(oscillator);
-        [oscillator, gain, vowel, vibrato, depth].forEach(node => node?.disconnect());
-      };
-      oscillator.start(start);
-      oscillator.stop(start + duration);
-    }
-
-    function playNote(index) {
-      if (!audio || audio.state !== 'running' || doc.hidden) return;
-      try {
-        const now = audio.currentTime + .02;
-        voice(NOTES[index], now, .38, false);
-        voice(NOTES[index] * 2, now + .05, .19, false);
-        if (index === NOTES.length - 1) {
-          const melody = [392, 440, 523.25, 587.33, 523.25, 440, 392, 349.23, 392, 293.66];
-          melody.forEach((frequency, note) => voice(frequency, now + .40 + note * .18, note === 9 ? .95 : .32, true));
-        }
-      } catch (_) { /* Muting or suspending audio never blocks progress. */ }
-    }
-
-    function playGrowl() {
-      if (!audio || audio.state !== 'running' || doc.hidden) return;
-      try {
-        const now = audio.currentTime + .012;
-        const oscillator = audio.createOscillator();
-        const filter = audio.createBiquadFilter();
-        const gain = audio.createGain();
-        oscillator.type = 'sawtooth';
-        oscillator.frequency.setValueAtTime(92, now);
-        oscillator.frequency.linearRampToValueAtTime(71, now + .18);
-        oscillator.frequency.exponentialRampToValueAtTime(43, now + .66);
-        filter.type = 'lowpass';
-        filter.frequency.value = 245;
-        filter.Q.value = 1.6;
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.exponentialRampToValueAtTime(0.26, now + .15);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + .69);
-        oscillator.connect(filter);
-        filter.connect(gain);
-        gain.connect(master);
-        voices.add(oscillator);
-        oscillator.onended = () => {
-          voices.delete(oscillator);
-          [oscillator, filter, gain].forEach(node => node.disconnect());
-        };
-        oscillator.start(now);
-        oscillator.stop(now + .70);
-      } catch (_) { /* Sound is optional. */ }
-    }
-
-    function stopSounds() {
-      for (const oscillator of voices) {
-        try { oscillator.stop(); }
-        catch (_) { /* An ended source may still be awaiting cleanup. */ }
-      }
-    }
-    function releaseAudio() {
-      stopSounds();
-      voices.clear();
-      const previous = audio;
-      audio = master = null;
-      if (previous && previous.state !== 'closed') {
-        try { Promise.resolve(previous.close?.()).catch(() => {}); }
-        catch (_) { /* A later gesture can open a fresh context. */ }
-      }
-    }
-    doc.addEventListener('visibilitychange', () => { if (doc.hidden) releaseAudio(); });
-    window.addEventListener('pagehide', releaseAudio);
+    // Scene sounds are coordinated by the shared story soundtrack.
 
     function mark(items, count, changed, completeClass) {
       items.forEach((item, index) => {
@@ -367,23 +234,18 @@
       if (stage === 'tomb') {
         tomb.dataset.count = String(count);
         mark(guards, count, changed, 'is-stone');
-        if (count < previous) stopSounds();
-        if (changed === 0 || changed === 3) playGrowl();
       } else if (stage === 'sea') {
         sea.dataset.count = String(count);
         mark(notes, count, changed, 'is-lit');
         sea.classList.toggle('is-found', count === NOTES.length);
         sea.classList.remove('is-arriving');
         if (count === NOTES.length && added) sea.classList.add('is-arriving');
-        if (count < previous) stopSounds();
-        if (added) playNote(changed);
       }
     }
 
     function resetExit() {
       tomb.classList.remove('is-leaving');
       sea.classList.remove('is-leaving');
-      stopSounds();
     }
 
     function playExit(stage) {
