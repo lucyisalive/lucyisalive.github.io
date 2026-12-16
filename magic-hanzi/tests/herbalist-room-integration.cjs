@@ -212,7 +212,7 @@ async function run() {
     method === 'finale' && !bankEmpty && count === 20 && newlyAwarded === true).length;
   const routes = ['herbs', 'stars', 'giant', 'bridge', 'train', 'tomb', 'sea', 'dunes', 'library', 'ice', 'armor', 'beans', 'rose', 'bagua', 'goose', 'clockbird', 'elves', 'zoo', 'butterfly', 'laser', 'arrows', 'map', 'pirate', 'seed', 'transfigure', 'sprites', 'letter', 'hearth', 'store', 'pegasus', 'sword', 'eagle'];
   assert.deepEqual(Array.from(game.run('Object.keys(HERBALIST_STAGES)')), routes, 'The formal game exposes all thirty-two story rooms');
-  assert.equal(game.run('GAME_VERSION'),'2026.12.15.4');
+  assert.equal(game.run('GAME_VERSION'),'2026.12.16.1');
   for(const [stage,arrival] of [['beans',13700],['rose',3800],['bagua',5200],['goose',9000],['clockbird',11000],['elves',8800],['zoo',6400],['laser',8000],['arrows',6500],['map',9000],['pirate',12000]]) {
     assert.equal(game.run(`HERBALIST_STAGES.${stage}.arrival`),arrival,stage+' waits only for its remaining scenery');
     assert.equal(game.run(`HERBALIST_STAGES.${stage}.automaticEnding`),true,stage+' must not replay its automatic ending during travel');

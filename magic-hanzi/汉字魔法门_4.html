@@ -3,7 +3,7 @@
 <html lang="zh">
 <head>
 <meta charset="UTF-8">
-<meta name="game-version" content="2026.12.15.4">
+<meta name="game-version" content="2026.12.16.1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>魔法闯关汉字游戏</title>
 <style data-source="game-feedback.css">
@@ -6227,7 +6227,7 @@ body[data-herb-mode="playing"].herb-writing .seed-grain-action { display: none !
         </details>
       </div>
     </section>
-    <p class="hint-text" id="gameVersion">版本 2026.12.15.4</p>
+    <p class="hint-text" id="gameVersion">版本 2026.12.16.1</p>
   </div>
 </div>
 
@@ -10218,7 +10218,7 @@ window.HANZI_GLYPH_CATALOG={"version":"41b38d977b270e08ea493526a4ee0f8643a59bbf2
       }
     }
 
-    async function archiveLocalBackups(token, localRevision) {
+    async function archiveLocalBackups(token, localRevision, reason) {
       var raw, archive;
       try {
         raw = storage.getItem(BACKUP_KEY);
@@ -10230,7 +10230,7 @@ window.HANZI_GLYPH_CATALOG={"version":"41b38d977b270e08ea493526a4ee0f8643a59bbf2
         });
       } catch (_) { return false; }
       ensureUnchanged(token, localRevision);
-      if (!mayApply()) return false;
+      if (!mayApply(reason)) return false;
       try {
         // Release only an exact copy already committed in the durable store.
         // Leave a newer archive, unreadable record, or unrelated key untouched.
@@ -10273,9 +10273,15 @@ window.HANZI_GLYPH_CATALOG={"version":"41b38d977b270e08ea493526a4ee0f8643a59bbf2
           return true;
         }).slice(0, BACKUP_LIMIT);
     }
-    function mayApply() {
-      try { return typeof options.canApply !== 'function' || options.canApply() === true; }
+    function mayApply(reason) {
+      try { return typeof options.canApply !== 'function' || options.canApply(reason) === true; }
       catch (_) { return false; }
+    }
+    function automaticMergeEnabled() {
+      // Only a caller that explicitly promises a merge implementation may
+      // reconcile a same-family update without asking the user to choose.
+      return options.autoMergeOnConflict === true && options.mergeOnConflict === true &&
+        typeof options.applyState === 'function';
     }
     async function applyBackedUpProgress(remote, reason) {
       var result;
@@ -10286,11 +10292,11 @@ window.HANZI_GLYPH_CATALOG={"version":"41b38d977b270e08ea493526a4ee0f8643a59bbf2
     }
     async function adopt(remote, token, localRevision, reason, candidateMeta) {
       ensureUnchanged(token, localRevision);
-      if (!mayApply()) return emit('pending', '云端有更新，等这一题结束后再同步');
+      if (!mayApply(reason)) return emit('pending', '云端有更新，等这一题结束后再同步');
       var before = snapshot();
       await backup(before, remote, reason);
       ensureUnchanged(token, localRevision);
-      if (!mayApply()) return emit('pending', '云端有更新，等这一题结束后再同步');
+      if (!mayApply(reason)) return emit('pending', '云端有更新，等这一题结束后再同步');
       if (typeof options.applyState !== 'function') throw problem('当前页面暂不能恢复同步进度');
       var stagedMeta = Object.assign({}, candidateMeta || meta, { dirty: true, requireConflict: true });
       // Adoption is a two-step local transaction. Keep the previous baseline
@@ -10298,26 +10304,26 @@ window.HANZI_GLYPH_CATALOG={"version":"41b38d977b270e08ea493526a4ee0f8643a59bbf2
       // barrier also protects a reload/crash between identity and primary save.
       try { await persist(stagedMeta, token); }
       catch (error) {
-        if (!error.storageQuota || !await archiveLocalBackups(token, localRevision)) throw error;
+        if (!error.storageQuota || !await archiveLocalBackups(token, localRevision, reason)) throw error;
         ensureUnchanged(token, localRevision);
-        if (!mayApply()) return emit('pending', '云端有更新，等这一题结束后再同步');
+        if (!mayApply(reason)) return emit('pending', '云端有更新，等这一题结束后再同步');
         await persist(stagedMeta, token);
       }
       ensureEpoch(token);
       meta = stagedMeta;
       ensureUnchanged(token, localRevision);
-      if (!mayApply()) throw problem('请先完成当前练习，再接上家庭进度。两份进度已在本机备份。', 'conflict');
+      if (!mayApply(reason)) throw problem('请先完成当前练习，再接上家庭进度。两份进度已在本机备份。', 'conflict');
       try { await applyBackedUpProgress(remote, reason); }
       catch (error) {
         ensureEpoch(token);
         if (!quotaError(error)) {
           throw problem('当前页面未接受云端进度；两份进度已在本机备份，请重新选择保留哪份', 'conflict');
         }
-        if (!await archiveLocalBackups(token, localRevision)) {
+        if (!await archiveLocalBackups(token, localRevision, reason)) {
           throw problem('本机存储空间不足，云端进度未接入。两份进度的备份可在「手动备份」查看。', 'conflict');
         }
         ensureUnchanged(token, localRevision);
-        if (!mayApply()) throw problem('请先完成当前练习，再接上家庭进度。两份进度已在本机备份。', 'conflict');
+        if (!mayApply(reason)) throw problem('请先完成当前练习，再接上家庭进度。两份进度已在本机备份。', 'conflict');
         try { await applyBackedUpProgress(remote, reason); }
         catch (_) {
           ensureEpoch(token);
@@ -10349,7 +10355,7 @@ window.HANZI_GLYPH_CATALOG={"version":"41b38d977b270e08ea493526a4ee0f8643a59bbf2
         }
         return emit('pending', '进度已读取，但本机还有新的改动；请再次同步');
       }
-      return emit('synced', '两台设备的学习进度已同步');
+      return emit('synced', '本机与云端学习进度已同步');
     }
     async function write(current, derived, remote, token, localRevision, candidateMeta, retryLocal) {
       var body = await encrypt(current, derived, token);
@@ -10550,8 +10556,9 @@ window.HANZI_GLYPH_CATALOG={"version":"41b38d977b270e08ea493526a4ee0f8643a59bbf2
       if (!meta) return Promise.resolve(emit('off', '尚未开启跨设备同步'));
       if (inFlight) return inFlight;
       if (interruptedPasswordJoin()) return resumePasswordJoin();
-      if (meta.requireConflict) return Promise.resolve(emit('conflict', '上次采用进度未确认完成；两份进度仍保留，请选择保留哪份'));
-      if (view.kind === 'conflict') return Promise.resolve(status());
+      var mergeExistingConflict = automaticMergeEnabled() && (meta.requireConflict || view.kind === 'conflict');
+      if (meta.requireConflict && !mergeExistingConflict) return Promise.resolve(emit('conflict', '上次采用进度未确认完成；两份进度仍保留，请选择保留哪份'));
+      if (view.kind === 'conflict' && !mergeExistingConflict) return Promise.resolve(status());
       var token = epoch;
       return run(token, async function () {
         var local = refreshLocal();
@@ -10590,15 +10597,25 @@ window.HANZI_GLYPH_CATALOG={"version":"41b38d977b270e08ea493526a4ee0f8643a59bbf2
           meta.baseUpdateTime = remote.updateTime;
           meta.baseHash = remote.hash;
           meta.dirty = false;
+          // An interrupted adoption is settled only after a fresh authenticated
+          // read confirms that the current local state is already identical.
+          if (mergeExistingConflict) meta.requireConflict = false;
           meta.lastSyncedAt = now();
           await saveMeta();
           ensureEpoch(token);
           conflictRemote = null;
-          return emit('synced', '两台设备的学习进度已同步');
+          return emit('synced', '本机与云端学习进度已同步');
+        }
+        if (mergeExistingConflict) {
+          return adopt(remote, token, localRevision, 'conflict-merge');
         }
         if (remote.updateTime !== meta.baseUpdateTime) {
-          if (meta.dirty) throw problem('两台设备都更新过学习进度，请选择保留哪份；两份都还在', 'conflict');
+          if (meta.dirty) {
+            if (automaticMergeEnabled()) return adopt(remote, token, localRevision, 'conflict-merge');
+            throw problem('两台设备都更新过学习进度，请选择保留哪份；两份都还在', 'conflict');
+          }
           if (typeof options.wouldLoseProgress === 'function' && options.wouldLoseProgress(remote.state) === true) {
+            if (automaticMergeEnabled()) return adopt(remote, token, localRevision, 'conflict-merge');
             throw problem('家庭进度缺少本机已有的学习记录，请在设置里选择合并两份进度。', 'conflict');
           }
           return adopt(remote, token, localRevision, 'remote-update');
@@ -10609,7 +10626,7 @@ window.HANZI_GLYPH_CATALOG={"version":"41b38d977b270e08ea493526a4ee0f8643a59bbf2
           meta.lastSyncedAt = now();
           await saveMeta();
           ensureEpoch(token);
-          return emit('synced', '两台设备的学习进度已同步');
+          return emit('synced', '本机与云端学习进度已同步');
         }
         return write(local, derived, remote, token, localRevision, null, true);
       });
@@ -10718,7 +10735,7 @@ window.HANZI_GLYPH_CATALOG={"version":"41b38d977b270e08ea493526a4ee0f8643a59bbf2
         ensureUnchanged(token, localRevision);
         if (choice === 'remote' || merging) {
           if (!remote) throw problem('云端已没有这份进度，本机进度仍保留', 'conflict');
-          if (!mayApply()) return emit('conflict', '请先结束当前书写，再选择采用云端进度');
+          if (!mayApply(merging ? 'conflict-merge' : undefined)) return emit('conflict', '请先结束当前书写，再选择采用云端进度');
           return adopt(remote, token, localRevision, merging ? 'conflict-merge' : 'conflict-remote');
         }
         await backup(current, remote, 'conflict-local');
@@ -18309,7 +18326,7 @@ function defaultBank(){
 const BANK_VERSION = 5;
 const ROUND_GOAL = 20;
 let activeRoundGoal = ROUND_GOAL;
-const GAME_VERSION = '2026.12.15.4';
+const GAME_VERSION = '2026.12.16.1';
 
 let state = {
   bank: defaultBank(),
@@ -18626,6 +18643,7 @@ let syncRoundDay = todayStr();
 let syncRoundCompleted = false;
 let syncSceneAwarded = false;
 let progressSaveNotice = '';
+let liveLearningVersion = 0;
 
 function showProgressSaveNotice(message){
   if(progressSaveNotice === message) return;
@@ -18810,7 +18828,11 @@ function saveState(){
   }
   try{
     const text = JSON.stringify(state);
-    const written = withProgressWrite(() => writeProgress(text));
+    const learningVersion = liveLearningVersion;
+    // A queued answer save can wait behind an incoming learning merge. Re-read
+    // the live state in that case so its old snapshot cannot remove new tasks.
+    const written = withProgressWrite(() => writeProgress(
+      learningVersion === liveLearningVersion ? text : JSON.stringify(state)));
     if(written?.then){
       progressWrites++;
       pendingProgressText = text;
@@ -18957,6 +18979,7 @@ let priorityConsumedToday = new Set(); // priority chars already served this ses
 let selectionSession = window.HanziPracticeSelector.createSession();
 let parentQueueChanged = false;
 let currentParentRequestId = null;
+let currentPrompt = null;
 let timerHandle = null;
 let teachingRunId = 0;
 const TEACHING_STEPS = [5, 3, 1, 0]; // fallback durations; the last stage always stays blind
@@ -21183,8 +21206,11 @@ function syncQuestionSafe(){
   if(finale.classList.contains('show') || continueBtn.classList.contains('show')) return true;
   return currentMode === 'free' && strokesPoints.length === 0;
 }
-function syncCanApplyProgress(){
-  return syncQuestionSafe() && !promptSpeechBusy() && !progressSaveNotice && currentProgressBase() &&
+function syncCanApplyProgress(reason){
+  if(syncApplying || parentValidation || syncFileReading || progressWrites || parentQueueChanged ||
+      progressSaveNotice || !currentProgressBase()) return false;
+  const hot = !!sharedLearning && (reason === 'remote-update' || reason === 'conflict-merge');
+  return (hot || (syncQuestionSafe() && !promptSpeechBusy())) &&
     (!panelOverlay.classList.contains('show') || syncExplicitAdopt);
 }
 function restoreSyncedRound(){
@@ -21270,9 +21296,55 @@ function persistAndApplyProgress(next, operation, currentLegacy, connected){
     throw error;
   }
 }
+function applyLearningToLivePage(next){
+  const previous = new Map(state.bank.map(item => [item.char, item]));
+  const requests = new Map(state.priorityQueue.map(request => [request.char, request.requestId]));
+  if(currentItem && !currentPrompt) currentPrompt = promptSnapshot(currentItem);
+  pendingRetests.forEach(entry => { if(!entry.prompt) entry.prompt = promptSnapshot(entry.item); });
+  next.bank = next.bank.map(item => {
+    const live = previous.get(item.char);
+    if(!live) return item;
+    if(!Object.hasOwn(item, 'sentence')) delete live.sentence;
+    Object.assign(live, item);
+    return live;
+  });
+  for(const request of next.priorityQueue){
+    if(request.requestId !== requests.get(request.char)) priorityConsumedToday.delete(request.char);
+  }
+  liveLearningVersion += 1;
+  Object.assign(state, next);
+  renderQueueList(); renderLearningOverview(); renderStuckList();
+  if(typeof herbalistRoom !== 'undefined' && herbalistRoom){
+    herbalistCall('updateMastered', state.bank.filter(isMastered).length);
+  }
+  refreshBlankParentQuestion();
+}
+function persistLiveLearning(incoming, reason){
+  const saved = withProgressWrite(() => {
+    if(!syncCanApplyProgress(reason)) throw new Error('请稍后接上家庭进度。');
+    const next = sharedLearning.assemble(sharedLearning.mergeLearning(state, incoming), state);
+    function applied(saved){
+      if(!saved) throw new Error('another-tab');
+      // A result may finish while an IndexedDB write is in flight. Merge the
+      // then-current local evidence again before touching canonical objects.
+      const latest = sharedLearning.assemble(sharedLearning.mergeLearning(state, next), state);
+      const changedDuringWrite = JSON.stringify(latest) !== JSON.stringify(next);
+      applyLearningToLivePage(latest);
+      if(changedDuringWrite) setTimeout(() => saveState(), 0);
+    }
+    const written = writeProgress(JSON.stringify(next), 'sync', incoming);
+    return written?.then ? written.then(applied) : applied(written);
+  });
+  // An answer queued during the merge must reach durable storage before the
+  // controller fingerprints the newly merged live state.
+  return saved?.then ? saved.then(() => progressStore ? sharedProgressWrites : undefined) : saved;
+}
 function applySyncedProgress(remote, reason){
   const incoming = migrateState(JSON.parse(JSON.stringify(remote)));
-  if(!incoming || !syncCanApplyProgress()) throw new Error('请先完成当前练习，再接上云端进度。');
+  if(!incoming || !syncCanApplyProgress(reason)) throw new Error('请先完成当前练习，再接上云端进度。');
+  if(sharedLearning && (reason === 'remote-update' || reason === 'conflict-merge')){
+    return persistLiveLearning(incoming, reason);
+  }
   return withProgressWrite(() => {
     if(!syncCanApplyProgress()) throw new Error('请先完成当前练习，再接上云端进度。');
     // Persist before replacing live objects. A quota failure leaves this question intact.
@@ -21341,12 +21413,14 @@ function renderCloudSyncStatus(){
 }
 function syncTick(){
   if(!cloudSyncController || syncUiBusy || !cloudSyncController.status().connected || parentValidation) return;
+  if(document.hidden || cloudSyncController.status().kind === 'syncing') return;
   if(progressWrites) return;
   if(progressSaveNotice){
-    Promise.resolve(saveState()).then(saved => { if(saved) return cloudSyncController.sync(); }).catch(() => {});
+    Promise.resolve(saveState()).then(saved => { if(saved) return cloudSyncController.sync(); })
+      .then(() => refreshBlankParentQuestion()).catch(() => {});
     return;
   }
-  Promise.resolve(cloudSyncController.sync()).catch(() => {});
+  Promise.resolve(cloudSyncController.sync()).then(() => refreshBlankParentQuestion()).catch(() => {});
 }
 async function cloudSyncAction(action, adopt){
   if(!cloudSyncController || syncUiBusy) return;
@@ -21390,8 +21464,9 @@ function initProgressSync(){
       fetch:window.fetch ? window.fetch.bind(window) : fetch, crypto:window.crypto,
       getState:getCloudProgressState, applyState:applySyncedProgress, canApply:syncCanApplyProgress,
       beforeRemoteWrite:ensureCloudProgressCurrent, resumeFirstJoin:true,
-      mergeOnConflict:!!sharedLearning, wouldLoseProgress:wouldLoseSharedProgress,
+      mergeOnConflict:!!sharedLearning, autoMergeOnConflict:!!sharedLearning, wouldLoseProgress:wouldLoseSharedProgress,
       onStatus:renderCloudSyncStatus, setTimeout, clearTimeout, now:() => Date.now()});
+    setInterval(() => { if(!document.hidden) syncTick(); }, 8000);
     if(cloudSyncController.status().connected) restoreSyncedRound();
     renderCloudSyncStatus();
   }catch(_){
@@ -21617,6 +21692,34 @@ function parentRequestedItem(request){
   return item;
 }
 
+function promptSnapshot(item){
+  if(!item) return null;
+  return {char:item.char, pinyin:item.pinyin, word:item.word || '',
+    ...(typeof item.sentence === 'string' ? {sentence:item.sentence} : {})};
+}
+function promptItem(item){
+  if(!item || item !== currentItem || !currentPrompt || currentMode === 'parent-test' ||
+      (typeof parentValidation !== 'undefined' && parentValidation)) return item;
+  // New hints for this same cue may arrive later; another request's cue must
+  // never change the word/reading of an in-flight exercise or delayed retest.
+  if(item.word === currentPrompt.word && item.pinyin === currentPrompt.pinyin){
+    return {...item, ...currentPrompt,
+      ...(currentPrompt.sentence || item.sentence ? {sentence:currentPrompt.sentence || item.sentence} : {})};
+  }
+  return currentPrompt;
+}
+function refreshBlankParentQuestion(){
+  if(parentQueueChanged || panelOverlay.classList.contains('show') || passedCount >= activeRoundGoal ||
+      currentMode !== 'free' || strokesPoints.length || isDrawing || submitBtn.disabled ||
+      continueBtn.classList.contains('show') || finale.classList.contains('show') || promptSpeechBusy()) return;
+  const waiting = new Set(pendingRetests.map(entry => entry.item.char));
+  const newest = unfinishedParentEntries().find(request => !waiting.has(request.char) &&
+    (!priorityConsumedToday.has(request.char) || request.requestId === currentParentRequestId));
+  if(!newest || newest.requestId === currentParentRequestId) return;
+  if(currentParentRequestId && currentItem) priorityConsumedToday.delete(currentItem.char);
+  const item = pickNextChar();
+  if(item) presentDoor(item, 'free', 1); // Replace this filler; do not advance the retest gap twice.
+}
 function pickNextChar(){
   ensureSelectionDay();
   const pendingChars = new Set(pendingRetests.map(r => r.item.char));
@@ -21807,6 +21910,7 @@ function localSentenceFor(item){
 }
 
 function sentenceHintFor(item){
+  item = promptItem(item);
   const local = localSentenceFor(item);
   if(local) return {text:local, kind:typeof item?.sentence === 'string' && item.sentence.trim() ? 'saved' : 'local'};
   try{
@@ -21902,7 +22006,7 @@ function speakText(text, button){
 }
 
 function speakPrompt(){
-  if(currentItem) speakText(currentItem.word || currentItem.char, speakBtn);
+  if(currentItem){ const item = promptItem(currentItem); speakText(item.word || item.char, speakBtn); }
 }
 
 function speakSentence(){
@@ -21936,6 +22040,7 @@ function setWritingView(on){
 // word with the tested character swapped out for its pinyin (飞龙 + 龙 → 飞lóng), so the
 // child gets the context without being shown the answer. ('_' still works for old entries.)
 function hintFor(item){
+  item = promptItem(item);
   if(!item.word) return item.pinyin;
   if(item.word.includes('_')) return item.word.split('_').join(item.pinyin);
   if(item.word.includes(item.char)) return item.word.split(item.char).join(item.pinyin);
@@ -21956,7 +22061,7 @@ function loadNextDoor(){
   const readyRetest = pendingRetests.find(r => r.fillersSeen >= 2);
   if(readyRetest){
     pendingRetests = pendingRetests.filter(r => r !== readyRetest);
-    presentDoor(readyRetest.item, 'retest', readyRetest.round, readyRetest.parentRequestId);
+    presentDoor(readyRetest.item, 'retest', readyRetest.round, readyRetest.parentRequestId, readyRetest.prompt);
   } else {
     const item = pickNextChar();
     if(!item){
@@ -21964,7 +22069,7 @@ function loadNextDoor(){
       // blind retest. If there are no fillers, test it now rather than lose it.
       if(pendingRetests.length){
         const waiting = pendingRetests.shift();
-        presentDoor(waiting.item, 'retest', waiting.round, waiting.parentRequestId);
+        presentDoor(waiting.item, 'retest', waiting.round, waiting.parentRequestId, waiting.prompt);
       } else showFinale(true);
       return;
     }
@@ -21974,13 +22079,14 @@ function loadNextDoor(){
   }
 }
 
-function presentDoor(item, mode, round, parentRequestId = null){
+function presentDoor(item, mode, round, parentRequestId = null, prompt = null){
   syncRoundCompleted = false;
   cancelTeachingRound();
   showDemoGlyph('', false);
   stopPromptSpeech();
   feedbackCall('reset');
   currentItem = item;
+  currentPrompt = prompt || promptSnapshot(item);
   currentMode = mode;
   currentRound = round;
   currentParentRequestId = mode === 'free'
@@ -22142,7 +22248,8 @@ function handleAttemptResult(ok, hint=''){
       startTeachingRound();
     } else {
       // blind write correct — don't pass yet, schedule the delayed retest
-      pendingRetests.push({ item, round: currentRound, fillersSeen: 0, parentRequestId:currentParentRequestId });
+      pendingRetests.push({ item, round: currentRound, fillersSeen: 0, parentRequestId:currentParentRequestId,
+        prompt:currentPrompt || promptSnapshot(item) });
       setWritingView(false);      // put the grid away; only "继续" should be tappable now
       submitBtn.style.display = 'none';
       clearBtn.style.display = 'none';
@@ -22455,10 +22562,13 @@ onTap(submitBtn, async function(){
 
 onTap(clearBtn, function(){
   clearCanvas();
+  refreshBlankParentQuestion();
+  if(typeof syncTick === 'function') syncTick();
 });
 
 onTap(continueBtn, function(){
   loadNextDoor();
+  if(typeof syncTick === 'function') syncTick();
 });
 
 onTap(restartBtn, function(){

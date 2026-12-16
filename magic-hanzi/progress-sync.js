@@ -575,7 +575,7 @@
       }
     }
 
-    async function archiveLocalBackups(token, localRevision) {
+    async function archiveLocalBackups(token, localRevision, reason) {
       var raw, archive;
       try {
         raw = storage.getItem(BACKUP_KEY);
@@ -587,7 +587,7 @@
         });
       } catch (_) { return false; }
       ensureUnchanged(token, localRevision);
-      if (!mayApply()) return false;
+      if (!mayApply(reason)) return false;
       try {
         // Release only an exact copy already committed in the durable store.
         // Leave a newer archive, unreadable record, or unrelated key untouched.
@@ -630,9 +630,15 @@
           return true;
         }).slice(0, BACKUP_LIMIT);
     }
-    function mayApply() {
-      try { return typeof options.canApply !== 'function' || options.canApply() === true; }
+    function mayApply(reason) {
+      try { return typeof options.canApply !== 'function' || options.canApply(reason) === true; }
       catch (_) { return false; }
+    }
+    function automaticMergeEnabled() {
+      // Only a caller that explicitly promises a merge implementation may
+      // reconcile a same-family update without asking the user to choose.
+      return options.autoMergeOnConflict === true && options.mergeOnConflict === true &&
+        typeof options.applyState === 'function';
     }
     async function applyBackedUpProgress(remote, reason) {
       var result;
@@ -643,11 +649,11 @@
     }
     async function adopt(remote, token, localRevision, reason, candidateMeta) {
       ensureUnchanged(token, localRevision);
-      if (!mayApply()) return emit('pending', '云端有更新，等这一题结束后再同步');
+      if (!mayApply(reason)) return emit('pending', '云端有更新，等这一题结束后再同步');
       var before = snapshot();
       await backup(before, remote, reason);
       ensureUnchanged(token, localRevision);
-      if (!mayApply()) return emit('pending', '云端有更新，等这一题结束后再同步');
+      if (!mayApply(reason)) return emit('pending', '云端有更新，等这一题结束后再同步');
       if (typeof options.applyState !== 'function') throw problem('当前页面暂不能恢复同步进度');
       var stagedMeta = Object.assign({}, candidateMeta || meta, { dirty: true, requireConflict: true });
       // Adoption is a two-step local transaction. Keep the previous baseline
@@ -655,26 +661,26 @@
       // barrier also protects a reload/crash between identity and primary save.
       try { await persist(stagedMeta, token); }
       catch (error) {
-        if (!error.storageQuota || !await archiveLocalBackups(token, localRevision)) throw error;
+        if (!error.storageQuota || !await archiveLocalBackups(token, localRevision, reason)) throw error;
         ensureUnchanged(token, localRevision);
-        if (!mayApply()) return emit('pending', '云端有更新，等这一题结束后再同步');
+        if (!mayApply(reason)) return emit('pending', '云端有更新，等这一题结束后再同步');
         await persist(stagedMeta, token);
       }
       ensureEpoch(token);
       meta = stagedMeta;
       ensureUnchanged(token, localRevision);
-      if (!mayApply()) throw problem('请先完成当前练习，再接上家庭进度。两份进度已在本机备份。', 'conflict');
+      if (!mayApply(reason)) throw problem('请先完成当前练习，再接上家庭进度。两份进度已在本机备份。', 'conflict');
       try { await applyBackedUpProgress(remote, reason); }
       catch (error) {
         ensureEpoch(token);
         if (!quotaError(error)) {
           throw problem('当前页面未接受云端进度；两份进度已在本机备份，请重新选择保留哪份', 'conflict');
         }
-        if (!await archiveLocalBackups(token, localRevision)) {
+        if (!await archiveLocalBackups(token, localRevision, reason)) {
           throw problem('本机存储空间不足，云端进度未接入。两份进度的备份可在「手动备份」查看。', 'conflict');
         }
         ensureUnchanged(token, localRevision);
-        if (!mayApply()) throw problem('请先完成当前练习，再接上家庭进度。两份进度已在本机备份。', 'conflict');
+        if (!mayApply(reason)) throw problem('请先完成当前练习，再接上家庭进度。两份进度已在本机备份。', 'conflict');
         try { await applyBackedUpProgress(remote, reason); }
         catch (_) {
           ensureEpoch(token);
@@ -706,7 +712,7 @@
         }
         return emit('pending', '进度已读取，但本机还有新的改动；请再次同步');
       }
-      return emit('synced', '两台设备的学习进度已同步');
+      return emit('synced', '本机与云端学习进度已同步');
     }
     async function write(current, derived, remote, token, localRevision, candidateMeta, retryLocal) {
       var body = await encrypt(current, derived, token);
@@ -907,8 +913,9 @@
       if (!meta) return Promise.resolve(emit('off', '尚未开启跨设备同步'));
       if (inFlight) return inFlight;
       if (interruptedPasswordJoin()) return resumePasswordJoin();
-      if (meta.requireConflict) return Promise.resolve(emit('conflict', '上次采用进度未确认完成；两份进度仍保留，请选择保留哪份'));
-      if (view.kind === 'conflict') return Promise.resolve(status());
+      var mergeExistingConflict = automaticMergeEnabled() && (meta.requireConflict || view.kind === 'conflict');
+      if (meta.requireConflict && !mergeExistingConflict) return Promise.resolve(emit('conflict', '上次采用进度未确认完成；两份进度仍保留，请选择保留哪份'));
+      if (view.kind === 'conflict' && !mergeExistingConflict) return Promise.resolve(status());
       var token = epoch;
       return run(token, async function () {
         var local = refreshLocal();
@@ -947,15 +954,25 @@
           meta.baseUpdateTime = remote.updateTime;
           meta.baseHash = remote.hash;
           meta.dirty = false;
+          // An interrupted adoption is settled only after a fresh authenticated
+          // read confirms that the current local state is already identical.
+          if (mergeExistingConflict) meta.requireConflict = false;
           meta.lastSyncedAt = now();
           await saveMeta();
           ensureEpoch(token);
           conflictRemote = null;
-          return emit('synced', '两台设备的学习进度已同步');
+          return emit('synced', '本机与云端学习进度已同步');
+        }
+        if (mergeExistingConflict) {
+          return adopt(remote, token, localRevision, 'conflict-merge');
         }
         if (remote.updateTime !== meta.baseUpdateTime) {
-          if (meta.dirty) throw problem('两台设备都更新过学习进度，请选择保留哪份；两份都还在', 'conflict');
+          if (meta.dirty) {
+            if (automaticMergeEnabled()) return adopt(remote, token, localRevision, 'conflict-merge');
+            throw problem('两台设备都更新过学习进度，请选择保留哪份；两份都还在', 'conflict');
+          }
           if (typeof options.wouldLoseProgress === 'function' && options.wouldLoseProgress(remote.state) === true) {
+            if (automaticMergeEnabled()) return adopt(remote, token, localRevision, 'conflict-merge');
             throw problem('家庭进度缺少本机已有的学习记录，请在设置里选择合并两份进度。', 'conflict');
           }
           return adopt(remote, token, localRevision, 'remote-update');
@@ -966,7 +983,7 @@
           meta.lastSyncedAt = now();
           await saveMeta();
           ensureEpoch(token);
-          return emit('synced', '两台设备的学习进度已同步');
+          return emit('synced', '本机与云端学习进度已同步');
         }
         return write(local, derived, remote, token, localRevision, null, true);
       });
@@ -1075,7 +1092,7 @@
         ensureUnchanged(token, localRevision);
         if (choice === 'remote' || merging) {
           if (!remote) throw problem('云端已没有这份进度，本机进度仍保留', 'conflict');
-          if (!mayApply()) return emit('conflict', '请先结束当前书写，再选择采用云端进度');
+          if (!mayApply(merging ? 'conflict-merge' : undefined)) return emit('conflict', '请先结束当前书写，再选择采用云端进度');
           return adopt(remote, token, localRevision, merging ? 'conflict-merge' : 'conflict-remote');
         }
         await backup(current, remote, 'conflict-local');

@@ -415,12 +415,9 @@ async function syncStatusAndOpenSettings() {
   await flush();
   firestore.anotherDeviceSaved({ ...remoteUpdate, bank: [...remoteUpdate.bank, item('宝', 'bǎo', [TODAY])] });
   await tapSyncButton(page, 'cloudSyncNowBtn');
-  assert.equal(status(), '跨设备同步 · 已连接 · 等待合并');
-  assert.equal(page.ids.get('cloudSyncConflict').hidden, false);
-  assert.equal(todayText(), '今天练了 40 个字 · 已通过 32 个');
-
-  await tapSyncButton(page, 'cloudMergeBtn');
-  assert.equal(todayText(), '今天练了 41 个字 · 已通过 33 个');
+  assert.equal(status(), '跨设备同步 · 已连接 · 待同步');
+  assert.equal(page.ids.get('cloudSyncConflict').hidden, true, 'The opted-in same-family merge does not require a parent to resolve ordinary concurrent progress');
+  assert.equal(todayText(), '今天练了 41 个字 · 已通过 33 个', 'Automatically preserve the local answer and remote pass together');
   assert.equal(parentPlan(), heldPlan);
   assert.deepEqual(passedDays(read(page.storage, OLD_SAVE), '固'), [TODAY]);
   assert.deepEqual(passedDays(read(page.storage, OLD_SAVE), '宝'), [TODAY]);
@@ -475,7 +472,12 @@ async function remotePullPreservesDatedMastery() {
   assert.deepEqual(passedDays(adopted, '敢'), dates, 'Count distinct, chronologically sorted formal passes from both fields');
   assert.deepEqual(passedDays(adopted, '奖'), dates, 'The other mastered character remains intact');
   assert.deepEqual(passedDays(adopted, '止'), [], 'Failed practice is not a pass even when the dates are valid');
-  assert.deepEqual(adopted.bank[1].history, gapInDates.history, 'Preserve the underlying dated attempt history');
+  assert.deepEqual(adopted.bank[1].history, [
+    {day:dates[0], outcome:'first-try'}, {day:dates[0], outcome:'first-try'},
+    {day:'2026-10-30', outcome:'abandoned'},
+    {day:dates[1], outcome:'first-try'}, {day:dates[1], outcome:'retest-pass'},
+    {day:dates[2], outcome:'first-try'}, {day:dates[2], outcome:'retest-pass'},
+  ], 'A live merge preserves both devices’ actual dated outcomes, including duplicate counts');
   assert.equal(page.ids.get('learningMemoryCount').textContent, '2 字', 'A normal cloud pull cannot undercount documented mastery');
 
   if (page.run('cloudSyncController.status().kind') !== 'synced') await tapSyncButton(page, 'cloudSyncNowBtn');

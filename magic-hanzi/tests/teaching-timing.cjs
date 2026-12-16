@@ -68,7 +68,7 @@ function environment() {
     setDoorClosed() {}, renderProgressPath() {},
   });
   const run = code => vm.runInContext(code, context);
-  run(`let currentItem=null,currentMode='free',currentRound=1,currentParentRequestId=null;
+  run(`let currentItem=null,currentMode='free',currentRound=1,currentParentRequestId=null,currentPrompt=null;
     let stepIndex=0,stepAttempts=0,timerHandle=null,teachingRunId=0,strokesPoints=[];
     let syncRoundCompleted=false;`);
   const timingModule = html.match(/<script data-source="learning-timing\.js">([\s\S]*?)<\/script>/);
@@ -77,6 +77,7 @@ function environment() {
   const stages = html.match(/const TEACHING_STEPS\s*=\s*[^;]+;/);
   assert.ok(stages);
   run(stages[0]);
+  run(source('function promptSnapshot(item){', 'function refreshBlankParentQuestion(){'));
   run(source('function cancelTeachingRound(){', '// ---------- freehand drawing surface'));
   run(source('function clearCanvas(){', '// ---------- character stroke data'));
   run(source('function escapeText(value){', 'function renderQueueList(){'));
@@ -109,7 +110,7 @@ function environment() {
   }
   function begin(item, stage = 0) {
     context.item = item; context.stage = stage;
-    return run("currentItem=item;currentMode='teaching';stepIndex=stage;startTeachingRound();");
+    return run("currentItem=item;currentPrompt=promptSnapshot(item);currentMode='teaching';stepIndex=stage;startTeachingRound();");
   }
   function present(item) { context.nextItem = item; run("presentDoor(nextItem,'free',1);"); }
   return { ui, context, run, plans, requests, intervalStarts, drain, tick, frame, begin, present,

@@ -57,13 +57,14 @@ function environment() {
     setWritingView: visible => calls.writing.push(visible), renderProgressPath: () => { calls.progress++; },
     startTeachingRound: () => { calls.teaching++; }, getCharData: () => Promise.resolve({}),
   });
-  vm.runInContext(`let state={priorityQueue:[],bank:[]},currentItem=null,currentMode='free',currentRound=1,currentParentRequestId=null;
+  vm.runInContext(`let state={priorityQueue:[],bank:[]},currentItem=null,currentMode='free',currentRound=1,currentParentRequestId=null,currentPrompt=null;
     let passedCount=0,stepIndex=0,stepAttempts=0,pendingRetests=[],syncApplying=false;`, context);
   const teachingSteps = html.match(/const TEACHING_STEPS\s*=\s*[^;]+;/);
   assert.ok(teachingSteps, 'Production declaration missing: TEACHING_STEPS');
   vm.runInContext(teachingSteps[0], context);
   vm.runInContext(source('const MASTERED_DAYS =', '// ---------- 笔迹记录'), context);
   vm.runInContext(source('function parentPriorityEntries(){', 'function unfinishedParentEntries(){'), context);
+  vm.runInContext(source('function promptSnapshot(item){', 'function refreshBlankParentQuestion(){'), context);
   vm.runInContext(source('function feedbackCall(', 'let activeSpeech = null;'), context);
   vm.runInContext(source('let activeSpeech = null;', '// The demo character'), context);
   vm.runInContext(source('function hintFor(item){', '// ---------- main flow ----------'), context);
@@ -76,7 +77,7 @@ function environment() {
     context.item = item;
     context.mode = mode;
     context.blind = blind;
-    run("currentItem=item;currentMode=mode;currentRound=1;currentParentRequestId='request-1';stepIndex=blind?TEACHING_STEPS.length-1:0;stepAttempts=0;state.bank=[item];state.priorityQueue=[{char:item.char,requestId:'request-1',addedDay:todayStr()}];");
+    run("currentItem=item;currentPrompt=promptSnapshot(item);currentMode=mode;currentRound=1;currentParentRequestId='request-1';stepIndex=blind?TEACHING_STEPS.length-1:0;stepAttempts=0;state.bank=[item];state.priorityQueue=[{char:item.char,requestId:'request-1',addedDay:todayStr()}];");
     return item;
   }
   function advance(ms) {
