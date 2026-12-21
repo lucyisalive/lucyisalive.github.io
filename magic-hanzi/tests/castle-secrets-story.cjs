@@ -3,11 +3,12 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const source=fs.readFileSync(path.join(__dirname,'../castle-secrets-story.js'),'utf8');
 let assertions=0;
 function check(actual,expected,label){assert.deepEqual(actual,expected,label);assertions++;}
-function fixture({reduced=false,hidden=false}={}) {
- let now=0,serial=0;const timers=new Map(),listeners=new Map();
+function fixture({reduced=false,hidden=false,imageMode='ready'}={}) {
+ let now=0,serial=0;const timers=new Map(),listeners=new Map(),images=[];
  class Node {
   constructor(tag='div'){this.tagName=tag;this.children=[];this.parentNode=null;this.attrs={};this.dataset={};this.className='';this.hidden=false;this.events=new Map();this.style={setProperty(k,v){this[k]=String(v);}};this.classList={contains:n=>this.className.split(/\s+/).includes(n),add:(...ns)=>{this.className=[...new Set(this.className.split(/\s+/).filter(Boolean).concat(ns))].join(' ');},remove:(...ns)=>{this.className=this.className.split(/\s+/).filter(n=>!ns.includes(n)).join(' ');},toggle:(n,f)=>{const on=f===undefined?!this.classList.contains(n):f;this.classList[on?'add':'remove'](n);return on;}};}
   setAttribute(k,v){this.attrs[k]=String(v);if(k==='class')this.className=String(v);if(k.startsWith('data-'))this.dataset[k.slice(5).replace(/-([a-z])/g,(_,c)=>c.toUpperCase())]=String(v);}
+  set src(v){this.attrs.src=v;this.complete=true;this.naturalWidth=1086;this.onload?.();}
   set innerHTML(html){this.children=[];const stack=[this];for(const m of html.matchAll(/<\/?([a-z][\w:-]*)\b([^>]*)>/gi)){if(m[0].startsWith('</')){if(stack.length>1)stack.pop();continue;}const n=new Node(m[1]);for(const a of m[2].matchAll(/([\w-]+)=["']([^"']*)["']/g))n.setAttribute(a[1],a[2]);stack.at(-1).appendChild(n);if(!m[0].endsWith('/>')&&!['img','input','br','meta','link'].includes(m[1]))stack.push(n);}}
   appendChild(n){n.parentNode=this;this.children.push(n);return n;}
   querySelectorAll(selector){const out=[];function has(n,t){if(t[0]==='.')return n.classList.contains(t.slice(1));const attr=/^\[([\w-]+)(?:="([^"]+)")?\]$/.exec(t);return attr?Object.hasOwn(n.attrs,attr[1])&&(attr[2]===undefined||n.attrs[attr[1]]===attr[2]):n.tagName===t;}const visit=n=>{for(const c of n.children){if(has(c,selector))out.push(c);visit(c);}};visit(this);return out;}
@@ -16,10 +17,11 @@ function fixture({reduced=false,hidden=false}={}) {
   remove(){if(this.parentNode)this.parentNode.children=this.parentNode.children.filter(n=>n!==this);}
  }
  const motion={matches:reduced,addEventListener(k,f){this.change=f;},removeEventListener(){this.change=null;}};
- const window={matchMedia:()=>motion,setTimeout(f,ms){timers.set(++serial,{at:now+ms,f});return serial;},clearTimeout:id=>timers.delete(id)};
+ class Image {constructor(){images.push(this);this.naturalWidth=0;}set src(v){this.url=v;if(imageMode==='ready'){this.naturalWidth=1086;this.onload?.();}}}
+ const window={Image,matchMedia:()=>motion,setTimeout(f,ms){timers.set(++serial,{at:now+ms,f});return serial;},clearTimeout:id=>timers.delete(id)};
  const body=new Node('body'),document={body,defaultView:window,hidden,createElement:t=>new Node(t),addEventListener:(k,f)=>listeners.set(k,f),removeEventListener:k=>listeners.delete(k)};
  vm.runInNewContext(source,{window,document,Date});const story=window.HanziCastleSecretsStory.create({document});
- return {story,node:story.element,document,motion,timers,listeners,advance(ms){const until=now+ms;for(;;){const due=[...timers].filter(([,v])=>v.at<=until).sort((a,b)=>a[1].at-b[1].at);if(!due.length)break;const[id,t]=due[0];timers.delete(id);now=t.at;t.f();}now=until;}};
+ return {story,node:story.element,document,motion,timers,listeners,images,advance(ms){const until=now+ms;for(;;){const due=[...timers].filter(([,v])=>v.at<=until).sort((a,b)=>a[1].at-b[1].at);if(!due.length)break;const[id,t]=due[0];timers.delete(id);now=t.at;t.f();}now=until;}};
 }
 const stageSpecs={hearth:{duration:10000,progress:'.cs-added',finish:'cs-outside'},store:{duration:7500,progress:'.cs-lit',finish:'cs-face-changed'},sword:{duration:7000,progress:'.cs-eaten',finish:'cs-sword-raised'}};
 {
@@ -80,5 +82,33 @@ for(const [stage,spec] of Object.entries(stageSpecs)) {
 }
 for(const file of [...new Set([...source.matchAll(/assets\/story\/castle-secret-[a-z0-9-]+\.webp/g)].map(m=>m[0]))]){
  const bytes=fs.readFileSync(path.join(__dirname,'..',file));check(bytes.subarray(0,4).toString(),'RIFF','Production image exists as real WebP');
+}
+{
+ const e=fixture({imageMode:'pending'}),panel=e.node.querySelector('[data-castle-scene="hearth"]'),status=e.node.querySelector('[data-castle-load]');
+ e.story.render('hearth',9,false);check(e.images.length,2,'Warm both exterior images when entering the furnace');
+ e.story.render('hearth',10,true);e.advance(2800);
+ check(panel.classList.contains('cs-outside'),false,'Slow exterior cannot reveal the bare green fallback');
+ check(status.hidden,false,'Loading status is visible while the fully painted furnace remains');
+ e.images[0].naturalWidth=1086;e.images[0].onload();check(panel.classList.contains('cs-outside'),false,'Road alone is insufficient without castle');
+ e.images[1].naturalWidth=1536;e.images[1].onload();check(panel.classList.contains('cs-outside'),true,'Reveal exterior only after both decoded images are ready');
+ const actualRoad=e.node.querySelector('[data-castle-road]');check(actualRoad.attrs.src,e.images[0].url,'Rebind the actual displayed valley to the successful resource');check(actualRoad.naturalWidth>0,true,'The actual valley node must be decoded');check(actualRoad.hidden,false,'Successful loading unhides the recovered valley');
+ check(status.hidden,true,'Successful loading removes status');e.story.dispose();check(e.timers.size,0,'Dispose cancels all animation and asset timers');
+}
+{
+ const e=fixture({imageMode:'pending'}),panel=e.node.querySelector('[data-castle-scene="hearth"]'),retry=e.node.querySelector('[data-castle-retry]');
+ e.story.render('hearth',10,false);e.images[0].onerror();
+ check(panel.classList.contains('cs-outside'),false,'Failed image keeps furnace on restored completion');check(retry.hidden,false,'Failed load offers a retry');
+ check(e.story.isEndingComplete('hearth'),true,'Scenery failure never blocks completion or learning');
+ const old=e.images.slice();retry.events.get('click')({stopPropagation(){}});check(e.images.length,4,'Retry requests both resources afresh');
+ check(e.images[2].url.includes('castle_retry='),true,'Retry avoids retaining a failed cached response');
+ old.forEach(img=>{img.naturalWidth=100;img.onload();});check(panel.classList.contains('cs-outside'),false,'Late callbacks from failed attempt cannot reveal scene');
+ e.images.slice(2).forEach(img=>{img.naturalWidth=100;img.onload();});check(panel.classList.contains('cs-outside'),true,'A successful retry restores the actual castle');
+ check(e.node.dataset.count,'10','Retry never changes passage count');e.story.dispose();
+}
+{
+ const e=fixture({imageMode:'pending'}),panel=e.node.querySelector('[data-castle-scene="hearth"]');
+ e.story.render('hearth',10,false);e.advance(12000);check(e.node.querySelector('[data-castle-retry]').hidden,false,'A stalled request gets a bounded retry prompt');
+ e.story.render('store',3,false);e.images.forEach(img=>{img.naturalWidth=100;img.onload();});check(panel.hidden,true,'Late network response cannot bring back a departed scene');check(e.node.dataset.stage,'store','Late response cannot change active stage');
+ e.story.dispose();check(e.timers.size,0,'Late asset cleanup is complete');
 }
 console.log('castle-secrets-story: '+assertions+' checks passed; exact ten logs/candles/spinach, walking castle, face change, sword release, restore, reduced/hidden/failure and cancellation.');

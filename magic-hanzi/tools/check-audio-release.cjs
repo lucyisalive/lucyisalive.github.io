@@ -18,6 +18,7 @@ const checks = [
   ['tests/castle-secrets-story.cjs'],
   ['tests/sky-summons-story.cjs'],
   ['tests/eight-stories.cjs'],
+  ['tests/story-scene-visibility.cjs'],
   ['tests/magic-shop-catalog.cjs'],
   ['tests/magic-shop-ledger.cjs'],
   ['tests/magic-shop-room-input.cjs', '--browser-required'],

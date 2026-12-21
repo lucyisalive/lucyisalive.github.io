@@ -53,10 +53,11 @@
           <div class="cs-embers">${Array.from({length:18},(_,i)=>`<i style="--ember-x:${26+(i*17)%49}%;--ember-delay:${i*-.27}s;--ember-drift:${(i%5-2)*19}px"></i>`).join('')}</div>
           <svg class="cs-power-pipes" viewBox="0 0 600 800"><path d="M202 380C125 363 91 334 90 245V178Q90 138 148 143L228 171M390 381C467 355 494 315 480 243L432 214V145M320 337V15"/></svg>
         </div>
-        <div class="cs-castle-outside"><div class="cs-valley-drift"><img class="cs-room-art" src="${art.road}" alt=""/></div>
+        <div class="cs-castle-outside"><div class="cs-valley-drift"><img class="cs-room-art" data-castle-road="true" src="${art.road}" alt=""/></div>
           <div class="cs-castle-shadow"></div><div class="cs-walking-castle">${castleFrames}</div>
           <div class="cs-road-dust">${Array.from({length:8},(_,i)=>`<i style="--dust-i:${i}"></i>`).join('')}</div>
         </div><div class="cs-frame-shade"></div>
+        <div class="cs-load-status" data-castle-load="true" hidden><span role="status" aria-live="polite"></span><button type="button" data-castle-retry="true" hidden>重试画面</button></div>
       </div></section>
       <section class="cs-panel cs-store" data-castle-scene="store" hidden><div class="cs-frame">
         <div class="cs-store-world"><img class="cs-room-art cs-store-art" src="${art.store}" alt=""/>
@@ -85,15 +86,73 @@
       spinach=Array.from(element.querySelectorAll('[data-spinach]')),strength=Array.from(element.querySelectorAll('[data-strength]'));
     const counts={hearth:0,store:0,sword:0},phases={hearth:'progress',store:'progress',sword:'progress'};
     let current=null,epoch=0,disposed=false;const timers=new Set();
+    const view=doc.defaultView||window,roadImage=element.querySelector('[data-castle-road]');
+    const loadStatus=element.querySelector('[data-castle-load]'),loadText=loadStatus.querySelector('span'),retryButton=element.querySelector('[data-castle-retry]');
+    let outsideRequested=false,assetState='idle',assetEpoch=0,assetTimer=null,assetImages=[];
+    function updateOutside() {
+      const show=outsideRequested&&counts.hearth===10&&assetState==='ready';
+      scenes.hearth.classList.toggle('cs-outside',show);
+      const waiting=outsideRequested&&counts.hearth===10&&assetState!=='ready';
+      loadStatus.hidden=!waiting;retryButton.hidden=assetState!=='error';
+      element.setAttribute('aria-hidden',waiting?'false':'true');
+      loadText.textContent=assetState==='error'?'城堡画面暂未载入。':'城堡画面正在载入…';
+      scenes.hearth.dataset.assets=assetState;
+    }
+    function clearAssetTimer(){if(assetTimer!==null)view.clearTimeout(assetTimer);assetTimer=null;}
+    function failOutside() {
+      if(disposed)return;assetState='error';clearAssetTimer();updateOutside();
+    }
+    function loadOutside(retry=false) {
+      if(disposed||(!retry&&assetState!=='idle'))return;
+      clearAssetTimer();const token=++assetEpoch;assetState='loading';assetImages=[];updateOutside();
+      const retryUrl=src=>retry&&!/^(?:blob:|data:)/i.test(src)?src+(src.includes('?')?'&':'?')+'castle_retry='+token:src;
+      const urls={road:retryUrl(art.road),castle:retryUrl(art.castleCycle)};
+      if(retry){roadImage.src=urls.road;roadImage.hidden=false;element.querySelectorAll('[data-castle-frame]').forEach(frame=>frame.querySelector('image')?.setAttribute('href',urls.castle));}
+      if(typeof view.Image!=='function'){failOutside();return;}
+      const ready=new Set();
+      const loaded=key=>{
+        if(disposed||token!==assetEpoch)return;
+        ready.add(key);if(ready.size!==2)return;
+        const finish=()=>{
+          if(disposed||token!==assetEpoch)return;
+          if(!roadImage.naturalWidth){failed();return;}
+          clearAssetTimer();assetState='ready';roadImage.hidden=false;updateOutside();
+        };
+        // Decode the actual displayed node as well: an earlier DOM request may
+        // have failed even though the separate preload subsequently succeeded.
+        roadImage.onload=()=>{if(typeof roadImage.decode!=='function')finish();};
+        roadImage.onerror=failed;roadImage.src=urls.road;
+        element.querySelectorAll('[data-castle-frame]').forEach(frame=>frame.querySelector('image')?.setAttribute('href',urls.castle));
+        if(typeof roadImage.decode==='function'){
+          try{Promise.resolve(roadImage.decode()).then(finish,failed);}catch(_){failed();}
+        }else if(roadImage.complete&&roadImage.naturalWidth)finish();
+      };
+      const failed=()=>{if(!disposed&&token===assetEpoch)failOutside();};
+      // Slow/failed scenery never replaces the fully drawn furnace with bare green.
+      // A late success can still recover; a new retry invalidates older callbacks.
+      assetTimer=view.setTimeout(failed,12000);
+      Object.entries(urls).forEach(([key,src])=>{
+        const image=new view.Image();assetImages.push(image);
+        image.onload=()=>{
+          if(!image.naturalWidth){failed();return;}
+          if(typeof image.decode==='function'){
+            try{Promise.resolve(image.decode()).then(()=>loaded(key),failed);}catch(_){failed();}
+          }else loaded(key);
+        };
+        image.onerror=failed;image.src=src;
+      });
+    }
+    function requestOutside(){outsideRequested=true;loadOutside();updateOutside();}
+    retryButton.addEventListener('click',event=>{event.stopPropagation?.();loadOutside(true);});
     const motion=doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)');
     const reduced=()=>Boolean(motion?.matches);
     function cancel(){epoch++;timers.forEach(t=>window.clearTimeout(t));timers.clear();}
     function later(ms,fn){const token=epoch;const t=window.setTimeout(()=>{timers.delete(t);if(!disposed&&token===epoch)fn();},ms);timers.add(t);}
-    function clearPhase(stage){const s=scenes[stage];s.classList.remove('cs-is-ending','cs-is-finished','cs-outside','cs-jewel-revealed','cs-face-changed','cs-face-old','cs-face-child','cs-sword-gripped','cs-sword-pulling','cs-sword-raised');s.dataset.contact='none';}
-    function finalPose(stage){clearPhase(stage);if(counts[stage]!==10){phases[stage]='progress';return;}phases[stage]='done';scenes[stage].classList.add('cs-is-finished');if(stage==='hearth')scenes[stage].classList.add('cs-outside');if(stage==='store')scenes[stage].classList.add('cs-jewel-revealed','cs-face-child','cs-face-changed');if(stage==='sword'){scenes[stage].classList.add('cs-sword-gripped','cs-sword-raised');scenes[stage].dataset.contact='clear';}}
+    function clearPhase(stage){const s=scenes[stage];s.classList.remove('cs-is-ending','cs-is-finished','cs-outside','cs-jewel-revealed','cs-face-changed','cs-face-old','cs-face-child','cs-sword-gripped','cs-sword-pulling','cs-sword-raised');s.dataset.contact='none';if(stage==='hearth'){outsideRequested=false;updateOutside();}}
+    function finalPose(stage){clearPhase(stage);if(counts[stage]!==10){phases[stage]='progress';return;}phases[stage]='done';scenes[stage].classList.add('cs-is-finished');if(stage==='hearth')requestOutside();if(stage==='store')scenes[stage].classList.add('cs-jewel-revealed','cs-face-child','cs-face-changed');if(stage==='sword'){scenes[stage].classList.add('cs-sword-gripped','cs-sword-raised');scenes[stage].dataset.contact='clear';}}
     function resetExit(){cancel();Object.keys(scenes).forEach(finalPose);}
     function begin(stage){cancel();clearPhase(stage);if(reduced()||doc.hidden){finalPose(stage);return 0;}const scene=scenes[stage];phases[stage]='ending';scene.classList.add('cs-is-ending');
-      if(stage==='hearth')later(2800,()=>scene.classList.add('cs-outside'));
+      if(stage==='hearth')later(2800,requestOutside);
       if(stage==='store'){later(1100,()=>scene.classList.add('cs-jewel-revealed'));later(3100,()=>scene.classList.add('cs-face-old'));later(5000,()=>scene.classList.add('cs-face-child','cs-face-changed'));}
       if(stage==='sword'){later(800,()=>{scene.classList.add('cs-sword-gripped');scene.dataset.contact='gripped';});later(2300,()=>{scene.classList.add('cs-sword-pulling');scene.dataset.contact='pulling';});later(5200,()=>{scene.classList.add('cs-sword-raised');scene.dataset.contact='clear';});}
       later(DURATION[stage],()=>{phases[stage]='done';scene.classList.add('cs-is-finished');});return DURATION[stage];
@@ -110,15 +169,17 @@
       if(stage==='store')candles.forEach((e,i)=>{e.classList.toggle('cs-lit',i<next);e.classList.remove('cs-new');if(changed&&i===next-1){void e.offsetWidth;e.classList.add('cs-new');}});
       if(stage==='sword'){spinach.forEach((e,i)=>e.classList.toggle('cs-eaten',i<next));strength.forEach((e,i)=>e.classList.toggle('cs-powered',i<next));scene.classList.remove('cs-take-bite');if(changed){void scene.offsetWidth;scene.classList.add('cs-take-bite');}}
       counts[stage]=next;current=stage;
+      if(stage==='hearth')loadOutside();
       if(next===10){if(changed)begin(stage);else finalPose(stage);}else{clearPhase(stage);phases[stage]='progress';}
     }
     const visibility=()=>{element.classList.toggle('cs-paused',Boolean(doc.hidden));if(doc.hidden)resetExit();};doc.addEventListener('visibilitychange',visibility);
     const motionChange=()=>{if(reduced())resetExit();};motion?.addEventListener?.('change',motionChange);
     visibility();
-    element.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>{img.hidden=true;}));
+    element.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>{img.hidden=true;if(img===roadImage)failOutside();}));
+    element.querySelectorAll('[data-castle-frame]').forEach(frame=>frame.querySelector('image')?.addEventListener('error',failOutside));
     return {element,render,resetExit,playExit:()=>0,arrivalTime:stage=>reduced()?0:DURATION[stage]||0,
       isEndingComplete:stage=>counts[stage]===10&&phases[stage]==='done',
-      dispose(){disposed=true;cancel();doc.removeEventListener?.('visibilitychange',visibility);motion?.removeEventListener?.('change',motionChange);element.remove?.();}};
+      dispose(){disposed=true;assetEpoch++;clearAssetTimer();assetImages.forEach(image=>{image.onload=image.onerror=null;});assetImages=[];cancel();doc.removeEventListener?.('visibilitychange',visibility);motion?.removeEventListener?.('change',motionChange);element.remove?.();}};
   }
   window.HanziCastleSecretsStory=Object.freeze({create});
 })(window);

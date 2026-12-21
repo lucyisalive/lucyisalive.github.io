@@ -38,6 +38,9 @@
   overflow: hidden;
   pointer-events: none;
 }
+.has-herbalist :is(.story-enchantment, .story-castle-secrets, .story-sky-summons):not([hidden]) {
+  display: block;
+}
 
 #herbalistBackdrop {
   position: fixed;
