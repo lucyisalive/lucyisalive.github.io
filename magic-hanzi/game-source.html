@@ -2,7 +2,7 @@
 <html lang="zh">
 <head>
 <meta charset="UTF-8">
-<meta name="game-version" content="2026.12.21.1">
+<meta name="game-version" content="2026.12.22.1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>魔法闯关汉字游戏</title>
 <link rel="stylesheet" href="game-feedback.css?v=2026.11.02.4">
@@ -755,7 +755,7 @@
         </details>
       </div>
     </section>
-    <p class="hint-text" id="gameVersion">版本 2026.12.21.1</p>
+    <p class="hint-text" id="gameVersion">版本 2026.12.22.1</p>
   </div>
 </div>
 
@@ -867,7 +867,7 @@ function defaultBank(){
 const BANK_VERSION = 5;
 const ROUND_GOAL = 20;
 let activeRoundGoal = ROUND_GOAL;
-const GAME_VERSION = '2026.12.21.1';
+const GAME_VERSION = '2026.12.22.1';
 
 let state = {
   bank: defaultBank(),
@@ -5577,7 +5577,7 @@ const BATCH_SEPARATOR = new RegExp(`[\\r\\n\\u2028\\u2029]|(?![:：][\\s:：]*[$
 function parseBatch(text){
   const items = [], bad = [];
   text.split(BATCH_SEPARATOR).forEach(raw => {
-    let s = raw.trim().replace(/^的+/, '').trim();
+    let s = raw.trim();
     if(!s) return;
 
     // optional explicit pinyin at the end, e.g. "单薄的薄 bó"
@@ -5586,14 +5586,22 @@ function parseBatch(text){
     if(m){ s = m[1].trim(); forced = m[2]; }
 
     let word = '', char = '';
-    let mm;
-    if((mm = s.match(/^(.+)的(.)$/))){            // 奇迹的迹  (greedy: 我的书的书 → 我的书 / 书)
-      word = mm[1]; char = mm[2];
-    } else if((mm = s.match(/^(\S+)[\s]+(\S)$/))){ // 奇迹 迹
-      word = mm[1]; char = mm[2];
-    } else if(/^[一-鿿]$/.test(s)){        // 迹
-      char = s;
-    } else {
+    // Parse the complete entry first: 的确 and the standalone character 的
+    // are legitimate input. Only an otherwise invalid voice fragment may fall
+    // back to the old leading-的 cleanup; never rewrite an already valid cue.
+    for(const candidate of [s, s.replace(/^的+/, '').trim()]){
+      let mm;
+      if((mm = candidate.match(/^(.+)的(.)$/))){ // 奇迹的迹; 我的书的书 → 我的书 / 书
+        word = mm[1]; char = mm[2];
+      } else if((mm = candidate.match(/^(\S+)[\s]+(\S)$/))){ // 奇迹 迹
+        word = mm[1]; char = mm[2];
+      } else if(/^[一-鿿]$/.test(candidate)){ // 迹
+        char = candidate;
+      }
+      if(char) break;
+    }
+    if(!char){
+      if(!forced && /^的+$/.test(s)) return; // A repeated standalone voice marker.
       bad.push(raw.trim()); return;
     }
 
