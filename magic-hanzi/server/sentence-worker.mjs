@@ -1,4 +1,4 @@
-import { createSentenceService } from './sentence-service.mjs';
+import { createSentenceService, repairReviewedSentenceCache } from './sentence-service.mjs';
 import { createD1SentenceStorage, SENTENCE_STORAGE_SCHEMA } from './sentence-storage.mjs';
 import { readOpenAiKey, writeWrappedKeyOnce, KEY_VAULT_SCHEMA } from './sentence-key-vault.mjs';
 
@@ -123,6 +123,34 @@ function pairHtml(nonce) {
 })();</script></html>`;
 }
 
+function reviewedSentencesHtml(nonce) {
+  // Fixed reviewed maintenance only. Nothing from a request, credential, family
+  // record, or environment is interpolated; the random hex nonce is the sole input.
+  return `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>更新已审核例句</title><style nonce="${nonce}">body{font:18px/1.7 system-ui,sans-serif;background:#10121b;color:#eee;padding:32px;max-width:600px;margin:auto}h1{font-size:26px}button{font:inherit;padding:12px 18px;cursor:pointer}button:disabled{cursor:wait;opacity:.6}p{white-space:pre-wrap}</style>
+<h1>更新已审核例句</h1><p>更新已经审核完成的旧例句，保留学习记录。</p><button id="update">更新已审核例句</button><p id="status" role="status">已确认家长身份，可以开始更新。</p>
+<script nonce="${nonce}">(() => {
+  'use strict';
+  const button = document.getElementById('update'), status = document.getElementById('status');
+  let busy = false;
+  button.addEventListener('click', async () => {
+    if (busy) return;
+    busy = true;
+    button.disabled = true;
+    status.textContent = '正在更新已审核例句。';
+    try {
+      const response = await fetch('/admin/review-sentences', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}), credentials: 'same-origin', cache: 'no-store', redirect: 'error' });
+      if (!response.ok) throw new Error('review_failed');
+      const result = await response.json();
+      if (!result || !Number.isSafeInteger(result.updatedRows) || result.updatedRows < 0) throw new Error('invalid_result');
+      status.textContent = '已更新 ' + result.updatedRows + ' 条旧例句。';
+    } catch (_) { status.textContent = '这次未能完成更新，请稍后重试。'; }
+    finally { busy = false; button.disabled = false; }
+  });
+})();</script></html>`;
+}
+
 export function createSentenceWorker({ fetchImpl = globalThis.fetch, cryptoImpl = globalThis.crypto, now = () => Date.now(), timeoutMs = 12000 } = {}) {
   const service = createSentenceService({ fetchImpl, cryptoImpl, now, timeoutMs });
   async function digest(text) {
@@ -152,6 +180,16 @@ export function createSentenceWorker({ fetchImpl = globalThis.fetch, cryptoImpl 
     if ((await pairing(db))?.owner_uid !== uid) failure(403, 'owner_forbidden');
     return uid;
   }
+  async function existingOwner(request, env, allowRedirect) {
+    // Maintenance cannot establish an owner or change pairing. The ordinary
+    // owner() flow may pin a first owner, so require an already pinned identity
+    // before entering it on this route. Anonymous GET still follows its redirect.
+    if (request.headers.get('oai-authenticated-user-id')) {
+      const current = await pairing(dbOf(env));
+      if (typeof current?.owner_uid !== 'string' || !current.owner_uid) failure(403, 'owner_forbidden');
+    }
+    return owner(request, env, allowRedirect);
+  }
   function wrappingConfigured(env) {
     if (typeof env.HANZI_KEY_WRAPPING_SECRET !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(env.HANZI_KEY_WRAPPING_SECRET)) failure(503, 'service_unconfigured');
   }
@@ -167,6 +205,34 @@ export function createSentenceWorker({ fetchImpl = globalThis.fetch, cryptoImpl 
       const api = path === '/health' || path === '/v1/sentences';
       const cors = api ? gameOrigin(request, env) : null;
       try {
+        if (path === '/admin/review-sentences') {
+          if (!['GET', 'POST'].includes(request.method)) failure(405, 'method_not_allowed');
+          if (request.method === 'GET') {
+            if (!await existingOwner(request, env, true)) {
+              return new Response(null, { status: 302, headers: headers({
+                Location: '/signin-with-chatgpt?return_to=%2Fadmin%2Freview-sentences'
+              }) });
+            }
+            if (!cryptoImpl?.getRandomValues) failure(503, 'service_unconfigured');
+            const nonce = Array.from(cryptoImpl.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('');
+            return new Response(reviewedSentencesHtml(nonce), { headers: headers({
+              'Content-Type': 'text/html; charset=utf-8', 'X-Frame-Options': 'DENY',
+              'Content-Security-Policy': `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'`
+            }) });
+          }
+          sameOrigin(request);
+          await existingOwner(request, env, false);
+          const body = await bodyJson(request, 64);
+          if (!exactKeys(body, [])) failure(400, 'invalid_review_request');
+          // The service owns a compiled, fixed review table and exact old-value
+          // matches. No caller-supplied word, sentence, SQL, or mode is accepted.
+          // It updates only matching cache rows, never limits or credentials.
+          const result = await repairReviewedSentenceCache(dbOf(env));
+          if (!exactKeys(result, ['reviewedEntries', 'updatedRows']) ||
+              !Number.isSafeInteger(result.reviewedEntries) || result.reviewedEntries < 0 ||
+              !Number.isSafeInteger(result.updatedRows) || result.updatedRows < 0) failure(503, 'storage_unavailable');
+          return json(200, { reviewedEntries: result.reviewedEntries, updatedRows: result.updatedRows });
+        }
         if (path === '/admin/bootstrap') {
           if (env.HANZI_BOOTSTRAP_ENABLED !== 'true') failure(404, 'not_found');
           if (request.method !== 'POST') failure(405, 'method_not_allowed');

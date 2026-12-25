@@ -50,3 +50,9 @@ node tests/shared-learning.cjs
 - 价格表 https://developers.openai.com/api/docs/pricing
 - 结构化输出（Structured Outputs） https://developers.openai.com/api/docs/guides/structured-outputs
 - API 密钥保存 https://developers.openai.com/api/docs/guides/api-keys
+
+## 2026年12月25日例句质量修订
+
+- 356词已逐条审校；已审校tuple在缓存读后采用固定新句，不再次调用模型。新词生成要求可辨义的具体特征或因果语境，保守拒绝食品的纯买洗煮汤模板。
+- 缓存命名空间为hanzi-sentences-v2；计量仍为hanzi-sentences-v1，保留已有日额与分钟额。
+- /admin/review-sentences只供已固定的站点拥有者执行内置白名单缓存修订，拒绝匿名、其他身份、跨域与调用者输入的词句；不改凭据、配对、限额或结构。它不替代家庭学习进度的正常保存同步。

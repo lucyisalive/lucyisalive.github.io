@@ -163,7 +163,7 @@ assert.equal(typeof browser.window.HanziSentenceHints.get, 'function');
 assert.equal(browser.window.HanziSentenceHints.get({ char: '园', word: '公园' }), '我们去公园放风筝。');
 assert.equal(browser.window.HanziSentenceHints.get(unknown), hints.get(unknown), 'Browser generation needs no network, DOM or storage');
 assert.equal(browser.window.HanziSentenceHints.fallback(unknown), hints.fallback(unknown));
-assert.deepEqual(Object.keys(browser.window.HanziSentenceHints), ['get', 'fallback']);
+assert.deepEqual(Object.keys(browser.window.HanziSentenceHints), ['get', 'fallback', 'correct', 'applyReviewed', 'cueWordFor']);
 assert.equal(Object.isFrozen(hints), true);
 
 console.log('Sentence hints: all 271 textbook words, earlier targets, custom precedence, semantic cues for homophones, and unavailable contexts passed.');

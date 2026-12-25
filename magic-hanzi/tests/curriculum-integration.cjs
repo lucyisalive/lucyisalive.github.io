@@ -37,6 +37,7 @@ for (const file of ['hanzi-data.js', 'curriculum-hanzi-data.js', 'curriculum-dat
 vm.runInContext(slice('function todayStr(){', '// ---------- default character bank ----------'), context);
 vm.runInContext(slice('function newBankItem(', '// ---------- freehand drawing surface'), context);
 vm.runInContext(slice('function parentPriorityEntries(){', 'function renderProgressPath(){'), context);
+vm.runInContext(slice('function reviewedCueWord(item){', 'function speakPrompt(){'), context);
 vm.runInContext(slice('function hintFor(item){', '// ---------- main flow ----------'), context);
 const run = code => vm.runInContext(code, context);
 const plain = code => clone(run(code));

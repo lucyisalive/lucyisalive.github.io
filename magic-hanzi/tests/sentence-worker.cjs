@@ -332,7 +332,7 @@ async function errorCode(response, status, code) {
       ]) {
         const response = await app.fetch(request('/v1/sentences', { token: TOKEN }), { ...env, ...flags });
         assert.equal(response.status, 502);
-        assert.equal(response.headers.get('X-Hanzi-Service-Revision'), '2026.11.23.4');
+        assert.equal(response.headers.get('X-Hanzi-Service-Revision'), '2026.12.25.1');
       }
       assert.equal(logs.length, 0, 'public/disabled bootstrap gate must suppress diagnostics');
       const response = await app.fetch(request('/v1/sentences', { token: TOKEN }), { ...env, HANZI_BOOTSTRAP_ENABLED: 'true', HANZI_UPSTREAM_DIAGNOSTICS: 'true' });

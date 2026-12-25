@@ -82,6 +82,7 @@ function environment() {
   run(source('function clearCanvas(){', '// ---------- character stroke data'));
   run(source('function escapeText(value){', 'function renderQueueList(){'));
   run(source('function glyphSvg(', '// ---------- reading the prompt aloud ----------'));
+  run(source('function reviewedCueWord(item){', 'function speakPrompt(){'));
   run(source('function showDemoGlyph(', '// ---------- main flow ----------'));
   run(source('function presentDoor(', '// ---------- result handling & teaching-mode state machine ----------'));
   run(source('function startTeachingRound(){', '// TEMPORARY diagnostics'));

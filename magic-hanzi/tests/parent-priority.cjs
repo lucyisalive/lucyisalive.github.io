@@ -52,6 +52,7 @@ const plain = source => clone(run(source));
 run(section('function todayStr(){', '// ---------- default character bank ----------'));
 run(section('function newBankItem(', '// ---------- freehand drawing surface'));
 run(section('function parentPriorityEntries(){', '// ---------- door state ----------'));
+run(section('function reviewedCueWord(item){', 'function speakPrompt(){'));
 run(section('function hintFor(item){', '// ---------- main flow ----------'));
 run(section('function feedbackCall(', 'let activeSpeech = null;'));
 run(`let strokesPoints=[];let isDrawing=false;let finaleCalls=0;let finaleBankEmpty=false;

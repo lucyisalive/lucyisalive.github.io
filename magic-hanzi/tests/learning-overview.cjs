@@ -139,8 +139,17 @@ async function checkAutomaticSentences(){
   page.tap('batchAddBtn');
 
   const queue = page.ids.get('queueList').innerHTML;
-  assert.match(queue, /悄悄<small>[^<]+自动例句/u);
-  assert.match(queue, /嗅觉<small>[^<]+自动例句/u);
+  assert.match(queue, /悄悄<small>[^<]+已保存例句/u);
+  assert.match(queue, /嗅觉<small>[^<]+已保存例句/u);
+  for(const [char,sentence] of [
+    ['悄','大家悄悄走进房间，怕吵醒熟睡的宝宝。'],
+    ['嗅','小狗的嗅觉很灵敏，能闻到藏在盒子里的饼干。'],
+  ]){
+    page.context.reviewedOverviewChar = char;
+    assert.equal(page.run('state.bank.find(item=>item.char===reviewedOverviewChar).sentence'),sentence);
+    assert.equal(page.run('state.priorityQueue.find(item=>item.char===reviewedOverviewChar).sentence'),sentence,
+      'A saved label represents the actual reviewed hint in both learning and request records');
+  }
   assert.match(queue, /栏杆牌<small>[^<]+听写提示已就绪/u);
   assert.doesNotMatch(queue, /加例句|换例句|暂无例句/u);
   page.tap('closePanelBtn');

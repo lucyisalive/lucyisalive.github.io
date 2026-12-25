@@ -26,10 +26,10 @@ function actualConstant(name) {
 }
 const functions = [
   'todayStr', 'isCalendarDay', 'newBankItem', 'masteryPassTime', 'masteryBoundary',
-  'masteryDays', 'nextMasteryTime', 'migrateState', 'parentTaskPending',
+  'masteryDays', 'nextMasteryTime', 'applyReviewedSentenceHints', 'migrateState', 'parentTaskPending',
   'parentPriorityEntries', 'ensureSelectionDay', 'unfinishedParentEntries',
   'nextParentPriority', 'enqueueParentItems', 'parentRequestedItem', 'pickNextChar', 'recordResult',
-  'escapeText', 'renderStuckList',
+  'escapeText', 'reviewedCueWord', 'renderStuckList',
 ].map(actualFunction).join('\n\n');
 const constants = ['MASTERED_DAYS', 'BANK_VERSION', 'ROUND_GOAL', 'isMastered', 'isStuck']
   .map(actualConstant).join('\n');

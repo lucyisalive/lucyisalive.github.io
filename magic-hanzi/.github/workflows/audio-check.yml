@@ -1,0 +1,43 @@
+name: iPad audio checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  audio-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+      - run: node tools/check-audio-release.cjs
+      - name: Check reviewed sentence updates and safe persistence
+        run: |
+          node tests/sentence-hints.cjs
+          node tests/reviewed-sentence-hints.cjs
+          node tests/reviewed-sentence-migration.cjs
+          node tests/ai-sentence-persistence.cjs
+          node tests/openai-sentences.cjs
+          node tests/local-progress-storage.cjs
+          node tests/sentence-service.cjs
+          node tests/sentence-context-quality.cjs
+          node tests/sentence-storage.cjs
+          node tests/sentence-worker.cjs
+          node tests/sentence-review-maintenance.cjs
+      - run: node tests/two-pass-round.cjs && node tests/two-pass-round-integration.cjs && node tests/round-goal-projection.cjs
+      - run: node tests/batch-parent-text.cjs
+      - run: node tests/parent-priority.cjs && node tests/durable-review.cjs && node tests/parent-context-race.cjs && node tests/practice-selector.cjs
+      - run: node tests/shared-learning.cjs && node tests/progress-sync-backups.cjs && node tests/shared-learning-integration.cjs && node tests/learning-overview.cjs
+      - run: node tests/progress-sync-auto-merge.cjs && node tests/parent-priority-live-sync.cjs
+      - run: node tests/layered-role-safety.cjs
+      - run: node tests/approved-structure-guards.cjs
+      - run: node tests/reviewed-component-roles.cjs

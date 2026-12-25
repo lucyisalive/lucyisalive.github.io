@@ -2,7 +2,7 @@
 <html lang="zh">
 <head>
 <meta charset="UTF-8">
-<meta name="game-version" content="2026.12.22.1">
+<meta name="game-version" content="2026.12.25.1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>魔法闯关汉字游戏</title>
 <link rel="stylesheet" href="game-feedback.css?v=2026.11.02.4">
@@ -755,7 +755,7 @@
         </details>
       </div>
     </section>
-    <p class="hint-text" id="gameVersion">版本 2026.12.22.1</p>
+    <p class="hint-text" id="gameVersion">版本 2026.12.25.1</p>
   </div>
 </div>
 
@@ -768,7 +768,7 @@
 <script>window.HanziSentenceServiceConfig = {endpoint:'https://hanzi-magic-sentence-service.candidcypress64.chatgpt.site'};</script>
 <script src="curriculum-data.js?v=2026.11.02.3"></script>
 <script src="practice-selector.js?v=2026.11.02.3"></script>
-<script src="sentence-hints.js?v=2026.11.17.1"></script>
+<script src="sentence-hints.js?v=2026.12.25.1"></script>
 <script src="ai-sentences.js"></script>
 <script src="openai-sentences.js"></script>
 <script src="game-feedback.js?v=2026.11.02.4"></script>
@@ -867,7 +867,7 @@ function defaultBank(){
 const BANK_VERSION = 5;
 const ROUND_GOAL = 20;
 let activeRoundGoal = ROUND_GOAL;
-const GAME_VERSION = '2026.12.22.1';
+const GAME_VERSION = '2026.12.25.1';
 
 let state = {
   bank: defaultBank(),
@@ -1172,6 +1172,7 @@ let storyStorageBase = null;
 let legacyLearning = null;
 let needsSharedBackup = false;
 let needsInitialMerge = false;
+let reviewedSentenceSavePending = false;
 let progressWrites = 0;
 let pendingProgressText = null;
 let pendingProgressCopyKey = null;
@@ -1356,10 +1357,12 @@ function writeLocalProgress(text, operation = 'save', currentLegacy = legacyLear
 }
 function saveState(){
   if(syncApplying || (typeof parentValidation !== 'undefined' && parentValidation)) return false;
+  applyReviewedSentenceHints(state);
   if(state.herbalistStage || (cloudSyncController && cloudSyncController.status().connected)){
     state.sessionProgress = syncSessionSnapshot();
   }
   function completed(saved){
+    if(saved) reviewedSentenceSavePending = false;
     if(saved && !progressWrites && cloudSyncController) cloudSyncController.changed();
     return saved;
   }
@@ -1459,12 +1462,25 @@ function migrateState(s){
     s.bank = merged;
     s.bankVersion = BANK_VERSION;
   }
+  applyReviewedSentenceHints(s);
   return s;
+}
+
+// A reviewed repair changes only the sentence of an exact cue/old-text match.
+// Keep it independent of scheduling and the optional online generator so an
+// offline device, an old cloud copy, and the current prompt use the same fix.
+function applyReviewedSentenceHints(progress){
+  try{ return window.HanziSentenceHints?.applyReviewed?.(progress) === true; }
+  catch(_){ return false; }
 }
 
 function parseSavedState(raw){
   if(!raw) return null;
-  try{ return migrateState(JSON.parse(raw)); }
+  try{
+    const saved = JSON.parse(raw);
+    if(applyReviewedSentenceHints(saved)) reviewedSentenceSavePending = true;
+    return migrateState(saved);
+  }
   catch(_){ return null; }
 }
 
@@ -3805,6 +3821,7 @@ function presentSyncedProgress(){
 function applyProgressToPage(next, connected){
   syncApplying = true;
   try{
+    applyReviewedSentenceHints(next);
     cancelTeachingRound(); stopPromptSpeech(); feedbackCall('reset');
     state = next; currentItem = null; currentMode = 'free'; currentRound = 1;
     currentParentRequestId = null; stepIndex = stepAttempts = 0; pendingRetests = [];
@@ -3823,6 +3840,7 @@ function applyProgressToPage(next, connected){
   } finally { syncApplying = false; }
 }
 function persistAndApplyProgress(next, operation, currentLegacy, connected){
+  applyReviewedSentenceHints(next);
   function apply(saved){
     if(!saved) throw new Error('another-tab');
     applyProgressToPage(next, connected);
@@ -3838,6 +3856,7 @@ function persistAndApplyProgress(next, operation, currentLegacy, connected){
   }
 }
 function applyLearningToLivePage(next){
+  applyReviewedSentenceHints(next);
   const previous = new Map(state.bank.map(item => [item.char, item]));
   const requests = new Map(state.priorityQueue.map(request => [request.char, request.requestId]));
   if(currentItem && !currentPrompt) currentPrompt = promptSnapshot(currentItem);
@@ -3864,11 +3883,13 @@ function persistLiveLearning(incoming, reason){
   const saved = withProgressWrite(() => {
     if(!syncCanApplyProgress(reason)) throw new Error('请稍后接上家庭进度。');
     const next = sharedLearning.assemble(sharedLearning.mergeLearning(state, incoming), state);
+    applyReviewedSentenceHints(next);
     function applied(saved){
       if(!saved) throw new Error('another-tab');
       // A result may finish while an IndexedDB write is in flight. Merge the
       // then-current local evidence again before touching canonical objects.
       const latest = sharedLearning.assemble(sharedLearning.mergeLearning(state, next), state);
+      applyReviewedSentenceHints(latest);
       const changedDuringWrite = JSON.stringify(latest) !== JSON.stringify(next);
       applyLearningToLivePage(latest);
       if(changedDuringWrite) setTimeout(() => saveState(), 0);
@@ -3901,6 +3922,7 @@ function applySyncedProgress(remote, reason){
       learning.priorityQueue = sharedLearning.mergeRequests(state.priorityQueue, learning.priorityQueue || []);
     }
     const next = sharedLearning ? sharedLearning.assemble(learning, state) : incoming;
+    applyReviewedSentenceHints(next);
     return persistAndApplyProgress(next, 'sync', sharedLearning ? incoming : null, true);
   });
 }
@@ -4441,6 +4463,10 @@ function herbalistCall(method, ...args){
 }
 
 function localSentenceFor(item){
+  try{
+    const reviewed = window.HanziSentenceHints?.correct?.(item);
+    if(typeof reviewed === 'string' && reviewed.trim()) return reviewed.trim();
+  }catch(_){ /* A missing review table cannot block an existing hint. */ }
   const saved = typeof item?.sentence === 'string' ? item.sentence.trim() : '';
   if(saved) return saved;
   try{
@@ -4546,8 +4572,12 @@ function speakText(text, button){
   catch(_){ failed(); }
 }
 
+function reviewedCueWord(item){
+  try{ return window.HanziSentenceHints?.cueWordFor?.(item) || item?.word || ''; }
+  catch(_){ return item?.word || ''; }
+}
 function speakPrompt(){
-  if(currentItem){ const item = promptItem(currentItem); speakText(item.word || item.char, speakBtn); }
+  if(currentItem){ const item = promptItem(currentItem); speakText(reviewedCueWord(item) || item.char, speakBtn); }
 }
 
 function speakSentence(){
@@ -4582,10 +4612,11 @@ function setWritingView(on){
 // child gets the context without being shown the answer. ('_' still works for old entries.)
 function hintFor(item){
   item = promptItem(item);
-  if(!item.word) return item.pinyin;
-  if(item.word.includes('_')) return item.word.split('_').join(item.pinyin);
-  if(item.word.includes(item.char)) return item.word.split(item.char).join(item.pinyin);
-  return item.word + '（' + item.pinyin + '）';
+  const word = reviewedCueWord(item);
+  if(!word) return item.pinyin;
+  if(word.includes('_')) return word.split('_').join(item.pinyin);
+  if(word.includes(item.char)) return word.split(item.char).join(item.pinyin);
+  return word + '（' + item.pinyin + '）';
 }
 
 // ---------- main flow ----------
@@ -5214,7 +5245,7 @@ function renderQueueList(){
       practice:' · 听写提示已就绪'}[sentence?.kind] || '';
     return `
     <div class="queue-item">
-      <span>${escapeText(p.char)}（${py}）${p.word ? ' · '+escapeText(p.word) : ''}<small>${status}${sentenceStatus}</small></span>
+      <span>${escapeText(p.char)}（${py}）${p.word ? ' · '+escapeText(reviewedCueWord(p)) : ''}<small>${status}${sentenceStatus}</small></span>
       <span class="queue-actions"><button class="del" data-i="${i}">删除</button></span>
     </div>`;
   }).join('') || '<div style="font-size:12px;color:#8a8272;">暂无今日优先字</div>';
@@ -5250,7 +5281,7 @@ function renderStuckList(){
   const stuck = state.bank.filter(b => !b.retired && isStuck(b));
   stuckList.innerHTML = stuck.map(b => `
     <div class="stuck-item">
-      <span><span class="ch">${escapeText(b.char)}</span><span class="word">${escapeText(b.word)}</span></span>
+      <span><span class="ch">${escapeText(b.char)}</span><span class="word">${escapeText(reviewedCueWord(b))}</span></span>
       <button class="btn-taught" data-ch="${escapeText(b.char)}">我讲过了，放回去</button>
     </div>`).join('') ||
     '<div style="font-size:12px;color:#8a8272;">今天没有卡住的字</div>';
@@ -5539,7 +5570,7 @@ function renderLearningOverview(){
       const stars = group.key === 'active'
         ? `<span class="learning-stars" role="img" aria-label="${days} 星，已通过 ${days} 天">${'★'.repeat(days)}</span>`
         : '';
-      const word = typeof item.word === 'string' ? item.word.trim().replaceAll('_', item.char) : '';
+      const word = reviewedCueWord(item).trim().replaceAll('_', item.char);
       const priority = priorityOrder?.has(item.char) ? '<span class="learning-priority">今日优先</span>' : '';
       return `<li class="learning-chip"><b>${escapeText(item.char)}</b>${word ? `<span>${escapeText(word)}</span>` : ''}${stars}${priority}</li>`;
     }).join('') || `<li class="learning-empty">${group.empty}</li>`;
@@ -5962,6 +5993,10 @@ if(progressChannel) progressChannel.onmessage = event => {
 };
 function startGame(){
   loadSavedState();
+  // Repairs to readable saved records were marked while parsing. Fresh starter
+  // hints only enrich memory; they do not create a save or replace unreadable
+  // stored bytes before the first ordinary learning/save action.
+  applyReviewedSentenceHints(state);
   loadInkLog();
   recoverPendingInkCopies();
   loadParentTestInkLog();
@@ -5985,7 +6020,7 @@ function startGame(){
   if(herbalistStoryRestored || (cloudSyncController && cloudSyncController.status().connected)) presentSyncedProgress();
   else loadNextDoor();
   document.getElementById('startupNotice').hidden = true;
-  if(needsInitialMerge){
+  if(needsInitialMerge || reviewedSentenceSavePending){
     Promise.resolve(saveState()).then(saved => {
       if(saved) return cloudSyncController?.start();
     }).catch(() => {});

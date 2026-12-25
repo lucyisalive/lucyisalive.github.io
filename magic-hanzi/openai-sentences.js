@@ -7,7 +7,8 @@
 
   // A family-only service credential is provided by the host integration.
   // OpenAI API keys belong exclusively in the server's secret store.
-  const CACHE_KEY = 'hanzi-ai-sentences-cache-v1';
+  // Keep old/free-provider hints out of the revised OpenAI quality cache.
+  const CACHE_KEY = 'hanzi-openai-sentences-cache-v2';
   const MAX_CACHE = 512, BATCH_SIZE = 6, MAX_PENDING = 24;
   const HAN = /^[\p{Script=Han}〇]$/u;
   const WORD = /^[\p{Script=Han}〇]{2,12}$/u;

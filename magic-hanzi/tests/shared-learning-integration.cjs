@@ -37,6 +37,7 @@ const OLD_INK = 'hanzi-magic-door-ink-v1';
 const LOCATION = new URL('https://lucyisalive.github.io/magic-hanzi/');
 const TODAY = '2026-11-03';
 const PASSWORD = 'synthetic four unrelated family words';
+const REVIEWED_QUIET_SENTENCE = '大家悄悄走进房间，怕吵醒熟睡的宝宝。';
 
 function item(char, pinyin, days = []) {
   return {
@@ -633,6 +634,7 @@ async function passwordConnectionSurvivesMetadataQuota() {
     priorityQueue: [], scenesUnlocked: 0,
   };
   const queued = { char: '悄', word: '悄悄', pinyin: 'qiāo', addedDay: TODAY, completedDay: null, requestId: 'quota-quiet' };
+  const reviewedQueued = {...queued, sentence:REVIEWED_QUIET_SENTENCE};
   const remote = {
     ...local, bank: [{ ...item(queued.char, queued.pinyin), word: queued.word, fromParent: true }],
     priorityQueue: [queued],
@@ -666,13 +668,15 @@ async function passwordConnectionSurvivesMetadataQuota() {
   assert.equal(page.ids.get('cloudSyncPasswordSetup').hidden, true);
   const combined = read(page.storage, OLD_SAVE);
   assert.deepEqual(passedDays(combined, '固'), [TODAY]);
-  assert.deepEqual(combined.priorityQueue, [queued]);
+  assert.equal(combined.priorityQueue[0].sentence, REVIEWED_QUIET_SENTENCE,
+    'The exact reviewed cue is filled automatically while sync metadata uses quota fallback');
+  assert.deepEqual(combined.priorityQueue, [reviewedQueued], 'All original task fields and order are preserved');
   assert.equal(page.run('passedCount'), 1);
 
   if (page.run('cloudSyncController.status().kind') !== 'synced') await tapSyncButton(page, 'cloudSyncNowBtn');
   assert.equal(page.run('cloudSyncController.status().kind'), 'synced');
   assert.deepEqual(passedDays(firestore.decoded.at(-1), '固'), [TODAY]);
-  assert.deepEqual(firestore.decoded.at(-1).priorityQueue, [queued]);
+  assert.deepEqual(firestore.decoded.at(-1).priorityQueue, [reviewedQueued]);
   const reopened = environment({ initialStorage: page.storage, location: LOCATION });
   await waitFor(() => reopened.run("cloudSyncController?.status().kind === 'synced'"),
     'Reopen and use the durable connection automatically');
@@ -697,6 +701,7 @@ async function progressSurvivesPrimaryQuota() {
       bankVersion: 5, dailyCount: 10, priorityQueue: [], scenesUnlocked: 0,
     };
     const queued = { char: '悄', word: '悄悄', pinyin: 'qiāo', addedDay: TODAY, completedDay: null, requestId: 'primary-quota-quiet' };
+    const reviewedQueued = {...queued, sentence:REVIEWED_QUIET_SENTENCE};
     const remote = {
       ...local, bank: [{ ...item(queued.char, queued.pinyin), word: queued.word, fromParent: true, retired: false }],
       priorityQueue: [queued],
@@ -761,7 +766,9 @@ async function progressSurvivesPrimaryQuota() {
     const merged = JSON.parse(active().learning);
     assert.deepEqual(passedDays(merged, '固'), [TODAY]);
     assert.deepEqual(passedDays(merged, '止'), [TODAY]);
-    assert.deepEqual(merged.priorityQueue, [queued]);
+    assert.equal(merged.priorityQueue[0].sentence, REVIEWED_QUIET_SENTENCE,
+      'The reviewed cue also survives primary-storage quota fallback');
+    assert.deepEqual(merged.priorityQueue, [reviewedQueued], 'No assignment field or queue position changes');
     assert.equal(page.storage.get(OLD_SAVE), localBytes);
     assert.equal(page.storage.get(STORY), storyBytes);
     if (allBlocked) {
@@ -771,7 +778,7 @@ async function progressSurvivesPrimaryQuota() {
     if (page.run('cloudSyncController.status().kind') !== 'synced') await tapSyncButton(page, 'cloudSyncNowBtn');
     assert.equal(page.ids.get('cloudSyncSummary').textContent, '跨设备同步 · 已连接 · 已同步');
     assert.deepEqual(passedDays(firestore.decoded.at(-1), '止'), [TODAY]);
-    assert.deepEqual(firestore.decoded.at(-1).priorityQueue, [queued]);
+    assert.deepEqual(firestore.decoded.at(-1).priorityQueue, [reviewedQueued]);
 
     const reopened = environment({ initialStorage: page.storage, location: LOCATION });
     await waitFor(() => reopened.ids.get('cloudSyncPasswordSetup').hidden && reopened.run('passedCount') === 2,

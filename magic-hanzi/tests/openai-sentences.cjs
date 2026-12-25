@@ -23,6 +23,12 @@ function browser(overrides = {}) {
   return { win, calls, changes, options, client: create(win, value => changes.push(value), options) };
 }
 async function run() {
+  const legacyStorage = storage();
+  const legacyText = JSON.stringify([{...input,sentence:'我今天在书里看到了莞尔。'}]);
+  legacyStorage.setItem('hanzi-ai-sentences-cache-v1',legacyText);
+  const freshCache = browser({localStorage:legacyStorage});
+  assert.equal(freshCache.client.get(input),null,'Old/free-provider caches are not reused as reviewed OpenAI hints');
+  assert.equal(legacyStorage.getItem('hanzi-ai-sentences-cache-v1'),legacyText,'The old cache is retained for recovery, not deleted');
   const b = browser();
   assert.equal(b.client.status().connected, false);
   assert.equal(await b.client.complete(), true);

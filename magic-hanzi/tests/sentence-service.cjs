@@ -59,7 +59,7 @@ async function expectCode(response, status, code, diagnostic = false) {
     assert(body.error.diagnostic.message.length <= 240);
   } else assert.deepEqual(body, { error: { code } });
   assert.equal(response.headers.get('Cache-Control'), 'no-store');
-  assert.equal(response.headers.get('X-Hanzi-Service-Revision'), '2026.11.23.4');
+  assert.equal(response.headers.get('X-Hanzi-Service-Revision'), '2026.12.25.1');
   return body.error.diagnostic;
 }
 
@@ -95,7 +95,7 @@ async function expectCode(response, status, code, diagnostic = false) {
     assert.deepEqual(await healthy.json(), { ready: true });
     assert.equal(healthy.headers.get('Access-Control-Allow-Origin'), ORIGIN);
     assert.equal(healthy.headers.get('Access-Control-Allow-Credentials'), null);
-    assert.equal(healthy.headers.get('X-Hanzi-Service-Revision'), '2026.11.23.4');
+    assert.equal(healthy.headers.get('X-Hanzi-Service-Revision'), '2026.12.25.1');
   });
 
   await check('strict origins and preflight permit only the declared browser contract', async () => {
@@ -393,7 +393,7 @@ async function expectCode(response, status, code, diagnostic = false) {
     assert.equal(second.status, 200);
     assert.deepEqual(await second.json(), { sentences: [rowFor(ITEMS[0])] });
     assert.equal(calls.length, 1);
-    assert.match(writes[0].key, /^hanzi-sentences-v1:[a-f0-9]{64}$/);
+    assert.match(writes[0].key, /^hanzi-sentences-v2:[a-f0-9]{64}$/);
     assert.deepEqual(JSON.parse(writes[0].value), rowFor(ITEMS[0]));
     assert.equal(writes[0].options.expirationTtl, 30 * 86400);
     disk.set(writes[0].key, JSON.stringify({ ...rowFor(ITEMS[0]), sentence: '我在课本上看到了珊瑚。' }));
