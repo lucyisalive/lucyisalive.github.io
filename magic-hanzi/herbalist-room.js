@@ -405,6 +405,17 @@
       { stages: ['hearth', 'store', 'sword'], name: 'HanziCastleSecretsStory' },
       { stages: ['pegasus', 'eagle'], name: 'HanziSkySummonsStory' },
     ];
+    const sceneArt = doc.defaultView?.HanziSceneArtLoader?.create({ document: doc,
+      getSources: () => currentVisual()?.artSources?.(displayStage) || [],
+      onRetry() {
+        const entry = additions.find(candidate => candidate.stages.includes(displayStage));
+        if (entry && !entry.visual) {
+          entry.attempted = false; renderedStage = undefined;
+          renderProgress(mode === 'demo' ? demoFill : actualFill, false);
+        }
+      },
+      onRecovered(source, replacement) { currentVisual()?.artRecovered?.(source, replacement); }
+    });
 
     const hud = doc.createElement('div');
     hud.className = 'herb-hud';
@@ -742,6 +753,7 @@
         catch (_) { /* A missing scene must not interrupt a question or saving. */ }
       });
       storyAudio?.render(displayStage, count, animate);
+      sceneArt?.show(displayStage);
       if (count === ROOM_SIZE && STAGES[displayStage].interactiveEnding && sceneEndingComplete()) endingShown = true;
     }
 

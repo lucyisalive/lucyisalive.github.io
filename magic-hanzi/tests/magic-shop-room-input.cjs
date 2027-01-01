@@ -174,6 +174,7 @@ async function run() {
   } finally {
     socket?.close(); browser.kill('SIGTERM');
     await new Promise(resolve => { if (browser.exitCode !== null || browser.signalCode !== null) resolve(); else { browser.once('exit', resolve); setTimeout(resolve, 2000).unref(); } });
+    server.closeAllConnections?.();
     await new Promise(resolve => server.close(resolve));
     await fsp.rm(profile, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
   }

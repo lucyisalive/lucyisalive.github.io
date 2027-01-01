@@ -19,7 +19,7 @@ const SCRIPT_FILES = [
   'giant-kitchen.js', 'bridge-train.js', 'tomb-mermaid.js',
   'dune-sand.js', 'dune-story.js', 'library-story.js', 'ice-armor-story.js',
   'bean-train-story.js', 'rose-bagua-story.js', 'goose-story.js', 'clockbird-story.js', 'elves-story.js', 'wild-garden-story.js', 'tomb-pirate-story.js', 'seed-planet-story.js', 'enchantment-room-story.js', 'castle-secrets-story.js', 'sky-summons-story.js',
-  'magic-shop-catalog.js', 'magic-shop-ledger.js', 'magic-shop.js', 'herbalist-room.js',
+  'magic-shop-catalog.js', 'magic-shop-ledger.js', 'magic-shop.js', 'scene-art-loader.js', 'herbalist-room.js',
 ];
 // Keep the original singular export for callers that only need feedback CSS.
 const CSS_FILE = 'game-feedback.css';

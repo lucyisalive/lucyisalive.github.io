@@ -143,6 +143,17 @@
       });
     }
     function requestOutside(){outsideRequested=true;loadOutside();updateOutside();}
+    const recoveredOutside=new Set();
+    function artRecovered(source,replacement){
+      if(disposed||current!=='hearth'||!['loading','error'].includes(assetState)||typeof replacement!=='string'||!/[?&]__hanzi_art_retry=/.test(replacement)||recoveredOutside.has(replacement))return false;
+      const absolute=value=>{try{const url=new view.URL(value,doc.baseURI);url.searchParams.delete('castle_retry');url.searchParams.delete('__hanzi_art_retry');return url.href;}catch(_){return String(value);}};
+      const key=['road','castleCycle'].find(key=>[ASSETS[key],art[key]].some(value=>absolute(value)===absolute(source)));
+      if(!key)return false;
+      recoveredOutside.add(replacement);art[key]=replacement;
+      // Preserve the exterior's token/decode gate. A recovered public probe
+      // cannot by itself authorize hiding the furnace or declaring it ready.
+      loadOutside(true);return true;
+    }
     retryButton.addEventListener('click',event=>{event.stopPropagation?.();loadOutside(true);});
     const motion=doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)');
     const reduced=()=>Boolean(motion?.matches);
@@ -175,9 +186,21 @@
     const visibility=()=>{element.classList.toggle('cs-paused',Boolean(doc.hidden));if(doc.hidden)resetExit();};doc.addEventListener('visibilitychange',visibility);
     const motionChange=()=>{if(reduced())resetExit();};motion?.addEventListener?.('change',motionChange);
     visibility();
-    element.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>{img.hidden=true;if(img===roadImage)failOutside();}));
+    element.querySelectorAll('img').forEach(img=>{
+      let hiddenByError=false,previousHidden=false;
+      img.addEventListener('error',()=>{
+        if(disposed)return;
+        if(!hiddenByError)previousHidden=img.hidden;
+        hiddenByError=true;img.dataset.artErrorHidden='true';img.hidden=true;
+        if(img===roadImage)failOutside();
+      });
+      img.addEventListener('load',()=>{
+        if(disposed||!hiddenByError||!(img.naturalWidth>0))return;
+        img.hidden=previousHidden;hiddenByError=false;delete img.dataset.artErrorHidden;
+      });
+    });
     element.querySelectorAll('[data-castle-frame]').forEach(frame=>frame.querySelector('image')?.addEventListener('error',failOutside));
-    return {element,render,resetExit,playExit:()=>0,arrivalTime:stage=>reduced()?0:DURATION[stage]||0,
+    return {element,render,resetExit,playExit:()=>0,artRecovered,arrivalTime:stage=>reduced()?0:DURATION[stage]||0,
       isEndingComplete:stage=>counts[stage]===10&&phases[stage]==='done',
       dispose(){disposed=true;assetEpoch++;clearAssetTimer();assetImages.forEach(image=>{image.onload=image.onerror=null;});assetImages=[];cancel();doc.removeEventListener?.('visibilitychange',visibility);motion?.removeEventListener?.('change',motionChange);element.remove?.();}};
   }

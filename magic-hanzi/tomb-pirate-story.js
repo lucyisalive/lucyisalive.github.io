@@ -1,6 +1,18 @@
 (function (window) {
   'use strict';
 
+  function recoverArtwork(img, update = () => {}) {
+    let hiddenByFailure = false;
+    img.addEventListener('error', () => {
+      if (!img.hidden) { hiddenByFailure = true; img.hidden = true; }
+      update();
+    });
+    img.addEventListener('load', () => {
+      if (img.naturalWidth > 0 && hiddenByFailure) { img.hidden = false; hiddenByFailure = false; }
+      update();
+    });
+  }
+
   // The caller owns all answers, progress, rewards, and persistence.
   const ENDINGS = Object.freeze({ laser: 8000, arrows: 6500, map: 9000, pirate: 12000 });
   const STEP_TIME = 1800;
@@ -345,7 +357,7 @@
     view.addEventListener?.('pagehide', onPageHide);
     view.addEventListener?.('pageshow', onVisibility);
     media?.addEventListener?.('change', onMotionChange);
-    scene.querySelectorAll('img').forEach(img => img.addEventListener('error', () => { img.hidden = true; }));
+    scene.querySelectorAll('img').forEach(img => recoverArtwork(img));
     function destroy() {
       if (destroyed) return;
       cancelMotion(); destroyed = true;

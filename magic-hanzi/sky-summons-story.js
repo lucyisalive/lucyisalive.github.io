@@ -72,6 +72,60 @@
     const now = () => window.performance?.now?.() ?? Date.now();
     const timers = new Set();
     let stage = '', count = 0, phase = 'progress', generation = 0, endingAt = 0, disposed = false;
+    const artSources = {...art}, probes = new Map();
+    const stageArt = {pegasus:['pegasus','stableProps'],eagle:['eagle','handsFeather','eagleFlight']};
+    let artRetry = 0;
+    function paintArt() {
+      scene.style.setProperty('--ss-stable-props',`url("${art.stableProps}")`);
+      scene.style.setProperty('--ss-hands-feather',`url("${art.handsFeather}")`);
+      scene.style.setProperty('--ss-eagle-flight',`url("${art.eagleFlight}")`);
+      if (art[stage]) scene.style.setProperty('--ss-art',`url("${art[stage]}")`);
+    }
+    function requestArt(nextStage, retry = false) {
+      const keys = stageArt[nextStage];
+      if (disposed || !keys) return false;
+      if (retry) artRetry++;
+      keys.forEach(key => {
+        if (!retry && probes.has(key)) return;
+        if (retry && !/^(?:blob:|data:)/i.test(artSources[key])) {
+          const [source, hash] = artSources[key].split('#');
+          art[key] = source + (source.includes('?') ? '&' : '?') + 'summon_retry=' + artRetry + (hash ? '#' + hash : '');
+        }
+        const image = doc.createElement('img'), entry = {image};
+        probes.set(key, entry);
+        const live = () => !disposed && probes.get(key) === entry && !entry.recovered;
+        image.addEventListener('load', () => {
+          if (live() && image.naturalWidth > 0) scene.classList.remove('ss-'+key+'-art-unavailable');
+        });
+        image.addEventListener('error', () => {
+          if (live()) scene.classList.add('ss-'+key+'-art-unavailable');
+        });
+        // Bind before src, including cached and immediately failing resources.
+        image.src = art[key];
+        if (image.complete && image.naturalWidth > 0 && live()) scene.classList.remove('ss-'+key+'-art-unavailable');
+      });
+      paintArt();
+      return true;
+    }
+    function retryArt(nextStage = stage) { return requestArt(nextStage, true); }
+    function artRecovered(source, replacement) {
+      if (disposed || !source || !replacement) return false;
+      const absolute = value => {
+        try { const url = new (doc.defaultView || window).URL(value, doc.baseURI); url.searchParams.delete('summon_retry'); url.searchParams.delete('__hanzi_art_retry'); return url.href; }
+        catch (_) { return String(value); }
+      };
+      let recovered = false;
+      Object.keys(art).forEach(key => {
+        if (![artSources[key], art[key]].some(value => absolute(value) === absolute(source))) return;
+        art[key] = replacement;
+        const probe = probes.get(key);
+        if (probe) probe.recovered = true;
+        scene.classList.remove('ss-'+key+'-art-unavailable');
+        recovered = true;
+      });
+      if (recovered) paintArt();
+      return recovered;
+    }
 
     function cancelTimers() {
       generation++;
@@ -169,6 +223,7 @@
       if (switched || next!==count) {cancelTimers();clearTransient();}
       const previous = count;
       count=next;stage=nextStage;
+      requestArt(stage, switched && stageArt[stage].some(key => scene.classList.contains('ss-'+key+'-art-unavailable')));
       if(switched&&stage==='eagle')try{window.HanziGameFeedback?.prepareEagleCry?.();}catch(_){}
       scene.dataset.stage=stage;scene.dataset.count=String(count);
       scene.dataset.fed=String(stage==='pegasus'?count:0);
@@ -201,20 +256,15 @@
     doc.addEventListener('visibilitychange',visibilityChanged);
     if(typeof motion?.addEventListener==='function')motion.addEventListener('change',motionChanged);
     else motion?.addListener?.(motionChanged);
-    const probes = Object.entries(art).map(([key,source])=>{
-      const image=doc.createElement('img');image.src=source;
-      image.addEventListener('error',()=>scene.classList.add('ss-'+key+'-art-unavailable'));
-      return image;
-    });
     function dispose() {
       disposed=true;cancelTimers();doc.removeEventListener?.('visibilitychange',visibilityChanged);
       try{window.HanziGameFeedback?.stopEagleCry?.();}catch(_){}
       motion?.removeEventListener?.('change',motionChanged);motion?.removeListener?.(motionChanged);
-      probes.forEach(image=>{image.src='';});
+      probes.clear();
       urls.forEach(([owner,url])=>{try{owner.revokeObjectURL(url);}catch(_){}});
       scene.remove?.();
     }
-    return {element:scene,render,resetExit,playExit,isEndingComplete,dispose,
+    return {element:scene,render,resetExit,playExit,isEndingComplete,dispose,retryArt,artRecovered,
       endingTime:(nextStage=stage)=>ENDING_TIMES[nextStage]||0};
   }
   window.HanziSkySummonsStory=Object.freeze({create,ENDING_TIMES});

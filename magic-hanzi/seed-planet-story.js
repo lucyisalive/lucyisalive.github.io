@@ -1,6 +1,18 @@
 (function (window) {
   'use strict';
 
+  function recoverArtwork(img, update = () => {}) {
+    let hiddenByFailure = false;
+    img.addEventListener('error', () => {
+      if (!img.hidden) { hiddenByFailure = true; img.hidden = true; }
+      update();
+    });
+    img.addEventListener('load', () => {
+      if (img.naturalWidth > 0 && hiddenByFailure) { img.hidden = false; hiddenByFailure = false; }
+      update();
+    });
+  }
+
   const OPEN_MS=1300,TRAVEL_MS=10500;
   const ASSETS=Object.freeze({
     bench:'assets/story/seed-workbench-v1.webp',
@@ -178,15 +190,28 @@
       }else performAction('seed');
     });
 
-    function watch(img,className) {
+    const detachedArtwork=new Map();
+    function watch(img,className,source) {
+      if(source)detachedArtwork.set(img,source);
       const update=()=>scene.classList.toggle(className,Boolean(img.complete&&img.naturalWidth));
-      img.addEventListener('load',update);img.addEventListener('error',()=>{img.hidden=true;update();});update();
+      recoverArtwork(img,update);update();
     }
-    const dolls=doc.createElement('img');watch(dolls,'has-doll-art');dolls.src=art.dolls;
+    function artRecovered(source,replacement) {
+      if(scene.isConnected===false)return false;
+      const normalize=value=>{try{return typeof value==='string'&&value?new URL(value,doc.baseURI).href:'';}catch(_){return '';}};
+      const wanted=normalize(source),next=normalize(replacement);
+      if(!wanted||!next)return false;
+      let matched=false;
+      detachedArtwork.forEach((original,img)=>{
+        if([original,img.currentSrc,img.src].some(value=>normalize(value)===wanted)){img.src=next;matched=true;}
+      });
+      return matched;
+    }
+    const dolls=doc.createElement('img');watch(dolls,'has-doll-art',art.dolls);dolls.src=art.dolls;
     watch(scene.querySelector('.sp-planet-art'),'has-planet-art');
     watch(scene.querySelector('.sp-ground-art'),'has-ground-art');
-    const halves=doc.createElement('img');watch(halves,'has-halves-art');halves.src=art.halves;
-    scene.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>{img.hidden=true;}));
+    const halves=doc.createElement('img');watch(halves,'has-halves-art',art.halves);halves.src=art.halves;
+    scene.querySelectorAll('img').forEach(img=>recoverArtwork(img));
     window.addEventListener?.('resize',positionButton);
     if(typeof window.MutationObserver==='function'){
       const observer=new window.MutationObserver(updateButton);
@@ -197,7 +222,7 @@
     if(typeof motion?.addEventListener==='function')motion.addEventListener('change',reduceNow);
     else motion?.addListener?.(reduceNow);
     paintLayers(0,false,false);
-    return {render,playExit,performAction,resetExit,getAction,isEndingComplete,arrivalTime:(nextStage='seed')=>nextStage==='seed'&&!reduced()&&!doc.hidden?OPEN_MS:0};
+    return {render,playExit,performAction,resetExit,artRecovered,artSources:nextStage=>nextStage==='seed'?Array.from(detachedArtwork.keys(),img=>img.src):[],getAction,isEndingComplete,arrivalTime:(nextStage='seed')=>nextStage==='seed'&&!reduced()&&!doc.hidden?OPEN_MS:0};
   }
 
   window.HanziSeedPlanetStory=Object.freeze({create});

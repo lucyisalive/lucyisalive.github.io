@@ -102,8 +102,9 @@
   function createMazeRenderer(canvas, doc, art, onReady) {
     let context;
     try { context = canvas.getContext?.('2d', { alpha: true }); } catch (_) {}
-    if (!context) { canvas.style.display = 'none'; return { draw() {}, destroy() {} }; }
+    if (!context) { canvas.style.display = 'none'; return { draw() {}, artRecovered() { return false; }, destroy() {} }; }
     let alive = true, material = null, materialWidth = 0, materialHeight = 0, lastDraw = -1000, lastProgress = -1;
+    const originalSource = art.mazeMaterial, originalDisplay = canvas.style.display;
     canvas.dataset.renderer = 'native-perspective-ray-casting';
     const direction = index => {
       const n = Math.max(0, Math.min(9, index)), a = MAZE_ROUTE[n], b = MAZE_ROUTE[n + 1], length = Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -121,15 +122,24 @@
     for (let leg = 0; leg < 10; leg++) [-1, 1].forEach(side => { const a = boundary(leg, side), b = boundary(leg + 1, side); walls.push({ a, b, height: 2.06, shade: side < 0 ? .13 : .035 }); });
     const image = doc.createElement('img');
     image.onload = () => {
-      if (!alive) return;
+      if (!alive || !(image.naturalWidth > 0)) return;
       try {
         const source = doc.createElement('canvas'); source.width = image.naturalWidth; source.height = image.naturalHeight;
         const surface = source.getContext('2d'); surface.drawImage(image, 0, 0); material = surface.getImageData(0, 0, source.width, source.height).data;
-        materialWidth = source.width; materialHeight = source.height; onReady();
+        materialWidth = source.width; materialHeight = source.height;
+        canvas.style.display = originalDisplay; lastDraw = -1000; lastProgress = -1; onReady();
       } catch (_) { canvas.style.display = 'none'; }
     };
-    image.onerror = () => { canvas.style.display = 'none'; };
+    image.onerror = () => { if (alive) canvas.style.display = 'none'; };
     image.src = art.mazeMaterial;
+    function artRecovered(source, replacement) {
+      if (!alive) return false;
+      const absolute = value => { try { return typeof value === 'string' && value ? new URL(value, doc.baseURI).href : ''; } catch (_) { return ''; } };
+      const wanted = absolute(source), next = absolute(replacement);
+      if (!wanted || !next || ![originalSource, image.currentSrc, image.src].some(value => absolute(value) === wanted)) return false;
+      image.src = next;
+      return true;
+    }
     const wrap = value => value - Math.floor(value);
     function draw(progress) {
       if (!alive) return;
@@ -188,7 +198,7 @@
       context.putImageData(frame, 0, 0);
       canvas.dataset.drawMs = ((doc.defaultView?.performance?.now?.() ?? Date.now()) - now).toFixed(2);
     }
-    return { draw, destroy() { alive = false; image.onload = null; image.onerror = null; material = null; } };
+    return { draw, artRecovered, destroy() { alive = false; image.onload = null; image.onerror = null; material = null; } };
   }
 
   function create({ document: doc, onActionRequest } = {}) {
@@ -562,12 +572,23 @@
     function onResize() { if (currentStage === 'butterfly') drawGardenCamera(camera); syncHit(); }
     window.addEventListener('resize', onResize);
     const flowerImage = flower.querySelector('img');
-    flowerImage.addEventListener('load', syncHit);
-    flowerImage.addEventListener('error', () => { flowerImage.hidden = true; syncHit(); });
+    let flowerHiddenByError = false, flowerPreviousHidden = false;
+    flowerImage.addEventListener('load', () => {
+      if (destroyed) return;
+      if (flowerHiddenByError && flowerImage.naturalWidth > 0) { flowerImage.hidden = flowerPreviousHidden; flowerHiddenByError = false; }
+      syncHit();
+    });
+    flowerImage.addEventListener('error', () => {
+      if (destroyed) return;
+      if (!flowerHiddenByError) flowerPreviousHidden = flowerImage.hidden;
+      flowerHiddenByError = true; flowerImage.hidden = true; syncHit();
+    });
     drawZoo(clock(), true);
     drawGardenCamera(0);
     return {
       render, playExit, resetExit, isAwaitingAction, isEndingComplete,
+      artSources(stage) { return !destroyed && stage === 'butterfly' ? [art.mazeMaterial] : []; },
+      artRecovered(source, replacement) { return !destroyed && maze.artRecovered(source, replacement); },
       getHint(stage) { return stage === 'butterfly' && counts.butterfly === 10 ? fairyCaught ? '你找到我啦！' : '这朵花一动不动……抓住装成花的小精灵。' : ''; },
       arrivalTime(stage) { return stage === 'zoo' ? TIMES.zoo : stage === 'butterfly' ? TIMES.flower : 0; },
       actionTime(stage) { return stage === 'butterfly' ? TIMES.fairy : 0; },

@@ -1,6 +1,18 @@
 (function (window) {
   'use strict';
 
+  function recoverArtwork(img, update = () => {}) {
+    let hiddenByFailure = false;
+    img.addEventListener('error', () => {
+      if (!img.hidden) { hiddenByFailure = true; img.hidden = true; }
+      update();
+    });
+    img.addEventListener('load', () => {
+      if (img.naturalWidth > 0 && hiddenByFailure) { img.hidden = false; hiddenByFailure = false; }
+      update();
+    });
+  }
+
   const ENDING_MS=8800;
   // One source literal per image keeps offline packages small. All repeated
   // costumes and atlas poses share the same cached short Blob URL.
@@ -144,14 +156,27 @@
       return ENDING_MS;
     }
 
-    function watch(img,className) {
+    const detachedArtwork=new Map();
+    function watch(img,className,source) {
+      if(source)detachedArtwork.set(img,source);
       const ready=()=>scene.classList.toggle(className,Boolean(img.complete&&img.naturalWidth));
-      img.addEventListener('load',ready);img.addEventListener('error',()=>{img.hidden=true;ready();});ready();
+      recoverArtwork(img,ready);ready();
+    }
+    function artRecovered(source,replacement) {
+      if(scene.isConnected===false)return false;
+      const normalize=value=>{try{return typeof value==='string'&&value?new URL(value,doc.baseURI).href:'';}catch(_){return '';}};
+      const wanted=normalize(source),next=normalize(replacement);
+      if(!wanted||!next)return false;
+      let matched=false;
+      detachedArtwork.forEach((original,img)=>{
+        if([original,img.currentSrc,img.src].some(value=>normalize(value)===wanted)){img.src=next;matched=true;}
+      });
+      return matched;
     }
     watch(scene.querySelector('.el-base-art'),'has-base-art');
     watch(scene.querySelector('.el-clothing-art'),'has-clothing-art');
     watch(scene.querySelector('.el-awake-art'),'has-awake-art');
-    const atlas=doc.createElement('img');watch(atlas,'has-sneak-art');
+    const atlas=doc.createElement('img');watch(atlas,'has-sneak-art',art.sneak);
     atlas.addEventListener('load',()=>{
       scene.querySelectorAll('.el-runner').forEach(runner=>{
         const frame=SNEAK_FRAMES.find(part=>part.elf===runner.dataset.runner);
@@ -160,7 +185,7 @@
       });
     });
     atlas.src=art.sneak;
-    scene.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>{img.hidden=true;}));
+    scene.querySelectorAll('img').forEach(img=>recoverArtwork(img));
     garments.forEach(item=>item.addEventListener('animationend',event=>{
       if(event.target===item&&event.animationName==='el-garment-arrives')item.classList.remove('is-arriving');
     }));
@@ -193,7 +218,7 @@
     const reduceNow=()=>{if(reduced())resetExit();};
     if(typeof motion?.addEventListener==='function')motion.addEventListener('change',reduceNow);
     else motion?.addListener?.(reduceNow);
-    return {render,playExit,resetExit,arrivalTime:(nextStage='elves')=>nextStage==='elves'&&!reduced()&&!doc.hidden?ENDING_MS:0};
+    return {render,playExit,resetExit,artRecovered,artSources:nextStage=>nextStage==='elves'?Array.from(detachedArtwork.keys(),img=>img.src):[],arrivalTime:(nextStage='elves')=>nextStage==='elves'&&!reduced()&&!doc.hidden?ENDING_MS:0};
   }
 
   window.HanziElvesStory=Object.freeze({create});

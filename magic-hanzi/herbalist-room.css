@@ -20,6 +20,9 @@
 .herbalist-local-preview .cloud-sync,
 .herbalist-no-ai #aiSentenceSettings { display: none; }
 .has-herbalist :is(.herb-card, .herb-actions button)[hidden] { display: none; }
+.herb-art-status{position:fixed;z-index:12;left:50%;top:max(64px,calc(env(safe-area-inset-top) + 64px));transform:translateX(-50%);max-width:calc(100vw - 28px);display:flex;gap:10px;align-items:center;padding:9px 13px;border:1px solid #d9ba8170;border-radius:12px;background:#17221aef;color:#faebc9;font:14px/1.4 system-ui,sans-serif;box-shadow:0 3px 16px #0006;pointer-events:none}
+.herb-art-status[hidden],.herb-art-status button[hidden]{display:none!important}
+.herb-art-status button{flex-shrink:0;border:1px solid #dcc18680;border-radius:8px;background:#554328;color:#fff0c9;padding:7px 10px;font:inherit;touch-action:manipulation;pointer-events:auto}
 .has-herbalist:not([data-herb-stage="herbs"]) #herbalistBackdrop { display: none; }
 .has-herbalist:not([data-herb-stage="dunes"]) .story-dune,
 .has-herbalist:not([data-herb-stage="library"]) .story-library,

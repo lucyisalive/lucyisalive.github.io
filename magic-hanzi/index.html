@@ -3,7 +3,7 @@
 <html lang="zh">
 <head>
 <meta charset="UTF-8">
-<meta name="game-version" content="2027.01.01.2">
+<meta name="game-version" content="2027.01.01.3">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>魔法闯关汉字游戏</title>
 <style data-source="game-feedback.css">
@@ -782,6 +782,9 @@ body.journey-departing #mountainJourney .journey-background {
 .herbalist-local-preview .cloud-sync,
 .herbalist-no-ai #aiSentenceSettings { display: none; }
 .has-herbalist :is(.herb-card, .herb-actions button)[hidden] { display: none; }
+.herb-art-status{position:fixed;z-index:12;left:50%;top:max(64px,calc(env(safe-area-inset-top) + 64px));transform:translateX(-50%);max-width:calc(100vw - 28px);display:flex;gap:10px;align-items:center;padding:9px 13px;border:1px solid #d9ba8170;border-radius:12px;background:#17221aef;color:#faebc9;font:14px/1.4 system-ui,sans-serif;box-shadow:0 3px 16px #0006;pointer-events:none}
+.herb-art-status[hidden],.herb-art-status button[hidden]{display:none!important}
+.herb-art-status button{flex-shrink:0;border:1px solid #dcc18680;border-radius:8px;background:#554328;color:#fff0c9;padding:7px 10px;font:inherit;touch-action:manipulation;pointer-events:auto}
 .has-herbalist:not([data-herb-stage="herbs"]) #herbalistBackdrop { display: none; }
 .has-herbalist:not([data-herb-stage="dunes"]) .story-dune,
 .has-herbalist:not([data-herb-stage="library"]) .story-library,
@@ -6233,7 +6236,7 @@ body[data-herb-mode="playing"].herb-writing .seed-grain-action { display: none !
         </details>
       </div>
     </section>
-    <p class="hint-text" id="gameVersion">版本 2027.01.01.2</p>
+    <p class="hint-text" id="gameVersion">版本 2027.01.01.3</p>
   </div>
 </div>
 
@@ -13217,6 +13220,18 @@ function updateArmorBindings(chains,count,changed) {
 (function (window) {
   'use strict';
 
+  function recoverArtwork(img, update = () => {}) {
+    let hiddenByFailure = false;
+    img.addEventListener('error', () => {
+      if (!img.hidden) { hiddenByFailure = true; img.hidden = true; }
+      update();
+    });
+    img.addEventListener('load', () => {
+      if (img.naturalWidth > 0 && hiddenByFailure) { img.hidden = false; hiddenByFailure = false; }
+      update();
+    });
+  }
+
   const DURATION = Object.freeze({rose: 3800, bagua: 5200});
   // Keep one discoverable literal per asset for the offline page builder.
   const ASSETS = Object.freeze({
@@ -13448,23 +13463,35 @@ function updateArmorBindings(chains,count,changed) {
       return DURATION[stage];
     }
 
-    function artworkState(img,scene,className) {
+    const detachedArtwork=new Map();
+    function artworkState(img,scene,className,source) {
+      if(source)detachedArtwork.set(img,source);
       const update=()=>scene.classList.toggle(className,Boolean(img.complete && img.naturalWidth));
-      img.addEventListener('load',update);
-      img.addEventListener('error',()=> {img.hidden=true;update();});
+      recoverArtwork(img,update);
       update();
+    }
+    function artRecovered(source,replacement) {
+      if(rose.isConnected===false&&bagua.isConnected===false)return false;
+      const normalize=value=>{try{return typeof value==='string'&&value?new URL(value,doc.baseURI).href:'';}catch(_){return '';}};
+      const wanted=normalize(source),next=normalize(replacement);
+      if(!wanted||!next)return false;
+      let matched=false;
+      detachedArtwork.forEach((original,img)=>{
+        if([original,img.currentSrc,img.src].some(value=>normalize(value)===wanted)){img.src=next;matched=true;}
+      });
+      return matched;
     }
     artworkState(rose.querySelector('.rb-rose-awake'),rose,'has-awake-art');
     const bloom=doc.createElement('img');
-    artworkState(bloom,rose,'has-bloom-art');
+    artworkState(bloom,rose,'has-bloom-art',art.bloom);
     bloom.src=art.bloom;
     const realLeaf=doc.createElement('img');
-    artworkState(realLeaf,rose,'has-leaf-art');
+    artworkState(realLeaf,rose,'has-leaf-art',art.leaf);
     realLeaf.src=art.leaf;
     // Failed artwork is decorative: hide broken-image glyphs and retain all
     // controls, the SVG progress, and the CSS stone/fog fallback underneath.
     [...rose.querySelectorAll('.rb-scene-art'),...bagua.querySelectorAll('.rb-scene-art')].forEach(img=> {
-      img.addEventListener('error',()=> {img.hidden=true;});
+      recoverArtwork(img);
     });
 
     function render(stage,count,animate=false) {
@@ -13508,7 +13535,7 @@ function updateArmorBindings(chains,count,changed) {
       if(!scenes[stage] || currentStage!==stage || counts[stage]!==10)return 0;
       return beginEnding(stage);
     }
-    return {render,playExit,resetExit,arrivalTime:stage=>reduced()?0:(DURATION[stage]||0)};
+    return {render,playExit,resetExit,artRecovered,artSources:nextStage=>nextStage==='rose'?Array.from(detachedArtwork.keys(),img=>img.src):[],arrivalTime:stage=>reduced()?0:(DURATION[stage]||0)};
   }
 
   window.HanziRoseBaguaStory=Object.freeze({create});
@@ -13518,6 +13545,18 @@ function updateArmorBindings(chains,count,changed) {
 <script data-source="goose-story.js">
 (function (window) {
   'use strict';
+
+  function recoverArtwork(img, update = () => {}) {
+    let hiddenByFailure = false;
+    img.addEventListener('error', () => {
+      if (!img.hidden) { hiddenByFailure = true; img.hidden = true; }
+      update();
+    });
+    img.addEventListener('load', () => {
+      if (img.naturalWidth > 0 && hiddenByFailure) { img.hidden = false; hiddenByFailure = false; }
+      update();
+    });
+  }
 
   const ENDING_TIME = 9000;
   const JOIN_TIME = 1300;
@@ -13720,9 +13759,7 @@ function updateArmorBindings(chains,count,changed) {
     view.addEventListener?.('pagehide', onPageHide);
     view.addEventListener?.('pageshow', onVisibility);
     media?.addEventListener?.('change', onMotionPreference);
-    scene.querySelectorAll('img').forEach(img => {
-      img.addEventListener('error', () => { img.hidden = true; });
-    });
+    scene.querySelectorAll('img').forEach(img => recoverArtwork(img));
 
     function destroy() {
       if (destroyed) return;
@@ -14086,6 +14123,18 @@ function updateArmorBindings(chains,count,changed) {
 (function (window) {
   'use strict';
 
+  function recoverArtwork(img, update = () => {}) {
+    let hiddenByFailure = false;
+    img.addEventListener('error', () => {
+      if (!img.hidden) { hiddenByFailure = true; img.hidden = true; }
+      update();
+    });
+    img.addEventListener('load', () => {
+      if (img.naturalWidth > 0 && hiddenByFailure) { img.hidden = false; hiddenByFailure = false; }
+      update();
+    });
+  }
+
   const ENDING_MS=8800;
   // One source literal per image keeps offline packages small. All repeated
   // costumes and atlas poses share the same cached short Blob URL.
@@ -14229,14 +14278,27 @@ function updateArmorBindings(chains,count,changed) {
       return ENDING_MS;
     }
 
-    function watch(img,className) {
+    const detachedArtwork=new Map();
+    function watch(img,className,source) {
+      if(source)detachedArtwork.set(img,source);
       const ready=()=>scene.classList.toggle(className,Boolean(img.complete&&img.naturalWidth));
-      img.addEventListener('load',ready);img.addEventListener('error',()=>{img.hidden=true;ready();});ready();
+      recoverArtwork(img,ready);ready();
+    }
+    function artRecovered(source,replacement) {
+      if(scene.isConnected===false)return false;
+      const normalize=value=>{try{return typeof value==='string'&&value?new URL(value,doc.baseURI).href:'';}catch(_){return '';}};
+      const wanted=normalize(source),next=normalize(replacement);
+      if(!wanted||!next)return false;
+      let matched=false;
+      detachedArtwork.forEach((original,img)=>{
+        if([original,img.currentSrc,img.src].some(value=>normalize(value)===wanted)){img.src=next;matched=true;}
+      });
+      return matched;
     }
     watch(scene.querySelector('.el-base-art'),'has-base-art');
     watch(scene.querySelector('.el-clothing-art'),'has-clothing-art');
     watch(scene.querySelector('.el-awake-art'),'has-awake-art');
-    const atlas=doc.createElement('img');watch(atlas,'has-sneak-art');
+    const atlas=doc.createElement('img');watch(atlas,'has-sneak-art',art.sneak);
     atlas.addEventListener('load',()=>{
       scene.querySelectorAll('.el-runner').forEach(runner=>{
         const frame=SNEAK_FRAMES.find(part=>part.elf===runner.dataset.runner);
@@ -14245,7 +14307,7 @@ function updateArmorBindings(chains,count,changed) {
       });
     });
     atlas.src=art.sneak;
-    scene.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>{img.hidden=true;}));
+    scene.querySelectorAll('img').forEach(img=>recoverArtwork(img));
     garments.forEach(item=>item.addEventListener('animationend',event=>{
       if(event.target===item&&event.animationName==='el-garment-arrives')item.classList.remove('is-arriving');
     }));
@@ -14278,7 +14340,7 @@ function updateArmorBindings(chains,count,changed) {
     const reduceNow=()=>{if(reduced())resetExit();};
     if(typeof motion?.addEventListener==='function')motion.addEventListener('change',reduceNow);
     else motion?.addListener?.(reduceNow);
-    return {render,playExit,resetExit,arrivalTime:(nextStage='elves')=>nextStage==='elves'&&!reduced()&&!doc.hidden?ENDING_MS:0};
+    return {render,playExit,resetExit,artRecovered,artSources:nextStage=>nextStage==='elves'?Array.from(detachedArtwork.keys(),img=>img.src):[],arrivalTime:(nextStage='elves')=>nextStage==='elves'&&!reduced()&&!doc.hidden?ENDING_MS:0};
   }
 
   window.HanziElvesStory=Object.freeze({create});
@@ -14390,8 +14452,9 @@ function updateArmorBindings(chains,count,changed) {
   function createMazeRenderer(canvas, doc, art, onReady) {
     let context;
     try { context = canvas.getContext?.('2d', { alpha: true }); } catch (_) {}
-    if (!context) { canvas.style.display = 'none'; return { draw() {}, destroy() {} }; }
+    if (!context) { canvas.style.display = 'none'; return { draw() {}, artRecovered() { return false; }, destroy() {} }; }
     let alive = true, material = null, materialWidth = 0, materialHeight = 0, lastDraw = -1000, lastProgress = -1;
+    const originalSource = art.mazeMaterial, originalDisplay = canvas.style.display;
     canvas.dataset.renderer = 'native-perspective-ray-casting';
     const direction = index => {
       const n = Math.max(0, Math.min(9, index)), a = MAZE_ROUTE[n], b = MAZE_ROUTE[n + 1], length = Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -14409,15 +14472,24 @@ function updateArmorBindings(chains,count,changed) {
     for (let leg = 0; leg < 10; leg++) [-1, 1].forEach(side => { const a = boundary(leg, side), b = boundary(leg + 1, side); walls.push({ a, b, height: 2.06, shade: side < 0 ? .13 : .035 }); });
     const image = doc.createElement('img');
     image.onload = () => {
-      if (!alive) return;
+      if (!alive || !(image.naturalWidth > 0)) return;
       try {
         const source = doc.createElement('canvas'); source.width = image.naturalWidth; source.height = image.naturalHeight;
         const surface = source.getContext('2d'); surface.drawImage(image, 0, 0); material = surface.getImageData(0, 0, source.width, source.height).data;
-        materialWidth = source.width; materialHeight = source.height; onReady();
+        materialWidth = source.width; materialHeight = source.height;
+        canvas.style.display = originalDisplay; lastDraw = -1000; lastProgress = -1; onReady();
       } catch (_) { canvas.style.display = 'none'; }
     };
-    image.onerror = () => { canvas.style.display = 'none'; };
+    image.onerror = () => { if (alive) canvas.style.display = 'none'; };
     image.src = art.mazeMaterial;
+    function artRecovered(source, replacement) {
+      if (!alive) return false;
+      const absolute = value => { try { return typeof value === 'string' && value ? new URL(value, doc.baseURI).href : ''; } catch (_) { return ''; } };
+      const wanted = absolute(source), next = absolute(replacement);
+      if (!wanted || !next || ![originalSource, image.currentSrc, image.src].some(value => absolute(value) === wanted)) return false;
+      image.src = next;
+      return true;
+    }
     const wrap = value => value - Math.floor(value);
     function draw(progress) {
       if (!alive) return;
@@ -14476,7 +14548,7 @@ function updateArmorBindings(chains,count,changed) {
       context.putImageData(frame, 0, 0);
       canvas.dataset.drawMs = ((doc.defaultView?.performance?.now?.() ?? Date.now()) - now).toFixed(2);
     }
-    return { draw, destroy() { alive = false; image.onload = null; image.onerror = null; material = null; } };
+    return { draw, artRecovered, destroy() { alive = false; image.onload = null; image.onerror = null; material = null; } };
   }
 
   function create({ document: doc, onActionRequest } = {}) {
@@ -14850,12 +14922,23 @@ function updateArmorBindings(chains,count,changed) {
     function onResize() { if (currentStage === 'butterfly') drawGardenCamera(camera); syncHit(); }
     window.addEventListener('resize', onResize);
     const flowerImage = flower.querySelector('img');
-    flowerImage.addEventListener('load', syncHit);
-    flowerImage.addEventListener('error', () => { flowerImage.hidden = true; syncHit(); });
+    let flowerHiddenByError = false, flowerPreviousHidden = false;
+    flowerImage.addEventListener('load', () => {
+      if (destroyed) return;
+      if (flowerHiddenByError && flowerImage.naturalWidth > 0) { flowerImage.hidden = flowerPreviousHidden; flowerHiddenByError = false; }
+      syncHit();
+    });
+    flowerImage.addEventListener('error', () => {
+      if (destroyed) return;
+      if (!flowerHiddenByError) flowerPreviousHidden = flowerImage.hidden;
+      flowerHiddenByError = true; flowerImage.hidden = true; syncHit();
+    });
     drawZoo(clock(), true);
     drawGardenCamera(0);
     return {
       render, playExit, resetExit, isAwaitingAction, isEndingComplete,
+      artSources(stage) { return !destroyed && stage === 'butterfly' ? [art.mazeMaterial] : []; },
+      artRecovered(source, replacement) { return !destroyed && maze.artRecovered(source, replacement); },
       getHint(stage) { return stage === 'butterfly' && counts.butterfly === 10 ? fairyCaught ? '你找到我啦！' : '这朵花一动不动……抓住装成花的小精灵。' : ''; },
       arrivalTime(stage) { return stage === 'zoo' ? TIMES.zoo : stage === 'butterfly' ? TIMES.flower : 0; },
       actionTime(stage) { return stage === 'butterfly' ? TIMES.fairy : 0; },
@@ -14884,6 +14967,18 @@ function updateArmorBindings(chains,count,changed) {
 <script data-source="tomb-pirate-story.js">
 (function (window) {
   'use strict';
+
+  function recoverArtwork(img, update = () => {}) {
+    let hiddenByFailure = false;
+    img.addEventListener('error', () => {
+      if (!img.hidden) { hiddenByFailure = true; img.hidden = true; }
+      update();
+    });
+    img.addEventListener('load', () => {
+      if (img.naturalWidth > 0 && hiddenByFailure) { img.hidden = false; hiddenByFailure = false; }
+      update();
+    });
+  }
 
   // The caller owns all answers, progress, rewards, and persistence.
   const ENDINGS = Object.freeze({ laser: 8000, arrows: 6500, map: 9000, pirate: 12000 });
@@ -15229,7 +15324,7 @@ function updateArmorBindings(chains,count,changed) {
     view.addEventListener?.('pagehide', onPageHide);
     view.addEventListener?.('pageshow', onVisibility);
     media?.addEventListener?.('change', onMotionChange);
-    scene.querySelectorAll('img').forEach(img => img.addEventListener('error', () => { img.hidden = true; }));
+    scene.querySelectorAll('img').forEach(img => recoverArtwork(img));
     function destroy() {
       if (destroyed) return;
       cancelMotion(); destroyed = true;
@@ -15249,6 +15344,18 @@ function updateArmorBindings(chains,count,changed) {
 <script data-source="seed-planet-story.js">
 (function (window) {
   'use strict';
+
+  function recoverArtwork(img, update = () => {}) {
+    let hiddenByFailure = false;
+    img.addEventListener('error', () => {
+      if (!img.hidden) { hiddenByFailure = true; img.hidden = true; }
+      update();
+    });
+    img.addEventListener('load', () => {
+      if (img.naturalWidth > 0 && hiddenByFailure) { img.hidden = false; hiddenByFailure = false; }
+      update();
+    });
+  }
 
   const OPEN_MS=1300,TRAVEL_MS=10500;
   const ASSETS=Object.freeze({
@@ -15427,15 +15534,28 @@ function updateArmorBindings(chains,count,changed) {
       }else performAction('seed');
     });
 
-    function watch(img,className) {
+    const detachedArtwork=new Map();
+    function watch(img,className,source) {
+      if(source)detachedArtwork.set(img,source);
       const update=()=>scene.classList.toggle(className,Boolean(img.complete&&img.naturalWidth));
-      img.addEventListener('load',update);img.addEventListener('error',()=>{img.hidden=true;update();});update();
+      recoverArtwork(img,update);update();
     }
-    const dolls=doc.createElement('img');watch(dolls,'has-doll-art');dolls.src=art.dolls;
+    function artRecovered(source,replacement) {
+      if(scene.isConnected===false)return false;
+      const normalize=value=>{try{return typeof value==='string'&&value?new URL(value,doc.baseURI).href:'';}catch(_){return '';}};
+      const wanted=normalize(source),next=normalize(replacement);
+      if(!wanted||!next)return false;
+      let matched=false;
+      detachedArtwork.forEach((original,img)=>{
+        if([original,img.currentSrc,img.src].some(value=>normalize(value)===wanted)){img.src=next;matched=true;}
+      });
+      return matched;
+    }
+    const dolls=doc.createElement('img');watch(dolls,'has-doll-art',art.dolls);dolls.src=art.dolls;
     watch(scene.querySelector('.sp-planet-art'),'has-planet-art');
     watch(scene.querySelector('.sp-ground-art'),'has-ground-art');
-    const halves=doc.createElement('img');watch(halves,'has-halves-art');halves.src=art.halves;
-    scene.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>{img.hidden=true;}));
+    const halves=doc.createElement('img');watch(halves,'has-halves-art',art.halves);halves.src=art.halves;
+    scene.querySelectorAll('img').forEach(img=>recoverArtwork(img));
     window.addEventListener?.('resize',positionButton);
     if(typeof window.MutationObserver==='function'){
       const observer=new window.MutationObserver(updateButton);
@@ -15446,7 +15566,7 @@ function updateArmorBindings(chains,count,changed) {
     if(typeof motion?.addEventListener==='function')motion.addEventListener('change',reduceNow);
     else motion?.addListener?.(reduceNow);
     paintLayers(0,false,false);
-    return {render,playExit,performAction,resetExit,getAction,isEndingComplete,arrivalTime:(nextStage='seed')=>nextStage==='seed'&&!reduced()&&!doc.hidden?OPEN_MS:0};
+    return {render,playExit,performAction,resetExit,artRecovered,artSources:nextStage=>nextStage==='seed'?Array.from(detachedArtwork.keys(),img=>img.src):[],getAction,isEndingComplete,arrivalTime:(nextStage='seed')=>nextStage==='seed'&&!reduced()&&!doc.hidden?OPEN_MS:0};
   }
 
   window.HanziSeedPlanetStory=Object.freeze({create});
@@ -15556,16 +15676,46 @@ function updateArmorBindings(chains,count,changed) {
       later(ENDING_TIMES[stage],finalPose);
       return ENDING_TIMES[stage];
     }
+    const failedArt=new Set();
     scene.querySelectorAll('img').forEach(img=>{
-      img.addEventListener('error',()=>{img.hidden=true;scene.classList.add('enc-background-unavailable');});
+      let hiddenByError=false,previousHidden=false;
+      img.addEventListener('error',()=>{
+        if(disposed)return;
+        if(!hiddenByError)previousHidden=img.hidden;
+        hiddenByError=true;img.dataset.artErrorHidden='true';img.hidden=true;
+        failedArt.add(img);scene.classList.add('enc-background-unavailable');
+      });
+      img.addEventListener('load',()=>{
+        if(disposed||!hiddenByError||!(img.naturalWidth>0))return;
+        img.hidden=previousHidden;hiddenByError=false;delete img.dataset.artErrorHidden;
+        failedArt.delete(img);scene.classList.toggle('enc-background-unavailable',failedArt.size>0);
+      });
     });
     const actors=doc.createElement('img');
     actors.addEventListener('load',()=>scene.classList.toggle('enc-has-actors',Boolean(actors.naturalWidth)));
     actors.addEventListener('error',()=>scene.classList.remove('enc-has-actors'));
     actors.src=ASSETS.actors;
     const ink=doc.createElement('img');
+    ink.addEventListener('load',()=>{if(!disposed&&ink.naturalWidth>0)scene.classList.remove('enc-ink-unavailable');});
     ink.addEventListener('error',()=>scene.classList.add('enc-ink-unavailable'));
     ink.src=ASSETS.ink;
+    function artRecovered(source,replacement){
+      if(disposed||!source||!replacement)return false;
+      const absolute=value=>{try{return new (doc.defaultView||window).URL(value,doc.baseURI).href;}catch(_){return String(value);}};
+      let matched=false;
+      [[actors,ASSETS.actors],[ink,ASSETS.ink]].forEach(([probe,original])=>{
+        if(![original,probe.src].some(value=>absolute(value)===absolute(source)))return;
+        matched=true;
+        // The actual detached probe must load, too. Do not fake readiness from
+        // an unrelated preloader or clear the calligraphy fallback prematurely.
+        if(probe.src!==replacement)probe.src=replacement;
+      });
+      return matched;
+    }
+    function artSources(nextStage=stage){
+      if(disposed)return [];
+      return nextStage==='letter'?[ink.src]:['transfigure','sprites'].includes(nextStage)?[actors.src]:[];
+    }
     function beginPotionDrop(){
       scene.classList.remove('enc-drop-active','enc-drop-contact');
       scene.dataset.dropContact='waiting';
@@ -15641,7 +15791,7 @@ function updateArmorBindings(chains,count,changed) {
     doc.addEventListener('visibilitychange',onVisibility);
     motion?.addEventListener?.('change',onMotion);
     function dispose(){resetExit();disposed=true;doc.removeEventListener?.('visibilitychange',onVisibility);motion?.removeEventListener?.('change',onMotion);scene.remove?.();}
-    return {element:scene,render,playExit,resetExit,dispose,isEndingComplete:nextStage=>nextStage===stage&&count===10&&scene.classList.contains('enc-finished'),arrivalTime:(nextStage=stage)=>STAGES.includes(nextStage)&&!reduced()&&!doc.hidden?ENDING_TIMES[nextStage]:0};
+    return {element:scene,render,playExit,resetExit,dispose,artRecovered,artSources,isEndingComplete:nextStage=>nextStage===stage&&count===10&&scene.classList.contains('enc-finished'),arrivalTime:(nextStage=stage)=>STAGES.includes(nextStage)&&!reduced()&&!doc.hidden?ENDING_TIMES[nextStage]:0};
   }
   window.HanziEnchantmentRoomStory=Object.freeze({create,STAGES:Object.freeze(STAGES),ENDING_TIMES,ASSETS});
 })(window);
@@ -15793,6 +15943,17 @@ function updateArmorBindings(chains,count,changed) {
       });
     }
     function requestOutside(){outsideRequested=true;loadOutside();updateOutside();}
+    const recoveredOutside=new Set();
+    function artRecovered(source,replacement){
+      if(disposed||current!=='hearth'||!['loading','error'].includes(assetState)||typeof replacement!=='string'||!/[?&]__hanzi_art_retry=/.test(replacement)||recoveredOutside.has(replacement))return false;
+      const absolute=value=>{try{const url=new view.URL(value,doc.baseURI);url.searchParams.delete('castle_retry');url.searchParams.delete('__hanzi_art_retry');return url.href;}catch(_){return String(value);}};
+      const key=['road','castleCycle'].find(key=>[ASSETS[key],art[key]].some(value=>absolute(value)===absolute(source)));
+      if(!key)return false;
+      recoveredOutside.add(replacement);art[key]=replacement;
+      // Preserve the exterior's token/decode gate. A recovered public probe
+      // cannot by itself authorize hiding the furnace or declaring it ready.
+      loadOutside(true);return true;
+    }
     retryButton.addEventListener('click',event=>{event.stopPropagation?.();loadOutside(true);});
     const motion=doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)');
     const reduced=()=>Boolean(motion?.matches);
@@ -15825,9 +15986,21 @@ function updateArmorBindings(chains,count,changed) {
     const visibility=()=>{element.classList.toggle('cs-paused',Boolean(doc.hidden));if(doc.hidden)resetExit();};doc.addEventListener('visibilitychange',visibility);
     const motionChange=()=>{if(reduced())resetExit();};motion?.addEventListener?.('change',motionChange);
     visibility();
-    element.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>{img.hidden=true;if(img===roadImage)failOutside();}));
+    element.querySelectorAll('img').forEach(img=>{
+      let hiddenByError=false,previousHidden=false;
+      img.addEventListener('error',()=>{
+        if(disposed)return;
+        if(!hiddenByError)previousHidden=img.hidden;
+        hiddenByError=true;img.dataset.artErrorHidden='true';img.hidden=true;
+        if(img===roadImage)failOutside();
+      });
+      img.addEventListener('load',()=>{
+        if(disposed||!hiddenByError||!(img.naturalWidth>0))return;
+        img.hidden=previousHidden;hiddenByError=false;delete img.dataset.artErrorHidden;
+      });
+    });
     element.querySelectorAll('[data-castle-frame]').forEach(frame=>frame.querySelector('image')?.addEventListener('error',failOutside));
-    return {element,render,resetExit,playExit:()=>0,arrivalTime:stage=>reduced()?0:DURATION[stage]||0,
+    return {element,render,resetExit,playExit:()=>0,artRecovered,arrivalTime:stage=>reduced()?0:DURATION[stage]||0,
       isEndingComplete:stage=>counts[stage]===10&&phases[stage]==='done',
       dispose(){disposed=true;assetEpoch++;clearAssetTimer();assetImages.forEach(image=>{image.onload=image.onerror=null;});assetImages=[];cancel();doc.removeEventListener?.('visibilitychange',visibility);motion?.removeEventListener?.('change',motionChange);element.remove?.();}};
   }
@@ -15910,6 +16083,60 @@ function updateArmorBindings(chains,count,changed) {
     const now = () => window.performance?.now?.() ?? Date.now();
     const timers = new Set();
     let stage = '', count = 0, phase = 'progress', generation = 0, endingAt = 0, disposed = false;
+    const artSources = {...art}, probes = new Map();
+    const stageArt = {pegasus:['pegasus','stableProps'],eagle:['eagle','handsFeather','eagleFlight']};
+    let artRetry = 0;
+    function paintArt() {
+      scene.style.setProperty('--ss-stable-props',`url("${art.stableProps}")`);
+      scene.style.setProperty('--ss-hands-feather',`url("${art.handsFeather}")`);
+      scene.style.setProperty('--ss-eagle-flight',`url("${art.eagleFlight}")`);
+      if (art[stage]) scene.style.setProperty('--ss-art',`url("${art[stage]}")`);
+    }
+    function requestArt(nextStage, retry = false) {
+      const keys = stageArt[nextStage];
+      if (disposed || !keys) return false;
+      if (retry) artRetry++;
+      keys.forEach(key => {
+        if (!retry && probes.has(key)) return;
+        if (retry && !/^(?:blob:|data:)/i.test(artSources[key])) {
+          const [source, hash] = artSources[key].split('#');
+          art[key] = source + (source.includes('?') ? '&' : '?') + 'summon_retry=' + artRetry + (hash ? '#' + hash : '');
+        }
+        const image = doc.createElement('img'), entry = {image};
+        probes.set(key, entry);
+        const live = () => !disposed && probes.get(key) === entry && !entry.recovered;
+        image.addEventListener('load', () => {
+          if (live() && image.naturalWidth > 0) scene.classList.remove('ss-'+key+'-art-unavailable');
+        });
+        image.addEventListener('error', () => {
+          if (live()) scene.classList.add('ss-'+key+'-art-unavailable');
+        });
+        // Bind before src, including cached and immediately failing resources.
+        image.src = art[key];
+        if (image.complete && image.naturalWidth > 0 && live()) scene.classList.remove('ss-'+key+'-art-unavailable');
+      });
+      paintArt();
+      return true;
+    }
+    function retryArt(nextStage = stage) { return requestArt(nextStage, true); }
+    function artRecovered(source, replacement) {
+      if (disposed || !source || !replacement) return false;
+      const absolute = value => {
+        try { const url = new (doc.defaultView || window).URL(value, doc.baseURI); url.searchParams.delete('summon_retry'); url.searchParams.delete('__hanzi_art_retry'); return url.href; }
+        catch (_) { return String(value); }
+      };
+      let recovered = false;
+      Object.keys(art).forEach(key => {
+        if (![artSources[key], art[key]].some(value => absolute(value) === absolute(source))) return;
+        art[key] = replacement;
+        const probe = probes.get(key);
+        if (probe) probe.recovered = true;
+        scene.classList.remove('ss-'+key+'-art-unavailable');
+        recovered = true;
+      });
+      if (recovered) paintArt();
+      return recovered;
+    }
 
     function cancelTimers() {
       generation++;
@@ -16007,6 +16234,7 @@ function updateArmorBindings(chains,count,changed) {
       if (switched || next!==count) {cancelTimers();clearTransient();}
       const previous = count;
       count=next;stage=nextStage;
+      requestArt(stage, switched && stageArt[stage].some(key => scene.classList.contains('ss-'+key+'-art-unavailable')));
       if(switched&&stage==='eagle')try{window.HanziGameFeedback?.prepareEagleCry?.();}catch(_){}
       scene.dataset.stage=stage;scene.dataset.count=String(count);
       scene.dataset.fed=String(stage==='pegasus'?count:0);
@@ -16039,20 +16267,15 @@ function updateArmorBindings(chains,count,changed) {
     doc.addEventListener('visibilitychange',visibilityChanged);
     if(typeof motion?.addEventListener==='function')motion.addEventListener('change',motionChanged);
     else motion?.addListener?.(motionChanged);
-    const probes = Object.entries(art).map(([key,source])=>{
-      const image=doc.createElement('img');image.src=source;
-      image.addEventListener('error',()=>scene.classList.add('ss-'+key+'-art-unavailable'));
-      return image;
-    });
     function dispose() {
       disposed=true;cancelTimers();doc.removeEventListener?.('visibilitychange',visibilityChanged);
       try{window.HanziGameFeedback?.stopEagleCry?.();}catch(_){}
       motion?.removeEventListener?.('change',motionChanged);motion?.removeListener?.(motionChanged);
-      probes.forEach(image=>{image.src='';});
+      probes.clear();
       urls.forEach(([owner,url])=>{try{owner.revokeObjectURL(url);}catch(_){}});
       scene.remove?.();
     }
-    return {element:scene,render,resetExit,playExit,isEndingComplete,dispose,
+    return {element:scene,render,resetExit,playExit,isEndingComplete,dispose,retryArt,artRecovered,
       endingTime:(nextStage=stage)=>ENDING_TIMES[nextStage]||0};
   }
   window.HanziSkySummonsStory=Object.freeze({create,ENDING_TIMES});
@@ -17399,6 +17622,177 @@ function updateArmorBindings(chains,count,changed) {
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
+<script data-source="scene-art-loader.js">
+(function (window) {
+  'use strict';
+  // Scene artwork is optional: failures must never hold up a question or save.
+  // Probe only the selected, actually displayed scene, not the whole catalogue.
+  const ROOTS = '#herbalistBackdrop,#observatoryBackdrop,.story-scene,.story-dune,.story-ice,.story-armor,.story-rose,.story-bagua,.story-elves,.story-seed,.story-enchantment,.story-sky-summons';
+  const RETRY_KEY = '__hanzi_art_retry';
+  const URLS = /url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*?))\s*\)/gi;
+  function create({ document: doc, onRetry, onRecovered, getSources } = {}) {
+    const view = doc?.defaultView || window;
+    if (!doc?.body || !view.getComputedStyle || !view.Image) return { show() {}, retry() {} };
+    const notice = doc.createElement('div');
+    notice.className = 'herb-art-status'; notice.hidden = true;
+    notice.setAttribute('role', 'status');
+    notice.innerHTML = '<span></span><button type="button">重新加载画面</button>';
+    doc.body.appendChild(notice);
+    const label = notice.querySelector('span'), button = notice.querySelector('button');
+    let stage = '', epoch = 0, attempt = 0, active = [], timer, retryTimer, disposed = false;
+    let targets = [], pending = 0, failed = 0, rootCount = 0, slow = false;
+    const ready = new Set(), deadlines = new Set();
+    function canonical(value) {
+      if (typeof value !== 'string' || !value.trim() || value.trim().startsWith('#')) return null;
+      try {
+        const url = new view.URL(value, doc.baseURI);
+        if (!['http:', 'https:'].includes(url.protocol) || url.origin !== new view.URL(doc.baseURI).origin) return null;
+        if (url.hash && url.pathname === new view.URL(doc.baseURI).pathname) return null;
+        url.searchParams.delete(RETRY_KEY); return url.href;
+      } catch (_) { return null; }
+    }
+    function extract(value) {
+      return Array.from(String(value || '').matchAll(URLS), match => match[1] ?? match[2] ?? match[3]).filter(Boolean);
+    }
+    function collect() {
+      const found = new Set();
+      function add(value) { const url = canonical(value); if (url) found.add(url); }
+      function walk(node, root = false) {
+        const style = view.getComputedStyle(node);
+        // Failed <img> nodes are intentionally hidden by their module. Keep
+        // their URLs so the same node can recover when its retry succeeds.
+        if (!root && style.display === 'none') {
+          if (node.matches('img')) add(node.getAttribute('src'));
+          if (node.matches('image')) add(node.getAttribute('href') || node.getAttribute('xlink:href'));
+          return;
+        }
+        if (node.matches('img')) add(node.getAttribute('src'));
+        if (node.matches('image')) add(node.getAttribute('href') || node.getAttribute('xlink:href'));
+        for (const pseudo of [null, '::before', '::after']) {
+          const paint = pseudo ? view.getComputedStyle(node, pseudo) : style;
+          extract(paint.backgroundImage).forEach(add);
+          extract(paint.maskImage || paint.webkitMaskImage).forEach(add);
+        }
+        Array.from(node.children).forEach(child => walk(child));
+      }
+      const roots = Array.from(doc.querySelectorAll(ROOTS)).filter(root => !root.hidden && view.getComputedStyle(root).display !== 'none');
+      rootCount = roots.length; roots.forEach(root => walk(root, true));
+      try { Array.from(getSources?.(stage) || []).forEach(add); } catch (_) {}
+      return Array.from(found);
+    }
+    function replaceValue(value, source, replacement) {
+      return value.replace(URLS, (match, a, b, c) => canonical(a ?? b ?? c) === source ? 'url("' + replacement + '")' : match);
+    }
+    function replaceStyle(style, source, replacement) {
+      Array.from(style).forEach(name => {
+        const value = style.getPropertyValue(name), next = replaceValue(value, source, replacement);
+        if (value !== next) style.setProperty(name, next, style.getPropertyPriority(name));
+      });
+    }
+    function replaceReferences(source, replacement) {
+      // Rewrite only this exact image URL. Keep background position, masks,
+      // responsive rules and dynamic custom properties in their original rules.
+      function rules(list) { Array.from(list || []).forEach(rule => {
+        if (rule.style) replaceStyle(rule.style, source, replacement);
+        if (rule.cssRules) rules(rule.cssRules);
+      }); }
+      Array.from(doc.styleSheets).forEach(sheet => { try { rules(sheet.cssRules); } catch (_) {} });
+      Array.from(doc.querySelectorAll('[style]')).forEach(node => replaceStyle(node.style, source, replacement));
+      Array.from(doc.querySelectorAll('img,image')).forEach(node => {
+        const name = node.matches('img') ? 'src' : node.hasAttribute('href') ? 'href' : 'xlink:href';
+        const current = node.getAttribute(name);
+        if (canonical(current) === source && (current !== replacement || (node.matches('img') && node.complete && !node.naturalWidth))) node.setAttribute(name, replacement);
+      });
+      try { onRecovered?.(source, replacement); } catch (_) {}
+    }
+    function clear() {
+      epoch++; view.clearTimeout(timer); view.clearTimeout(retryTimer);
+      deadlines.forEach(id => view.clearTimeout(id)); deadlines.clear();
+      active.forEach(image => { image.onload = image.onerror = null; image.removeAttribute('src'); });
+      active = [];
+    }
+    function state() {
+      notice.dataset.state = failed ? 'error' : pending ? slow ? 'slow' : 'loading' : 'ready';
+      notice.dataset.stage = stage;
+      if (!pending && !failed) { notice.hidden = true; return; }
+      label.textContent = failed ? '画面暂未加载，可以继续写字。' : slow ? '画面加载较慢，可以继续写字或重试。' : '正在加载画面，可以先写字。';
+      button.hidden = !(failed || slow); button.disabled = false;
+      if (failed || slow) notice.hidden = false;
+    }
+    function run() {
+      clear(); const token = epoch;
+      failed = 0; slow = false; targets = collect();
+      if (!rootCount) failed = 1;
+      const queue = targets.filter(source => !ready.has(source)); pending = queue.length;
+      state();
+      if (!pending && failed && attempt < 2) retryTimer = view.setTimeout(retry, 1200 * (attempt + 1));
+      timer = view.setTimeout(() => {
+        if (token !== epoch || !pending) return;
+        slow = true; state();
+      }, 8000);
+      let running = 0;
+      function pump() {
+        if (disposed || token !== epoch) return;
+        while (running < 3 && queue.length) {
+          const source = queue.shift(), image = new view.Image(); active.push(image); running++;
+          let settled = false;
+          const deadline = view.setTimeout(() => done(false), 18000); deadlines.add(deadline);
+          function done(ok) {
+            if (settled) return; settled = true; view.clearTimeout(deadline); deadlines.delete(deadline);
+            image.onload = image.onerror = null;
+            if (disposed || token !== epoch) return;
+            running--; pending--; if (!ok) failed++;
+            else {
+              ready.add(source);
+              replaceReferences(source, image.src);
+            }
+            state(); pump();
+            if (!pending && failed && attempt < 2) retryTimer = view.setTimeout(retry, 1200 * (attempt + 1));
+          }
+          image.onload = () => {
+            if (!image.naturalWidth) return done(false);
+            if (typeof image.decode === 'function') {
+              try { Promise.resolve(image.decode()).then(() => done(true), () => done(false)); }
+              catch (_) { done(false); }
+            } else done(true);
+          };
+          image.onerror = () => done(false);
+          const url = new view.URL(source);
+          if (attempt) url.searchParams.set(RETRY_KEY, Date.now() + '-' + attempt);
+          image.src = url.href;
+        }
+      }
+      pump();
+    }
+    function retry() {
+      if (disposed || !stage) return;
+      attempt++; notice.hidden = false;
+      try { onRetry?.(); } catch (_) {}
+      run();
+    }
+    function show(nextStage, force = false) {
+      if (disposed) return;
+      if (!force && nextStage === stage) {
+        // Endings can reveal another painted layer without changing stage.
+        // Add those images without repeatedly cancelling an unchanged request.
+        if (collect().some(source => !targets.includes(source))) run();
+        return;
+      }
+      stage = nextStage; attempt = 0; ready.clear(); notice.hidden = true; run();
+    }
+    function resume() { if (!doc.hidden && (failed || pending)) retry(); }
+    button.addEventListener('click', retry);
+    view.addEventListener('online', resume);
+    doc.addEventListener('visibilitychange', resume);
+    return { show, retry, dispose() {
+      disposed = true; clear(); notice.remove();
+      view.removeEventListener('online', resume); doc.removeEventListener('visibilitychange', resume);
+    } };
+  }
+  window.HanziSceneArtLoader = Object.freeze({ create });
+})(window);
+
+</script>
 <script data-source="herbalist-room.js">
 (function () {
   'use strict';
@@ -17807,6 +18201,17 @@ function updateArmorBindings(chains,count,changed) {
       { stages: ['hearth', 'store', 'sword'], name: 'HanziCastleSecretsStory' },
       { stages: ['pegasus', 'eagle'], name: 'HanziSkySummonsStory' },
     ];
+    const sceneArt = doc.defaultView?.HanziSceneArtLoader?.create({ document: doc,
+      getSources: () => currentVisual()?.artSources?.(displayStage) || [],
+      onRetry() {
+        const entry = additions.find(candidate => candidate.stages.includes(displayStage));
+        if (entry && !entry.visual) {
+          entry.attempted = false; renderedStage = undefined;
+          renderProgress(mode === 'demo' ? demoFill : actualFill, false);
+        }
+      },
+      onRecovered(source, replacement) { currentVisual()?.artRecovered?.(source, replacement); }
+    });
 
     const hud = doc.createElement('div');
     hud.className = 'herb-hud';
@@ -18144,6 +18549,7 @@ function updateArmorBindings(chains,count,changed) {
         catch (_) { /* A missing scene must not interrupt a question or saving. */ }
       });
       storyAudio?.render(displayStage, count, animate);
+      sceneArt?.show(displayStage);
       if (count === ROOM_SIZE && STAGES[displayStage].interactiveEnding && sceneEndingComplete()) endingShown = true;
     }
 
@@ -18530,7 +18936,7 @@ function defaultBank(){
 const BANK_VERSION = 5;
 const ROUND_GOAL = 20;
 let activeRoundGoal = ROUND_GOAL;
-const GAME_VERSION = '2027.01.01.2';
+const GAME_VERSION = '2027.01.01.3';
 
 let state = {
   bank: defaultBank(),

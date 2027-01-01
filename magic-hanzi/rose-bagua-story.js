@@ -1,6 +1,18 @@
 (function (window) {
   'use strict';
 
+  function recoverArtwork(img, update = () => {}) {
+    let hiddenByFailure = false;
+    img.addEventListener('error', () => {
+      if (!img.hidden) { hiddenByFailure = true; img.hidden = true; }
+      update();
+    });
+    img.addEventListener('load', () => {
+      if (img.naturalWidth > 0 && hiddenByFailure) { img.hidden = false; hiddenByFailure = false; }
+      update();
+    });
+  }
+
   const DURATION = Object.freeze({rose: 3800, bagua: 5200});
   // Keep one discoverable literal per asset for the offline page builder.
   const ASSETS = Object.freeze({
@@ -232,23 +244,35 @@
       return DURATION[stage];
     }
 
-    function artworkState(img,scene,className) {
+    const detachedArtwork=new Map();
+    function artworkState(img,scene,className,source) {
+      if(source)detachedArtwork.set(img,source);
       const update=()=>scene.classList.toggle(className,Boolean(img.complete && img.naturalWidth));
-      img.addEventListener('load',update);
-      img.addEventListener('error',()=> {img.hidden=true;update();});
+      recoverArtwork(img,update);
       update();
+    }
+    function artRecovered(source,replacement) {
+      if(rose.isConnected===false&&bagua.isConnected===false)return false;
+      const normalize=value=>{try{return typeof value==='string'&&value?new URL(value,doc.baseURI).href:'';}catch(_){return '';}};
+      const wanted=normalize(source),next=normalize(replacement);
+      if(!wanted||!next)return false;
+      let matched=false;
+      detachedArtwork.forEach((original,img)=>{
+        if([original,img.currentSrc,img.src].some(value=>normalize(value)===wanted)){img.src=next;matched=true;}
+      });
+      return matched;
     }
     artworkState(rose.querySelector('.rb-rose-awake'),rose,'has-awake-art');
     const bloom=doc.createElement('img');
-    artworkState(bloom,rose,'has-bloom-art');
+    artworkState(bloom,rose,'has-bloom-art',art.bloom);
     bloom.src=art.bloom;
     const realLeaf=doc.createElement('img');
-    artworkState(realLeaf,rose,'has-leaf-art');
+    artworkState(realLeaf,rose,'has-leaf-art',art.leaf);
     realLeaf.src=art.leaf;
     // Failed artwork is decorative: hide broken-image glyphs and retain all
     // controls, the SVG progress, and the CSS stone/fog fallback underneath.
     [...rose.querySelectorAll('.rb-scene-art'),...bagua.querySelectorAll('.rb-scene-art')].forEach(img=> {
-      img.addEventListener('error',()=> {img.hidden=true;});
+      recoverArtwork(img);
     });
 
     function render(stage,count,animate=false) {
@@ -292,7 +316,7 @@
       if(!scenes[stage] || currentStage!==stage || counts[stage]!==10)return 0;
       return beginEnding(stage);
     }
-    return {render,playExit,resetExit,arrivalTime:stage=>reduced()?0:(DURATION[stage]||0)};
+    return {render,playExit,resetExit,artRecovered,artSources:nextStage=>nextStage==='rose'?Array.from(detachedArtwork.keys(),img=>img.src):[],arrivalTime:stage=>reduced()?0:(DURATION[stage]||0)};
   }
 
   window.HanziRoseBaguaStory=Object.freeze({create});

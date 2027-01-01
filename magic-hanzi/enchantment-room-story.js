@@ -100,16 +100,46 @@
       later(ENDING_TIMES[stage],finalPose);
       return ENDING_TIMES[stage];
     }
+    const failedArt=new Set();
     scene.querySelectorAll('img').forEach(img=>{
-      img.addEventListener('error',()=>{img.hidden=true;scene.classList.add('enc-background-unavailable');});
+      let hiddenByError=false,previousHidden=false;
+      img.addEventListener('error',()=>{
+        if(disposed)return;
+        if(!hiddenByError)previousHidden=img.hidden;
+        hiddenByError=true;img.dataset.artErrorHidden='true';img.hidden=true;
+        failedArt.add(img);scene.classList.add('enc-background-unavailable');
+      });
+      img.addEventListener('load',()=>{
+        if(disposed||!hiddenByError||!(img.naturalWidth>0))return;
+        img.hidden=previousHidden;hiddenByError=false;delete img.dataset.artErrorHidden;
+        failedArt.delete(img);scene.classList.toggle('enc-background-unavailable',failedArt.size>0);
+      });
     });
     const actors=doc.createElement('img');
     actors.addEventListener('load',()=>scene.classList.toggle('enc-has-actors',Boolean(actors.naturalWidth)));
     actors.addEventListener('error',()=>scene.classList.remove('enc-has-actors'));
     actors.src=ASSETS.actors;
     const ink=doc.createElement('img');
+    ink.addEventListener('load',()=>{if(!disposed&&ink.naturalWidth>0)scene.classList.remove('enc-ink-unavailable');});
     ink.addEventListener('error',()=>scene.classList.add('enc-ink-unavailable'));
     ink.src=ASSETS.ink;
+    function artRecovered(source,replacement){
+      if(disposed||!source||!replacement)return false;
+      const absolute=value=>{try{return new (doc.defaultView||window).URL(value,doc.baseURI).href;}catch(_){return String(value);}};
+      let matched=false;
+      [[actors,ASSETS.actors],[ink,ASSETS.ink]].forEach(([probe,original])=>{
+        if(![original,probe.src].some(value=>absolute(value)===absolute(source)))return;
+        matched=true;
+        // The actual detached probe must load, too. Do not fake readiness from
+        // an unrelated preloader or clear the calligraphy fallback prematurely.
+        if(probe.src!==replacement)probe.src=replacement;
+      });
+      return matched;
+    }
+    function artSources(nextStage=stage){
+      if(disposed)return [];
+      return nextStage==='letter'?[ink.src]:['transfigure','sprites'].includes(nextStage)?[actors.src]:[];
+    }
     function beginPotionDrop(){
       scene.classList.remove('enc-drop-active','enc-drop-contact');
       scene.dataset.dropContact='waiting';
@@ -185,7 +215,7 @@
     doc.addEventListener('visibilitychange',onVisibility);
     motion?.addEventListener?.('change',onMotion);
     function dispose(){resetExit();disposed=true;doc.removeEventListener?.('visibilitychange',onVisibility);motion?.removeEventListener?.('change',onMotion);scene.remove?.();}
-    return {element:scene,render,playExit,resetExit,dispose,isEndingComplete:nextStage=>nextStage===stage&&count===10&&scene.classList.contains('enc-finished'),arrivalTime:(nextStage=stage)=>STAGES.includes(nextStage)&&!reduced()&&!doc.hidden?ENDING_TIMES[nextStage]:0};
+    return {element:scene,render,playExit,resetExit,dispose,artRecovered,artSources,isEndingComplete:nextStage=>nextStage===stage&&count===10&&scene.classList.contains('enc-finished'),arrivalTime:(nextStage=stage)=>STAGES.includes(nextStage)&&!reduced()&&!doc.hidden?ENDING_TIMES[nextStage]:0};
   }
   window.HanziEnchantmentRoomStory=Object.freeze({create,STAGES:Object.freeze(STAGES),ENDING_TIMES,ASSETS});
 })(window);

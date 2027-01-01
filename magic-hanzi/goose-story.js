@@ -1,6 +1,18 @@
 (function (window) {
   'use strict';
 
+  function recoverArtwork(img, update = () => {}) {
+    let hiddenByFailure = false;
+    img.addEventListener('error', () => {
+      if (!img.hidden) { hiddenByFailure = true; img.hidden = true; }
+      update();
+    });
+    img.addEventListener('load', () => {
+      if (img.naturalWidth > 0 && hiddenByFailure) { img.hidden = false; hiddenByFailure = false; }
+      update();
+    });
+  }
+
   const ENDING_TIME = 9000;
   const JOIN_TIME = 1300;
   // One literal per artwork keeps the offline builder's asset list explicit.
@@ -202,9 +214,7 @@
     view.addEventListener?.('pagehide', onPageHide);
     view.addEventListener?.('pageshow', onVisibility);
     media?.addEventListener?.('change', onMotionPreference);
-    scene.querySelectorAll('img').forEach(img => {
-      img.addEventListener('error', () => { img.hidden = true; });
-    });
+    scene.querySelectorAll('img').forEach(img => recoverArtwork(img));
 
     function destroy() {
       if (destroyed) return;
