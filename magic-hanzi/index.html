@@ -3,7 +3,7 @@
 <html lang="zh">
 <head>
 <meta charset="UTF-8">
-<meta name="game-version" content="2027.01.01.4">
+<meta name="game-version" content="2027.01.01.5">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>魔法闯关汉字游戏</title>
 <style data-source="game-feedback.css">
@@ -5628,8 +5628,9 @@ body[data-herb-mode="playing"].herb-writing .seed-grain-action { display: none !
 .magic-shop-enabled .hh-supply-heading p { margin: 0 0 6px; font-size: 11px; line-height: 1.65; color: #bcb09b; }
 .hh-stock { color: #aebda7; font-size: 11px; white-space: nowrap; }
 .hh-supply-art { flex: 0 0 78px; width: 78px; height: 90px; background-image: var(--hh-care-art); background-size: 300% 200%; background-position: calc(var(--hh-col)*50%) calc(var(--hh-row)*100%); background-repeat: no-repeat; opacity: 0; filter: drop-shadow(0 3px 3px #0006); }
-.household-care-ready .hh-supply-art:not(.hh-extra-art),.household-extra-ready .hh-supply-art.hh-extra-art { opacity: 1; }
+.household-care-ready .hh-supply-art:not(.hh-extra-art):not(.hh-sprite-art),.household-extra-ready .hh-supply-art.hh-extra-art,.household-sprite-ready .hh-supply-art.hh-sprite-art { opacity: 1; }
 .hh-extra-art { background-image: var(--hh-extra-art); background-size: 300% 100%; background-position-y: 50%; }
+.hh-sprite-art { background-image: var(--hh-sprite-art); background-size: 200% 200%; background-position: calc(var(--hh-col)*100%) 100%; }
 .hh-supply-card[data-supply-id="repair-charm"] .hh-supply-art { filter:sepia(.3) brightness(1.08) drop-shadow(0 3px 3px #0006); }
 .hh-supply-actions { display: flex; flex-wrap: wrap; gap: 7px; align-items: stretch; }
 .hh-supply-actions .magic-button { flex: 1 1 auto; min-height: 44px; padding: 8px 9px; font-size: 12px; }
@@ -5659,14 +5660,14 @@ body[data-herb-mode="playing"].herb-writing .seed-grain-action { display: none !
 @keyframes hh-angry-left { 0%,100%{transform:translate(-1.5%,0) rotate(-1deg)} 50%{transform:translate(-3.8%,-1%) rotate(1.2deg)} }
 @keyframes hh-angry-right { 0%,100%{transform:translate(2%,-.3%) rotate(.8deg)} 50%{transform:translate(4%,-1.2%) rotate(-1deg)} }
 .hh-goblin,.hh-wolf,.hh-cleaning-broom,.hh-perfume { position: absolute; background-image: var(--hh-care-art); background-repeat: no-repeat; background-size: 300% 200%; opacity: 0; filter: drop-shadow(0 7px 4px #160e1577); }
-.hh-goblin { background-position: 0 100%; width: 22%; height: 19%; transform-origin: 50% 93%; }
-.hh-goblin-a { left: 24%; top: 59%; }
-.hh-goblin-b { left: 59%; top: 68%; transform: scaleX(-1) scale(.85); }
-.hh-goblin-c { left: 7%; top: 76%; transform: scale(.7); }
-.household-care-ready [data-event="goblin"] .hh-goblin { opacity: 1; animation: hh-goblin-hop 2.1s ease-in-out infinite; }
-.household-care-ready [data-event="goblin"] .hh-goblin-b { animation-delay: -.8s; }
-.household-care-ready [data-event="goblin"] .hh-goblin-c { animation-delay: -1.4s; }
-@keyframes hh-goblin-hop { 0%,100%{translate:0 0;rotate:-4deg} 28%{translate:0 -7%;rotate:3deg} 48%{translate:5% 0;rotate:1deg} 70%{translate:-3% -4%;rotate:-2deg} }
+.hh-goblin { background-image: var(--hh-sprite-art); background-size: 200% 200%; background-position: 0% 100%; width: 16%; height: auto; aspect-ratio: 1; transform-origin: 50% 50%; filter: drop-shadow(0 3px 3px #22192366) drop-shadow(0 0 4px #d3c59544); }
+.hh-goblin-a { left: 22%; top: 40%; --hh-exit-x:-15%;--hh-exit-y:-130%; }
+.hh-goblin-b { left: 66%; top: 50%; width:14.5%; background-position:100% 100%; --hh-exit-x:-275%;--hh-exit-y:-255%; }
+.hh-goblin-c { left: 12%; top: 68%; width:12.5%; --hh-exit-x:80%;--hh-exit-y:-390%; }
+.household-sprite-ready [data-event="goblin"] .hh-goblin { opacity: 1; animation: hh-sprite-flutter 4.3s ease-in-out infinite; }
+.household-sprite-ready [data-event="goblin"] .hh-goblin-b { animation-duration:5.1s; animation-delay:-1.9s; animation-direction:reverse; }
+.household-sprite-ready [data-event="goblin"] .hh-goblin-c { animation-duration:3.7s; animation-delay:-2.6s; }
+@keyframes hh-sprite-flutter { 0%,100%{translate:0 0;rotate:-7deg} 13%{translate:45% -25%;rotate:8deg} 31%{translate:-20% -70%;rotate:-10deg} 48%{translate:65% -115%;rotate:12deg} 66%{translate:100% -30%;rotate:-4deg} 83%{translate:15% 20%;rotate:5deg} }
 [data-household-event="goblin"] .magic-room-item:not([data-effect="bedding"]):not([data-effect="curtains"]) { rotate: -3deg; translate: 0 -1.5%; }
 [data-household-event="goblin"] .magic-room-item:nth-child(2n) { rotate: 5deg; translate: 1% 0; }
 .hh-wolf-window { position:absolute;left:13%;top:19%;width:19%;height:19%;overflow:hidden;clip-path:polygon(0 100%,0 28%,5% 13%,17% 4%,35% 0,60% 0,81% 8%,94% 22%,100% 37%,100% 100%); }
@@ -5698,10 +5699,10 @@ body[data-herb-mode="playing"].herb-writing .seed-grain-action { display: none !
 .hh-animation-clean .hh-sweep-vortex { animation: hh-dust-leaves 4.7s ease both; }
 @keyframes hh-broom-sweep { 0%{opacity:0;transform:translate(-70%,35%) rotate(-22deg)} 12%,78%{opacity:1} 25%{transform:translate(25%,0) rotate(20deg)} 44%{transform:translate(-20%,12%) rotate(-16deg)} 65%{transform:translate(55%,-12%) rotate(14deg)} 100%{opacity:0;transform:translate(90%,-170%) rotate(35deg)} }
 @keyframes hh-dust-leaves { 0%{opacity:0;transform:scale(.1)} 25%{opacity:.7;transform:rotate(80deg) scale(1)} 64%{opacity:.65;transform:translate(4%,-40%) rotate(320deg) scale(.75)} 100%{opacity:0;transform:translate(-45%,-290%) rotate(680deg) scale(.05)} }
-.household-care-ready .hh-animation-goblin .hh-goblin { animation: hh-goblin-escape 4.5s ease both; }
-.hh-animation-goblin .hh-goblin-b { animation-delay: .2s; }
-.hh-animation-goblin .hh-goblin-c { animation-delay: .4s; }
-@keyframes hh-goblin-escape { 0%,25%{opacity:1;translate:0 0;rotate:-5deg} 40%{opacity:1;translate:20% -12%;rotate:9deg} 65%{opacity:1;translate:10% 15%;rotate:-2deg} 100%{opacity:0;translate:20% 80%;scale:.12 .03} }
+.household-sprite-ready .hh-animation-goblin .hh-goblin { animation: hh-sprite-escape 4.5s ease both; }
+.household-sprite-ready .hh-animation-goblin .hh-goblin-b { animation-delay: .2s; }
+.household-sprite-ready .hh-animation-goblin .hh-goblin-c { animation-delay: .4s; }
+@keyframes hh-sprite-escape { 0%,14%{opacity:1;translate:0 0;rotate:-6deg;scale:1} 28%{opacity:1;translate:25% -35%;rotate:12deg;scale:1} 62%{opacity:1;translate:calc(var(--hh-exit-x)*.58) calc(var(--hh-exit-y)*.48);rotate:-10deg;scale:.85} 83%{opacity:.8;translate:var(--hh-exit-x) var(--hh-exit-y);rotate:7deg;scale:.55} 100%{opacity:0;translate:var(--hh-exit-x) calc(var(--hh-exit-y) - 25%);rotate:0deg;scale:.2} }
 .household-care-ready .hh-animation-temper .hh-perfume { animation: hh-perfume-spray 4.5s ease both; }
 .hh-animation-temper .hh-perfume-mist { animation: hh-scent-rises 4.5s ease both; }
 .hh-animation-temper .hh-room-fragment { opacity: 1; animation: hh-architecture-settles 3.6s .6s ease both; }
@@ -6391,7 +6392,7 @@ body[data-herb-mode="playing"].herb-writing .seed-grain-action { display: none !
         </details>
       </div>
     </section>
-    <p class="hint-text" id="gameVersion">版本 2027.01.01.4</p>
+    <p class="hint-text" id="gameVersion">版本 2027.01.01.5</p>
   </div>
 </div>
 
@@ -16492,7 +16493,7 @@ function updateArmorBindings(chains,count,changed) {
     ['cat-food','巫师猫粮',6,'cat','一份猫粮。实际练习日可喂一次，库存不会过期。'],
     ['bird-food','金羽鸟粮',4,'bird','一份鸟粮。实际练习日可喂一次，库存不会过期。'],
     ['cleaning-ticket','魔法打扫券',15,'dust','卷走一次积灰，让小屋恢复整洁。'],
-    ['goblin-charm','地精清理符',20,'goblin','赶走这一群捣蛋地精，恢复原来的布置。'],
+    ['goblin-charm','精灵清理符',20,'goblin','请走这一群调皮的小精灵，恢复原来的布置。'],
     ['calming-perfume','安抚香水',20,'temper','一瓶一次，哄好闹脾气的小屋。'],
     ['wolf-ward','门窗防狼咒',25,'wolf','一整套覆盖门和全部窗户，抵挡一次狼人来访。'],
     ['repair-charm','门窗修补咒',35,'repair','修好一次未防护来访留下的抓痕。与防护不重复收取。'],
@@ -17302,8 +17303,8 @@ function updateArmorBindings(chains,count,changed) {
     }
 
     const motionArtUrl = artUrl('assets/shop/special-motion-atlas.webp');
-    let householdArt = '', householdExtraArt = '', householdArtStarted = false;
-    const householdProbes = [], householdArtGeneration = [0, 0], householdArtTimers = [null, null];
+    let householdArt = '', householdExtraArt = '', householdSpriteArt = '', householdArtStarted = false;
+    const householdProbes = [], householdArtGeneration = [0, 0, 0], householdArtTimers = [null, null, null];
 
     cottage.classList.add('magic-shop-enabled');
     cottage.dataset.shopReady = 'false';
@@ -17316,8 +17317,9 @@ function updateArmorBindings(chains,count,changed) {
         householdArtStarted = true;
         householdArt = artUrl('assets/shop/household-care-atlas-v1.webp');
         householdExtraArt = artUrl('assets/shop/household-tools-atlas-v1.webp');
+        householdSpriteArt = artUrl('assets/story/enchant-actors-atlas-v1.webp');
       }
-      [[householdArt, 'household-care-ready'], [householdExtraArt, 'household-extra-ready']].forEach(([original, name], index) => {
+      [[householdArt, 'household-care-ready', '--hh-care-art'], [householdExtraArt, 'household-extra-ready', '--hh-extra-art'], [householdSpriteArt, 'household-sprite-ready', '--hh-sprite-art']].forEach(([original, name, variable], index) => {
         if (retryOnly && !householdArtFailed.has(index)) return;
         clearTimeout(householdArtTimers[index]);
         const token = ++householdArtGeneration[index], image = doc.createElement('img');
@@ -17332,7 +17334,7 @@ function updateArmorBindings(chains,count,changed) {
           householdArtFailed.add(index); renderHousehold();
         }, 8000);
         const src = !retryOnly || /^(?:blob:|data:)/i.test(original) ? original : original + (original.includes('?') ? '&' : '?') + 'household_art_retry=' + Date.now() + '-' + token;
-        cottage.style.setProperty(index ? '--hh-extra-art' : '--hh-care-art', 'url("' + src.replace(/["\\\n\r]/g, '') + '")');
+        cottage.style.setProperty(variable, 'url("' + src.replace(/["\\\n\r]/g, '') + '")');
         image.src = src;
       });
     }
@@ -17434,7 +17436,8 @@ function updateArmorBindings(chains,count,changed) {
     }
 
     function householdArtMarkup(id) {
-      const cells = { 'cat-food': [0, 0], 'bird-food': [1, 0], 'cleaning-ticket': [2, 0], 'goblin-charm': [0, 1], 'calming-perfume': [1, 1], 'repair-charm': [0, 0, true], 'wolf-ward': [0, 0, true], 'mirror-salt': [1, 0, true], 'portrait-oil': [2, 0, true] };
+      if (id === 'goblin-charm') return '<span class="hh-supply-art hh-sprite-art" style="--hh-col:0;--hh-row:1" aria-hidden="true"></span>';
+      const cells = { 'cat-food': [0, 0], 'bird-food': [1, 0], 'cleaning-ticket': [2, 0], 'calming-perfume': [1, 1], 'repair-charm': [0, 0, true], 'wolf-ward': [0, 0, true], 'mirror-salt': [1, 0, true], 'portrait-oil': [2, 0, true] };
       const cell = cells[id] || cells['cleaning-ticket'];
       return '<span class="hh-supply-art' + (cell[2] ? ' hh-extra-art' : '') + '" style="--hh-col:' + cell[0] + ';--hh-row:' + cell[1] + '" aria-hidden="true"></span>';
     }
@@ -17456,7 +17459,7 @@ function updateArmorBindings(chains,count,changed) {
       if (!event) return { title: '小屋安宁', detail: '这一轮没有待处理的小麻烦。离线不会累积几周的账。' };
       const protectedDoor = Boolean(event.ward?.door), protectedWindow = Boolean(event.ward?.window);
       if (event.kind === 'wolf') return event.phase === 'repair' ? { title: '门窗留下了抓痕', detail: '狼人已离开，35 枚的修补咒能还原门窗。本次不会再收防护费。' } : { title: '月影中的来访预告', detail: '再过一个实际练习日，狼人就会来访。防狼咒一套25枚，包含门和全部窗户。' + (protectedDoor || protectedWindow ? '这套符咒已经启动，来访时会守护整间小屋。' : '买入后请亲手贴在门窗上。') };
-      return ({ goblin: { title: '地精把小屋弄乱了', detail: '用地精清理符20枚，请它们带着捣蛋的魔法离开。家具会回到你原先摆放的位置。' }, temper: { title: '房子正在闹脾气', detail: '安抚香水20枚一瓶。洒下香气，屋顶和墙面就会重新拼好。' }, mirror: { title: '铜镜里的影子不肯离开', detail: '用镜面盐10枚擦亮铜镜，让影子回到镜中。' }, portrait: { title: '画像的颜色偷偷跑了', detail: '用补色油15枚，帮老巫师找回原来的颜色。' } })[event.kind] || { title: '小屋有一点魔法动静', detail: '挑选对应的物资，就能把小屋恢复原样。' };
+      return ({ goblin: { title: '捣蛋小精灵把小屋弄乱了', detail: '用精灵清理符20枚，请这些乱飞的小捣蛋鬼离开。家具会回到你原先摆放的位置。' }, temper: { title: '房子正在闹脾气', detail: '安抚香水20枚一瓶。洒下香气，屋顶和墙面就会重新拼好。' }, mirror: { title: '铜镜里的影子不肯离开', detail: '用镜面盐10枚擦亮铜镜，让影子回到镜中。' }, portrait: { title: '画像的颜色偷偷跑了', detail: '用补色油15枚，帮老巫师找回原来的颜色。' } })[event.kind] || { title: '小屋有一点魔法动静', detail: '挑选对应的物资，就能把小屋恢复原样。' };
     }
 
     function supplyUseState(item, summary) {
@@ -17471,7 +17474,7 @@ function updateArmorBindings(chains,count,changed) {
       if (item.id === 'repair-charm') return { target: event?.id || '', disabled: !(event?.kind === 'wolf' && event.phase === 'repair') || !stock, text: event?.kind === 'wolf' && event.phase === 'repair' ? stock ? '修补门窗' : '先买修补咒' : '门窗不需要修补' };
       if (item.id === 'wolf-ward') return { target: 'door', disabled: !event || event.kind !== 'wolf' || event.phase !== 'warning' || !stock, text: event?.kind === 'wolf' && event.phase === 'warning' ? '贴在门窗' : '等待狼人预告' };
       const usable = event && matching[item.id] === event.kind;
-      return { target: event?.id || '', disabled: !usable || !stock, text: !usable ? '暂时用不上，先存着' : !stock ? '请先买入物资' : ({ 'goblin-charm': '请走地精', 'calming-perfume': '洒香水哄小屋', 'mirror-salt': '擦亮魔镜', 'portrait-oil': '给画像补色' })[item.id] };
+      return { target: event?.id || '', disabled: !usable || !stock, text: !usable ? '暂时用不上，先存着' : !stock ? '请先买入物资' : ({ 'goblin-charm': '请走小精灵', 'calming-perfume': '洒香水哄小屋', 'mirror-salt': '擦亮魔镜', 'portrait-oil': '给画像补色' })[item.id] };
     }
 
     function renderHousehold() {
@@ -19675,7 +19678,7 @@ function defaultBank(){
 const BANK_VERSION = 5;
 const ROUND_GOAL = 20;
 let activeRoundGoal = ROUND_GOAL;
-const GAME_VERSION = '2027.01.01.4';
+const GAME_VERSION = '2027.01.01.5';
 
 let state = {
   bank: defaultBank(),

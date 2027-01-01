@@ -3,6 +3,7 @@
 // localhost server exercise real touch, persisted transactions and animation.
 const assert=require('node:assert/strict'),fs=require('node:fs'),fsp=require('node:fs/promises'),path=require('node:path'),os=require('node:os'),http=require('node:http'),{spawn}=require('node:child_process');
 const ROOT=path.resolve(__dirname,'..'),chrome=[process.env.CHROME_BIN,'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(file=>file&&fs.existsSync(file));
+const SPRITE_ATLAS='/assets/story/enchant-actors-atlas-v1.webp';
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));let checks=0,artFail=true,holdArt=false,requests=[],heldArt=[];
 const fixture='<!doctype html><html><head><script>if(location.search.includes("art-hung")){const originalSetTimeout=window.setTimeout;window.setTimeout=(fn,ms,...args)=>originalSetTimeout(fn,ms===8000?120:ms,...args)}</script><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/magic-shop.css"><style>*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;touch-action:none;background:#171e1b}dialog{margin:auto}</style></head><body><dialog class="herb-cottage"><button id="herbCottageExit">继续探险</button></dialog>'+['magic-household','magic-shop-catalog','magic-shop-ledger','magic-shop'].map(name=>'<script src="/'+name+'.js"></script>').join('')+`<script>
 window.testNow=Date.parse('2027-01-01T08:00:00Z');window.soundCalls=[];window.HanziGameFeedback={unlock(){},playStoryCue(kind){soundCalls.push(kind)},stopStoryAudio(){}};
@@ -21,9 +22,9 @@ function check(value,label){assert.ok(value,label);checks++;}
   const url=new URL(req.url,'http://localhost'),pathname=decodeURIComponent(url.pathname);requests.push(pathname);
   res.setHeader('Cache-Control','no-store');
   if(pathname==='/'){res.setHeader('Content-Type','text/html;charset=utf-8');res.end(fixture);return;}
-  if(pathname.includes('household-')&&pathname.endsWith('.webp')&&artFail&&!url.searchParams.has('household_art_retry')){res.writeHead(503);res.end('deliberate artwork outage');return;}
+  if((pathname.includes('household-')||pathname===SPRITE_ATLAS)&&pathname.endsWith('.webp')&&artFail&&!url.searchParams.has('household_art_retry')){res.writeHead(503);res.end('deliberate artwork outage');return;}
   const file=path.resolve(ROOT,'.'+pathname);if(!file.startsWith(ROOT+path.sep)){res.writeHead(403);res.end();return;}
-  try{const data=await fsp.readFile(file);if(holdArt&&pathname.includes('household-')&&pathname.endsWith('.webp')&&!url.searchParams.has('household_art_retry')){heldArt.push(()=>{if(!res.destroyed){res.setHeader('Content-Type','image/webp');res.end(data)}});return;}res.setHeader('Content-Type',({'.js':'text/javascript','.css':'text/css','.webp':'image/webp','.svg':'image/svg+xml'})[path.extname(file)]||'application/octet-stream');res.end(data);}catch(_){res.writeHead(404);res.end();}
+  try{const data=await fsp.readFile(file);if(holdArt&&pathname===SPRITE_ATLAS&&!url.searchParams.has('household_art_retry')){heldArt.push(()=>{if(!res.destroyed){res.setHeader('Content-Type','image/webp');res.end(data)}});return;}res.setHeader('Content-Type',({'.js':'text/javascript','.css':'text/css','.webp':'image/webp','.svg':'image/svg+xml'})[path.extname(file)]||'application/octet-stream');res.end(data);}catch(_){res.writeHead(404);res.end();}
  });
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const browser=spawn(chrome,['--headless=new','--no-sandbox','--disable-background-networking','--no-first-run','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{stdio:'ignore'});let socket;
@@ -42,11 +43,13 @@ function check(value,label){assert.ok(value,label);checks++;}
   async function use(id,target){await evaluate('shop.openCare()');await tap('[data-supply-use="'+id+'"][data-supply-target="'+target+'"]');await until(()=>evaluate('shop.getPanel()==="room"'),'use returns to visible room');}
   await send('Page.navigate',{url:'http://127.0.0.1:'+server.address().port});await until(()=>evaluate('window.fixtureReady?Promise.resolve(fixtureReady).then(()=>document.querySelector("dialog").dataset.shopReady==="true"):false'),'fixture');
   check(!requests.some(name=>name.includes('household-')&&name.endsWith('.webp')),'Care artwork is not requested on writing-page startup');
+  check(!requests.includes(SPRITE_ATLAS),'Reused story sprite atlas stays off the writing-page startup path');
   await evaluate('shop.openRoom()');await until(()=>evaluate('!document.querySelector("#magicHouseholdRoomArtAlert").hidden'),'explicit artwork failure');
   check(await evaluate('fixtureLedger.snapshot().household.event===null&&fixtureLedger.snapshot().household.dust===null'),'New installation has no surprise bill');
-  await tap('#magicHouseholdRoomArtRetry');await until(()=>evaluate('cottage.classList.contains("household-care-ready")&&cottage.classList.contains("household-extra-ready")'),'artwork retry success');
+  await tap('#magicHouseholdRoomArtRetry');await until(()=>evaluate('cottage.classList.contains("household-care-ready")&&cottage.classList.contains("household-extra-ready")&&cottage.classList.contains("household-sprite-ready")'),'all three artwork probes retry successfully');
   check(await evaluate('document.querySelector("#magicHouseholdRoomArtAlert").hidden'),'Successful artwork retry removes failure status');artFail=false;
   await tap('#magicHouseholdEntry');check(await evaluate('document.querySelectorAll(".hh-supply-card").length===9'),'Separate shelf has all approved nine supplies');
+  check(await evaluate('(()=>{const s=getComputedStyle(document.querySelector("[data-supply-id=goblin-charm] .hh-supply-art"));return s.backgroundImage.includes("enchant-actors-atlas-v1.webp")&&s.backgroundSize==="200% 200%"&&s.backgroundPosition==="0% 100%"&&Number(s.opacity)===1;})()'),'Cleaning charm shows the exact existing sprite in the lower-left actor cell');
   check(await evaluate('document.querySelector(".hh-saving-note").textContent.includes("学习进度的云端同步不包含")'),'UI accurately separates the local cottage from learning cloud sync');
   const originalPositions=await evaluate('JSON.stringify(fixtureLedger.snapshot().roomPositions)');
   await buy('cat-food');check(await evaluate('fixtureLedger.snapshot().household.stock["cat-food"]===1'),'Buying puts one food serving into stock');
@@ -63,9 +66,15 @@ function check(value,label){assert.ok(value,label);checks++;}
   check(await evaluate('soundCalls.length')===beforeLateCues,'Old slow use cannot play a late effect in the new view');
   check(await evaluate('fixtureLedger.snapshot().household.pets.bird.careDays.length===1'),'Authorized slow use still commits exactly once');await evaluate('window.delayUse=false');
   await evaluate('day("2027-01-08")');check(await evaluate('fixtureLedger.snapshot().household.event.kind==="goblin"'),'First due week creates one goblin event');
+  await evaluate('shop.openRoom()');
+  const spriteState=await evaluate('Array.from(document.querySelectorAll(".hh-goblin"),e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect(),room=document.querySelector("#magicRoomStage").getBoundingClientRect();return{background:s.backgroundImage,size:s.backgroundSize,position:s.backgroundPosition,opacity:Number(s.opacity),motion:s.animationName,width:r.width/room.width,height:r.height};})');
+  check(spriteState.length===3&&spriteState.every(s=>s.background.includes("enchant-actors-atlas-v1.webp")&&s.size==="200% 200%"&&s.opacity===1&&s.height>10&&s.width<.2),'Three small cottage sprites reuse only the original level atlas, not the old goblin cell');
+  check(spriteState.map(s=>s.position).join('|')==='0% 100%|100% 100%|0% 100%','Both original playful sprite variants appear in the room');
+  check(spriteState.every(s=>s.motion==='hh-sprite-flutter'),'The sprites flutter irregularly rather than walk like adult goblins');
   await buy('cleaning-ticket');await use('cleaning-ticket','dust');check(await evaluate('!fixtureLedger.snapshot().household.dust&&document.querySelector("#magicRoomHousehold").classList.contains("hh-animation-clean")'),'Cleaning resolves dust and starts broom/sweep scene');
   await buy('goblin-charm');const eventId=await evaluate('fixtureLedger.snapshot().household.event.id');await use('goblin-charm',eventId);
   check(await evaluate('!fixtureLedger.snapshot().household.event&&document.querySelector("#magicRoomHousehold").classList.contains("hh-animation-goblin")'),'Goblin departure is animated only after saved use');
+  check(await evaluate('Array.from(document.querySelectorAll(".hh-goblin"),e=>getComputedStyle(e).animationName).every(name=>name==="hh-sprite-escape")'),'Committed cleanup sends the same sprites flying away');
   check(await evaluate('JSON.stringify(fixtureLedger.snapshot().roomPositions)')===originalPositions,'Cleaning and goblin departure preserve the exact saved room');
   await evaluate('day("2027-01-15");shop.openRoom()');await tap('#magicRoomArrange');
   check(await evaluate('Array.from(document.querySelectorAll(".magic-room-item")).every(e=>getComputedStyle(e).rotate==="none"&&getComputedStyle(e).translate==="none")'),'Arrangement removes temporary chaos from actual draggable objects');
@@ -97,9 +106,16 @@ function check(value,label){assert.ok(value,label);checks++;}
   holdArt=true;await send('Page.navigate',{url:'http://127.0.0.1:'+server.address().port+'/?art-hung'});await until(()=>evaluate('location.search==="?art-hung"&&window.fixtureReady?Promise.resolve(fixtureReady).then(()=>document.querySelector("dialog").dataset.shopReady==="true"):false'),'hung fixture');
   await evaluate('shop.openRoom()');await until(()=>evaluate('!document.querySelector("#magicHouseholdRoomArtAlert").hidden'),'hanging image timer offers retry');
   check(heldArt.length>0,'Original image requests are still genuinely pending when slow retry appears');
-  await tap('#magicHouseholdRoomArtRetry');await until(()=>evaluate('cottage.classList.contains("household-care-ready")&&cottage.classList.contains("household-extra-ready")'),'hung-image fresh attempt');
+  // The fixture compresses the eight-second timer to 120ms. A slow decoder
+  // may legitimately show that alert before either healthy supply atlas has
+  // finished loading. Wait for those real pixels, not for the generic alert.
+  await until(()=>evaluate('cottage.classList.contains("household-care-ready")&&cottage.classList.contains("household-extra-ready")'),'two healthy supply atlases finish independently of the held sprite request');
+  check(await evaluate('cottage.classList.contains("household-care-ready")&&cottage.classList.contains("household-extra-ready")&&!cottage.classList.contains("household-sprite-ready")'),'A hanging sprite atlas is tracked independently of the two ready supply atlases');
+  await evaluate('shop.openCare()');
+  check(await evaluate('getComputedStyle(document.querySelector("[data-supply-id=goblin-charm] .hh-supply-art")).opacity==="0"'),'Missing sprite pixels do not reveal the old goblin or a false ready icon');
+  await tap('#magicHouseholdArtRetry');await until(()=>evaluate('cottage.classList.contains("household-care-ready")&&cottage.classList.contains("household-extra-ready")&&cottage.classList.contains("household-sprite-ready")'),'hung-image fresh attempt');
   holdArt=false;heldArt.splice(0).forEach(release=>release());await pause(200);
-  check(await evaluate('document.querySelector("#magicHouseholdRoomArtAlert").hidden&&cottage.classList.contains("household-care-ready")'),'Late old hung requests cannot undo successful fresh art');
+  check(await evaluate('document.querySelector("#magicHouseholdRoomArtAlert").hidden&&cottage.classList.contains("household-sprite-ready")'),'Late old sprite requests cannot undo successful fresh art');
   assert.deepEqual(errors,[],'No browser script errors');console.log('magic-household-ui: '+checks+' real-browser checks passed; lazy art/retry, touch/scroll, atomic purchases/uses, events, exact room preservation, growth visuals and complete local backup.');
  }finally{socket?.close();browser.kill('SIGTERM');await new Promise(resolve=>{if(browser.exitCode!==null||browser.signalCode!==null)return resolve();browser.once('exit',resolve);setTimeout(resolve,2000).unref();});server.closeAllConnections?.();await new Promise(resolve=>server.close(resolve));await fsp.rm(profile,{recursive:true,force:true,maxRetries:8,retryDelay:100});}
 })().catch(error=>{console.error(error);process.exitCode=1;});

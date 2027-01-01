@@ -61,8 +61,9 @@
 .magic-shop-enabled .hh-supply-heading p { margin: 0 0 6px; font-size: 11px; line-height: 1.65; color: #bcb09b; }
 .hh-stock { color: #aebda7; font-size: 11px; white-space: nowrap; }
 .hh-supply-art { flex: 0 0 78px; width: 78px; height: 90px; background-image: var(--hh-care-art); background-size: 300% 200%; background-position: calc(var(--hh-col)*50%) calc(var(--hh-row)*100%); background-repeat: no-repeat; opacity: 0; filter: drop-shadow(0 3px 3px #0006); }
-.household-care-ready .hh-supply-art:not(.hh-extra-art),.household-extra-ready .hh-supply-art.hh-extra-art { opacity: 1; }
+.household-care-ready .hh-supply-art:not(.hh-extra-art):not(.hh-sprite-art),.household-extra-ready .hh-supply-art.hh-extra-art,.household-sprite-ready .hh-supply-art.hh-sprite-art { opacity: 1; }
 .hh-extra-art { background-image: var(--hh-extra-art); background-size: 300% 100%; background-position-y: 50%; }
+.hh-sprite-art { background-image: var(--hh-sprite-art); background-size: 200% 200%; background-position: calc(var(--hh-col)*100%) 100%; }
 .hh-supply-card[data-supply-id="repair-charm"] .hh-supply-art { filter:sepia(.3) brightness(1.08) drop-shadow(0 3px 3px #0006); }
 .hh-supply-actions { display: flex; flex-wrap: wrap; gap: 7px; align-items: stretch; }
 .hh-supply-actions .magic-button { flex: 1 1 auto; min-height: 44px; padding: 8px 9px; font-size: 12px; }
@@ -92,14 +93,14 @@
 @keyframes hh-angry-left { 0%,100%{transform:translate(-1.5%,0) rotate(-1deg)} 50%{transform:translate(-3.8%,-1%) rotate(1.2deg)} }
 @keyframes hh-angry-right { 0%,100%{transform:translate(2%,-.3%) rotate(.8deg)} 50%{transform:translate(4%,-1.2%) rotate(-1deg)} }
 .hh-goblin,.hh-wolf,.hh-cleaning-broom,.hh-perfume { position: absolute; background-image: var(--hh-care-art); background-repeat: no-repeat; background-size: 300% 200%; opacity: 0; filter: drop-shadow(0 7px 4px #160e1577); }
-.hh-goblin { background-position: 0 100%; width: 22%; height: 19%; transform-origin: 50% 93%; }
-.hh-goblin-a { left: 24%; top: 59%; }
-.hh-goblin-b { left: 59%; top: 68%; transform: scaleX(-1) scale(.85); }
-.hh-goblin-c { left: 7%; top: 76%; transform: scale(.7); }
-.household-care-ready [data-event="goblin"] .hh-goblin { opacity: 1; animation: hh-goblin-hop 2.1s ease-in-out infinite; }
-.household-care-ready [data-event="goblin"] .hh-goblin-b { animation-delay: -.8s; }
-.household-care-ready [data-event="goblin"] .hh-goblin-c { animation-delay: -1.4s; }
-@keyframes hh-goblin-hop { 0%,100%{translate:0 0;rotate:-4deg} 28%{translate:0 -7%;rotate:3deg} 48%{translate:5% 0;rotate:1deg} 70%{translate:-3% -4%;rotate:-2deg} }
+.hh-goblin { background-image: var(--hh-sprite-art); background-size: 200% 200%; background-position: 0% 100%; width: 16%; height: auto; aspect-ratio: 1; transform-origin: 50% 50%; filter: drop-shadow(0 3px 3px #22192366) drop-shadow(0 0 4px #d3c59544); }
+.hh-goblin-a { left: 22%; top: 40%; --hh-exit-x:-15%;--hh-exit-y:-130%; }
+.hh-goblin-b { left: 66%; top: 50%; width:14.5%; background-position:100% 100%; --hh-exit-x:-275%;--hh-exit-y:-255%; }
+.hh-goblin-c { left: 12%; top: 68%; width:12.5%; --hh-exit-x:80%;--hh-exit-y:-390%; }
+.household-sprite-ready [data-event="goblin"] .hh-goblin { opacity: 1; animation: hh-sprite-flutter 4.3s ease-in-out infinite; }
+.household-sprite-ready [data-event="goblin"] .hh-goblin-b { animation-duration:5.1s; animation-delay:-1.9s; animation-direction:reverse; }
+.household-sprite-ready [data-event="goblin"] .hh-goblin-c { animation-duration:3.7s; animation-delay:-2.6s; }
+@keyframes hh-sprite-flutter { 0%,100%{translate:0 0;rotate:-7deg} 13%{translate:45% -25%;rotate:8deg} 31%{translate:-20% -70%;rotate:-10deg} 48%{translate:65% -115%;rotate:12deg} 66%{translate:100% -30%;rotate:-4deg} 83%{translate:15% 20%;rotate:5deg} }
 [data-household-event="goblin"] .magic-room-item:not([data-effect="bedding"]):not([data-effect="curtains"]) { rotate: -3deg; translate: 0 -1.5%; }
 [data-household-event="goblin"] .magic-room-item:nth-child(2n) { rotate: 5deg; translate: 1% 0; }
 .hh-wolf-window { position:absolute;left:13%;top:19%;width:19%;height:19%;overflow:hidden;clip-path:polygon(0 100%,0 28%,5% 13%,17% 4%,35% 0,60% 0,81% 8%,94% 22%,100% 37%,100% 100%); }
@@ -131,10 +132,10 @@
 .hh-animation-clean .hh-sweep-vortex { animation: hh-dust-leaves 4.7s ease both; }
 @keyframes hh-broom-sweep { 0%{opacity:0;transform:translate(-70%,35%) rotate(-22deg)} 12%,78%{opacity:1} 25%{transform:translate(25%,0) rotate(20deg)} 44%{transform:translate(-20%,12%) rotate(-16deg)} 65%{transform:translate(55%,-12%) rotate(14deg)} 100%{opacity:0;transform:translate(90%,-170%) rotate(35deg)} }
 @keyframes hh-dust-leaves { 0%{opacity:0;transform:scale(.1)} 25%{opacity:.7;transform:rotate(80deg) scale(1)} 64%{opacity:.65;transform:translate(4%,-40%) rotate(320deg) scale(.75)} 100%{opacity:0;transform:translate(-45%,-290%) rotate(680deg) scale(.05)} }
-.household-care-ready .hh-animation-goblin .hh-goblin { animation: hh-goblin-escape 4.5s ease both; }
-.hh-animation-goblin .hh-goblin-b { animation-delay: .2s; }
-.hh-animation-goblin .hh-goblin-c { animation-delay: .4s; }
-@keyframes hh-goblin-escape { 0%,25%{opacity:1;translate:0 0;rotate:-5deg} 40%{opacity:1;translate:20% -12%;rotate:9deg} 65%{opacity:1;translate:10% 15%;rotate:-2deg} 100%{opacity:0;translate:20% 80%;scale:.12 .03} }
+.household-sprite-ready .hh-animation-goblin .hh-goblin { animation: hh-sprite-escape 4.5s ease both; }
+.household-sprite-ready .hh-animation-goblin .hh-goblin-b { animation-delay: .2s; }
+.household-sprite-ready .hh-animation-goblin .hh-goblin-c { animation-delay: .4s; }
+@keyframes hh-sprite-escape { 0%,14%{opacity:1;translate:0 0;rotate:-6deg;scale:1} 28%{opacity:1;translate:25% -35%;rotate:12deg;scale:1} 62%{opacity:1;translate:calc(var(--hh-exit-x)*.58) calc(var(--hh-exit-y)*.48);rotate:-10deg;scale:.85} 83%{opacity:.8;translate:var(--hh-exit-x) var(--hh-exit-y);rotate:7deg;scale:.55} 100%{opacity:0;translate:var(--hh-exit-x) calc(var(--hh-exit-y) - 25%);rotate:0deg;scale:.2} }
 .household-care-ready .hh-animation-temper .hh-perfume { animation: hh-perfume-spray 4.5s ease both; }
 .hh-animation-temper .hh-perfume-mist { animation: hh-scent-rises 4.5s ease both; }
 .hh-animation-temper .hh-room-fragment { opacity: 1; animation: hh-architecture-settles 3.6s .6s ease both; }

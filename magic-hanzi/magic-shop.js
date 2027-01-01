@@ -175,8 +175,8 @@
     }
 
     const motionArtUrl = artUrl('assets/shop/special-motion-atlas.webp');
-    let householdArt = '', householdExtraArt = '', householdArtStarted = false;
-    const householdProbes = [], householdArtGeneration = [0, 0], householdArtTimers = [null, null];
+    let householdArt = '', householdExtraArt = '', householdSpriteArt = '', householdArtStarted = false;
+    const householdProbes = [], householdArtGeneration = [0, 0, 0], householdArtTimers = [null, null, null];
 
     cottage.classList.add('magic-shop-enabled');
     cottage.dataset.shopReady = 'false';
@@ -189,8 +189,9 @@
         householdArtStarted = true;
         householdArt = artUrl('assets/shop/household-care-atlas-v1.webp');
         householdExtraArt = artUrl('assets/shop/household-tools-atlas-v1.webp');
+        householdSpriteArt = artUrl('assets/story/enchant-actors-atlas-v1.webp');
       }
-      [[householdArt, 'household-care-ready'], [householdExtraArt, 'household-extra-ready']].forEach(([original, name], index) => {
+      [[householdArt, 'household-care-ready', '--hh-care-art'], [householdExtraArt, 'household-extra-ready', '--hh-extra-art'], [householdSpriteArt, 'household-sprite-ready', '--hh-sprite-art']].forEach(([original, name, variable], index) => {
         if (retryOnly && !householdArtFailed.has(index)) return;
         clearTimeout(householdArtTimers[index]);
         const token = ++householdArtGeneration[index], image = doc.createElement('img');
@@ -205,7 +206,7 @@
           householdArtFailed.add(index); renderHousehold();
         }, 8000);
         const src = !retryOnly || /^(?:blob:|data:)/i.test(original) ? original : original + (original.includes('?') ? '&' : '?') + 'household_art_retry=' + Date.now() + '-' + token;
-        cottage.style.setProperty(index ? '--hh-extra-art' : '--hh-care-art', 'url("' + src.replace(/["\\\n\r]/g, '') + '")');
+        cottage.style.setProperty(variable, 'url("' + src.replace(/["\\\n\r]/g, '') + '")');
         image.src = src;
       });
     }
@@ -307,7 +308,8 @@
     }
 
     function householdArtMarkup(id) {
-      const cells = { 'cat-food': [0, 0], 'bird-food': [1, 0], 'cleaning-ticket': [2, 0], 'goblin-charm': [0, 1], 'calming-perfume': [1, 1], 'repair-charm': [0, 0, true], 'wolf-ward': [0, 0, true], 'mirror-salt': [1, 0, true], 'portrait-oil': [2, 0, true] };
+      if (id === 'goblin-charm') return '<span class="hh-supply-art hh-sprite-art" style="--hh-col:0;--hh-row:1" aria-hidden="true"></span>';
+      const cells = { 'cat-food': [0, 0], 'bird-food': [1, 0], 'cleaning-ticket': [2, 0], 'calming-perfume': [1, 1], 'repair-charm': [0, 0, true], 'wolf-ward': [0, 0, true], 'mirror-salt': [1, 0, true], 'portrait-oil': [2, 0, true] };
       const cell = cells[id] || cells['cleaning-ticket'];
       return '<span class="hh-supply-art' + (cell[2] ? ' hh-extra-art' : '') + '" style="--hh-col:' + cell[0] + ';--hh-row:' + cell[1] + '" aria-hidden="true"></span>';
     }
@@ -329,7 +331,7 @@
       if (!event) return { title: '小屋安宁', detail: '这一轮没有待处理的小麻烦。离线不会累积几周的账。' };
       const protectedDoor = Boolean(event.ward?.door), protectedWindow = Boolean(event.ward?.window);
       if (event.kind === 'wolf') return event.phase === 'repair' ? { title: '门窗留下了抓痕', detail: '狼人已离开，35 枚的修补咒能还原门窗。本次不会再收防护费。' } : { title: '月影中的来访预告', detail: '再过一个实际练习日，狼人就会来访。防狼咒一套25枚，包含门和全部窗户。' + (protectedDoor || protectedWindow ? '这套符咒已经启动，来访时会守护整间小屋。' : '买入后请亲手贴在门窗上。') };
-      return ({ goblin: { title: '地精把小屋弄乱了', detail: '用地精清理符20枚，请它们带着捣蛋的魔法离开。家具会回到你原先摆放的位置。' }, temper: { title: '房子正在闹脾气', detail: '安抚香水20枚一瓶。洒下香气，屋顶和墙面就会重新拼好。' }, mirror: { title: '铜镜里的影子不肯离开', detail: '用镜面盐10枚擦亮铜镜，让影子回到镜中。' }, portrait: { title: '画像的颜色偷偷跑了', detail: '用补色油15枚，帮老巫师找回原来的颜色。' } })[event.kind] || { title: '小屋有一点魔法动静', detail: '挑选对应的物资，就能把小屋恢复原样。' };
+      return ({ goblin: { title: '捣蛋小精灵把小屋弄乱了', detail: '用精灵清理符20枚，请这些乱飞的小捣蛋鬼离开。家具会回到你原先摆放的位置。' }, temper: { title: '房子正在闹脾气', detail: '安抚香水20枚一瓶。洒下香气，屋顶和墙面就会重新拼好。' }, mirror: { title: '铜镜里的影子不肯离开', detail: '用镜面盐10枚擦亮铜镜，让影子回到镜中。' }, portrait: { title: '画像的颜色偷偷跑了', detail: '用补色油15枚，帮老巫师找回原来的颜色。' } })[event.kind] || { title: '小屋有一点魔法动静', detail: '挑选对应的物资，就能把小屋恢复原样。' };
     }
 
     function supplyUseState(item, summary) {
@@ -344,7 +346,7 @@
       if (item.id === 'repair-charm') return { target: event?.id || '', disabled: !(event?.kind === 'wolf' && event.phase === 'repair') || !stock, text: event?.kind === 'wolf' && event.phase === 'repair' ? stock ? '修补门窗' : '先买修补咒' : '门窗不需要修补' };
       if (item.id === 'wolf-ward') return { target: 'door', disabled: !event || event.kind !== 'wolf' || event.phase !== 'warning' || !stock, text: event?.kind === 'wolf' && event.phase === 'warning' ? '贴在门窗' : '等待狼人预告' };
       const usable = event && matching[item.id] === event.kind;
-      return { target: event?.id || '', disabled: !usable || !stock, text: !usable ? '暂时用不上，先存着' : !stock ? '请先买入物资' : ({ 'goblin-charm': '请走地精', 'calming-perfume': '洒香水哄小屋', 'mirror-salt': '擦亮魔镜', 'portrait-oil': '给画像补色' })[item.id] };
+      return { target: event?.id || '', disabled: !usable || !stock, text: !usable ? '暂时用不上，先存着' : !stock ? '请先买入物资' : ({ 'goblin-charm': '请走小精灵', 'calming-perfume': '洒香水哄小屋', 'mirror-salt': '擦亮魔镜', 'portrait-oil': '给画像补色' })[item.id] };
     }
 
     function renderHousehold() {
