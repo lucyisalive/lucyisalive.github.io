@@ -1,0 +1,25 @@
+{
+  "title": "人鱼游来：原创空灵器乐",
+  "kind": "original instrumental event cue",
+  "generator": "Sound",
+  "date": "2027-01-01",
+  "durationSeconds": 6.0,
+  "brief": "空灵神秘的水下召唤感，长笛、竖琴、水晶泛音与轻弦乐；无唱歌人声、无歌词、无鼓点。",
+  "reference": "No reference music, melody, movie soundtrack, recording or score was supplied.",
+  "edits": {
+    "gainDb": 8,
+    "fadeInSeconds": 0.025,
+    "fadeOutSeconds": 0.25,
+    "durationPreserved": true
+  },
+  "file": "mermaid-arrival-v1.wav",
+  "sha256": "a2df8d07ae547e7b0f4bbd9d8230d1b1dea6aefa69591f3a1875265ab8d9c64f",
+  "sourceOriginalSha256": "524911113f17fc01be3b1047e1c4f8b3aab8a6aa8e7d5a68b92d03717c90e2be",
+  "audioSpec": {
+    "durationSeconds": 6.0,
+    "sampleRate": 48000,
+    "channels": 2,
+    "sampleWidth": 2
+  },
+  "review": "Full source and final WAV decode and level checks; original matching continuation kept private. Subjective listening was unavailable in this execution environment."
+}

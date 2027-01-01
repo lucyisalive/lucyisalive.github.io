@@ -88,7 +88,7 @@
       start: '奏响水底音符', step: '奏响一个音符', auto: '播放到十音成曲', retry: '重新奏响',
       demoHint: '点亮第一个音符，听它在水底响起来。',
       demoFinished: '人鱼游来了。跟上她，一起浮出海面。',
-      reward: '一个水底音符亮了起来。', completion: '十个音符连成了曲子。人鱼循着歌声游来了。',
+      reward: '一个水底音符亮了起来。', completion: '十个音符连成了曲子。人鱼循着旋律游来了。',
       next: '跟人鱼浮出海面', nextStage: 'dunes', interval: 590,
       endingNext: '前往沙丘寻龙', endingDetail: '你和人鱼一起浮出了海面。',
     },

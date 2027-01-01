@@ -15,12 +15,14 @@ async function run(){
  const e=environment();await e.api.unlock();
  const kinds=new Set(Object.values(e.api.storyAudioCatalog).flatMap(x=>x.slice(0,2)));
  for(const kind of kinds){
+  if(kind==='mermaid')continue; // Its finite bundled cue has separate async and six-second checks below.
   e.api.reset();const prior=e.oscillators.length,before=e.bufferSources.length,start=e.contexts[0].currentTime;
   assert.equal(e.api.playStoryCue(kind,8),3000,kind);
   const nodes=e.oscillators.slice(prior).concat(e.bufferSources.slice(before));assert.ok(nodes.length>0,kind+' has actual sources');
   assert.ok(nodes.every(n=>n.began>=start+.2&&n.stops[0]<=start+3.1),kind+' is bounded, after grading chime');
   e.api.stopStoryAudio();assert.ok(nodes.every(n=>n.stops.length===2),kind+' is cancellable');
  }
+ await require('./mermaid-arrival.cjs')({checkAsset:!process.argv.includes('--logic-only')});
  e.api.reset();e.api.playCorrect();const grading=e.oscillators.slice(-6);const track=e.api.createStoryAudio();
  track.render('herbs',0,false);track.render('herbs',1,true);const n=e.oscillators.length,b=e.bufferSources.length;
  track.render('herbs',1,true);assert.equal(e.oscillators.length,n);assert.equal(e.bufferSources.length,b,'Same progress never duplicates feedback');

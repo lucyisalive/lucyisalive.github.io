@@ -27,6 +27,15 @@
   let eagleDecodePromise = null;
   let eagleDecodeContext = null;
   let eagleEpoch = 0;
+  const mermaidVoices = new Set();
+  const MERMAID_ARRIVAL_ASSET = 'assets/story/mermaid-arrival-v1.wav';
+  const MERMAID_ARRIVAL_MS = 6500;
+  let mermaidBytesPromise = null;
+  let mermaidBuffer = null;
+  let mermaidBufferContext = null;
+  let mermaidDecodePromise = null;
+  let mermaidDecodeContext = null;
+  let mermaidEpoch = 0;
   let context = null;
   let master = null;
   let resuming = null;
@@ -65,6 +74,7 @@
 
   function stopStoryAudio() {
     storyTimers.forEach(cancelTimer); storyTimers.clear();
+    stopMermaidArrival();
     storyVoices.forEach(function (voice) {
       try {
         const now = context ? context.currentTime : 0;
@@ -117,22 +127,8 @@
     } catch (_) { /* Missing optional noise nodes never disable grading audio. */ }
   }
 
-  function storySung(frequency, at, duration) {
-    try {
-      const oscillator=context.createOscillator(),gain=context.createGain(),vowel=context.createBiquadFilter();
-      const vibrato=context.createOscillator(),depth=context.createGain();
-      oscillator.type='triangle';oscillator.frequency.setValueAtTime(frequency,at);
-      vowel.type='lowpass';vowel.frequency.value=1050;vowel.Q.value=1.9;
-      gain.gain.setValueAtTime(.0001,at);gain.gain.linearRampToValueAtTime(.224,at+.10);gain.gain.exponentialRampToValueAtTime(.0001,at+duration);
-      vibrato.frequency.value=5.3;depth.gain.value=3.4;vibrato.connect(depth);depth.connect(oscillator.frequency);
-      oscillator.connect(vowel);vowel.connect(gain);gain.connect(master);
-      const voice={oscillator:oscillator,gain:gain,aux:[vibrato]};voices.add(voice);storyVoices.add(voice);
-      oscillator.onended=function(){voices.delete(voice);storyVoices.delete(voice);[oscillator,gain,vowel,vibrato,depth].forEach(node=>node.disconnect());};
-      oscillator.start(at);oscillator.stop(at+duration);vibrato.start(at);vibrato.stop(at+duration);
-    }catch(_){storyTone(frequency,at,duration,.09);}
-  }
-
   function playStoryCue(kind, index) {
+    if (kind === 'mermaid') return playMermaidArrival();
     const base = startSound(true); if (base == null) return 0;
     const p = Math.max(1, Math.min(10, Number(index) || 1));
     // Leave room for the existing correct chime. All scheduled sources end within 3s.
@@ -182,9 +178,6 @@
       case 'steam': case 'sail': case 'ocean':
         n(0,1.8,.28,kind==='ocean'?650:1400);n(.4,1.8,.16,2600);
         if(kind==='steam')t(490,.15,.6,.09,'sine',540);if(kind==='sail')knock(130);break;
-      case 'mermaid':
-        [392,440,523.25,587.33,523.25,440,392,349.23,392,293.66].forEach((f,i)=>storySung(f,s+.10+i*.15,i===9?.8:.32));
-        n(0,.55,.07,1800);break;
       case 'thaw': case 'awaken': case 'jewel': case 'signature': case 'fairy':
         [523,784,1046,1568].forEach((f,i)=>{t(f,.15*i,.60,.08);t(f*2.005,.15*i,.28,.018);});
         n(0,.6,.08,2200);break;
@@ -211,6 +204,9 @@
       const n = Math.max(0,Math.min(10,Math.floor(Number(value)||0)));
       const changed = stage !== next || n < count;
       if (changed) { reset(); stage = next; }
+      // Preload the finite arrival cue while the child collects the notes.
+      // This never unlocks audio or delays the scene, question or saved progress.
+      if (next === 'sea') void prepareMermaidArrival();
       const increased = n > count; count = n;
       // Restoring a completed page never plays its old reward or ending again.
       if (!animate || !increased) return;
@@ -224,6 +220,9 @@
     }
     function exit() {
       const spec=STORY_AUDIO[stage];if(!spec||count!==10)return;
+      // Leaving can happen before the 400ms arrival callback or its decode.
+      // Cancel both before travel, without silencing grading/victory chimes.
+      if (stage === 'sea') stopStoryAudio();
       if(interactive.has(stage)&&!ended){ended=true;playStoryCue(spec[1],10);}
       else if(['herbs','stars','giant','bridge','train','tomb','sea','dunes','library','ice'].includes(stage))playStoryCue('portal',10);
     }
@@ -691,6 +690,92 @@
     if (eagleBuffer && eagleBufferContext === context) requestReady();
     else void prepareEagleCry().then(requestReady).catch(function () {});
     return 2300;
+  }
+
+  function prepareMermaidArrival() {
+    if (!mermaidBytesPromise) {
+      if (typeof window.fetch !== 'function') return Promise.resolve(false);
+      mermaidBytesPromise = Promise.resolve().then(function () {
+        return window.fetch(MERMAID_ARRIVAL_ASSET);
+      }).then(function (response) {
+        if (!response.ok) throw new Error('Optional mermaid arrival unavailable');
+        return response.arrayBuffer();
+      }).catch(function () { mermaidBytesPromise = null; return null; });
+    }
+    const audio = context;
+    return mermaidBytesPromise.then(function (bytes) {
+      if (!bytes || !audio || audio !== context || audio.state === 'closed') return false;
+      if (mermaidBuffer && mermaidBufferContext === audio) return true;
+      if (mermaidDecodePromise && mermaidDecodeContext === audio) return mermaidDecodePromise;
+      mermaidDecodeContext = audio;
+      mermaidDecodePromise = new Promise(function (resolve, reject) {
+        try {
+          const decoding = audio.decodeAudioData(bytes.slice(0), resolve, reject);
+          decoding?.then?.(resolve, reject);
+        } catch (error) { reject(error); }
+      }).then(function (buffer) {
+        if (audio !== context || audio.state === 'closed') return false;
+        mermaidBuffer = buffer; mermaidBufferContext = audio;
+        return true;
+      }).catch(function () { return false; }).finally(function () {
+        if (mermaidDecodeContext === audio) mermaidDecodePromise = null;
+      });
+      return mermaidDecodePromise;
+    });
+  }
+
+  function stopMermaidArrival() {
+    mermaidEpoch++;
+    mermaidVoices.forEach(function (voice) {
+      try {
+        const now = context ? context.currentTime : 0;
+        voice.gain.gain.cancelScheduledValues(now);
+        voice.gain.gain.setValueAtTime(voice.gain.gain.value, now);
+        voice.gain.gain.linearRampToValueAtTime(0.0001, now + 0.08);
+        voice.oscillator.stop(now + 0.085);
+      } catch (_) {}
+      voices.delete(voice);
+    });
+    mermaidVoices.clear();
+  }
+
+  function playMermaidArrival() {
+    if (muted || document.hidden || !context || context.state === 'closed') return 0;
+    stopMermaidArrival();
+    const ticket = mermaidEpoch;
+    const requestedAt = audioClock();
+    function playReady() {
+      if (ticket !== mermaidEpoch || audioClock() - requestedAt > RESULT_SOUND_WAIT_MS ||
+          !mermaidBuffer || mermaidBufferContext !== context) return;
+      const base = startSound(true);
+      if (base == null) return;
+      const duration = Math.min(6.2, mermaidBuffer.duration);
+      if (!(duration > 0)) return;
+      const start = base + 0.22;
+      let source = null, gain = null;
+      try {
+        source = context.createBufferSource(); source.buffer = mermaidBuffer;
+        gain = context.createGain();
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.linearRampToValueAtTime(0.9, start + Math.min(0.08, duration / 3));
+        gain.gain.setValueAtTime(0.9, start + Math.max(duration / 2, duration - 0.32));
+        gain.gain.linearRampToValueAtTime(0.0001, start + duration);
+        source.connect(gain); gain.connect(master);
+        const voice = {oscillator: source, gain: gain};
+        voices.add(voice); mermaidVoices.add(voice);
+        source.onended = function () {
+          voices.delete(voice); mermaidVoices.delete(voice);
+          try { source.disconnect(); gain.disconnect(); } catch (_) {}
+        };
+        source.start(start); source.stop(start + duration + 0.025);
+      } catch (_) {
+        try { source?.disconnect(); gain?.disconnect(); } catch (_) {}
+      }
+    }
+    const requestReady = function () { playResultSound(playReady, true); };
+    if (mermaidBuffer && mermaidBufferContext === context) requestReady();
+    else void prepareMermaidArrival().then(requestReady).catch(function () {});
+    return MERMAID_ARRIVAL_MS;
   }
 
   function targetRect() {
