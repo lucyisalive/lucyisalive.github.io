@@ -44,3 +44,13 @@ MIDDLE RIGHT: the SAME complete framed portrait with the wizard having a slight 
 BOTTOM LEFT: the SAME small GOLDEN SONGBIRD, full body in mid-flight with both wings spread and fine natural feathers. Entire wings and tail fit inside its cell. NO BRANCH/TWIG, no perch, no cage, no extra bird.
 BOTTOM RIGHT: the SAME sleek black cat with amber eyes doing a convincing front-leg stretch: front paws stretched out, shoulders low, hindquarters raised and tail softly curved. Full paws/tail fit in cell, mature realistic proportions, no hats or clothes, no furniture.
 These are live-action variants used by the webpage to replace and animate the original sprites. Do not make UI mockups or draw any other items. Do not redesign the portrait's face or add horns/wings to the cat. Fully transparent outer background and separate clean cutouts.
+
+## 2027年1月1日：小屋照料与外界挑战
+
+新增素材均为原创古典绘本油画质感，暖左上光，透明背景；通过图像生成工具创作与背景清理，没有用简单矢量物件代替最终道具。保留全部原藏品图。
+
+- `household-care-atlas-v1.webp`：1536×1024，三列两行，各512方格。依次为猫粮袋与碗、鸟粮袋与谷物勺、扫帚与簸箕、捣蛋地精、暗紫香水、灰狼。角色用于房间临时事件，道具用于物资柜与使用动画。
+- `household-tools-atlas-v1.webp`：2172×724，三列一行，各724方格。依次为银月羊皮符、月盐罐、补色油瓶与画笔。修补咒与防狼咒共用符纸美术，通过各自场景反馈区分。
+- 两图从透明PNG只做无损格式封装，黑/白背景合成逐像素一致。第一版生成有淡灰半透明残留，已通过图像编辑工具清理后再使用。
+- 只在进入小屋/照料时按需加载，失败明确提示并可重载；新图不得抢占写字首屏或作为学习保存前提。
+- 中间原件与技术记录在本机`work/magic-household`，最终图集同步到固定成品目录“小屋照料与外界挑战”。

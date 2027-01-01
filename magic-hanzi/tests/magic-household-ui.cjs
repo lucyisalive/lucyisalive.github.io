@@ -1,0 +1,105 @@
+'use strict';
+// All money, dates and owned objects are synthetic. A fresh browser profile and
+// localhost server exercise real touch, persisted transactions and animation.
+const assert=require('node:assert/strict'),fs=require('node:fs'),fsp=require('node:fs/promises'),path=require('node:path'),os=require('node:os'),http=require('node:http'),{spawn}=require('node:child_process');
+const ROOT=path.resolve(__dirname,'..'),chrome=[process.env.CHROME_BIN,'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(file=>file&&fs.existsSync(file));
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));let checks=0,artFail=true,holdArt=false,requests=[],heldArt=[];
+const fixture='<!doctype html><html><head><script>if(location.search.includes("art-hung")){const originalSetTimeout=window.setTimeout;window.setTimeout=(fn,ms,...args)=>originalSetTimeout(fn,ms===8000?120:ms,...args)}</script><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/magic-shop.css"><style>*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;touch-action:none;background:#171e1b}dialog{margin:auto}</style></head><body><dialog class="herb-cottage"><button id="herbCottageExit">继续探险</button></dialog>'+['magic-household','magic-shop-catalog','magic-shop-ledger','magic-shop'].map(name=>'<script src="/'+name+'.js"></script>').join('')+`<script>
+window.testNow=Date.parse('2027-01-01T08:00:00Z');window.soundCalls=[];window.HanziGameFeedback={unlock(){},playStoryCue(kind){soundCalls.push(kind)},stopStoryAudio(){}};
+document.addEventListener('touchmove',event=>event.preventDefault(),{passive:false});
+function onTap(el,fn){let last=-Infinity;function fire(event){if(el.disabled||Date.now()-last<400)return;last=Date.now();fn(event)}el.addEventListener('pointerup',fire);el.addEventListener('click',fire)}
+window.fixtureReady=(async()=>{localStorage.setItem('hanzi-herbalist-wallet-v1','10000');window.fixtureLedger=HanziMagicShopLedger.create({window,now:()=>testNow});await fixtureLedger.ready();for(const item of HanziMagicShopCatalog.items)await fixtureLedger.purchase(item.id);await fixtureLedger.setRoomPosition('wizard-cat',{x:.67,y:.83});window.cottage=document.querySelector('dialog');document.getElementById('herbCottageExit').onclick=()=>cottage.close();window.testLedger={...fixtureLedger,useSupply:(...args)=>window.delayUse?new Promise(resolve=>{window.releasePending=()=>fixtureLedger.useSupply(...args).then(resolve)}):fixtureLedger.useSupply(...args)};window.shop=HanziMagicShop.create({document,cottage,ledger:testLedger,catalog:HanziMagicShopCatalog,onTap});return true})();
+window.day=async value=>{testNow=Date.parse(value+'T08:00:00Z');await fixtureLedger.refreshHousehold();shop.refresh();};
+window.practice=async id=>{await fixtureLedger.credit(1,id,{practiceDay:fixtureLedger.today()});shop.refresh();};
+</script></body></html>`;
+async function until(fn,label,timeout=20000){const stop=Date.now()+timeout;while(Date.now()<stop){const value=await fn();if(value)return value;await pause(35);}throw Error('Timeout '+label);}
+function check(value,label){assert.ok(value,label);checks++;}
+(async()=>{
+ check(chrome,'A real Chrome browser is available');
+ const profile=await fsp.mkdtemp(path.join(os.tmpdir(),'hanzi-household-ui-')),downloads=path.join(profile,'downloads');await fsp.mkdir(downloads);
+ const server=http.createServer(async(req,res)=>{
+  const url=new URL(req.url,'http://localhost'),pathname=decodeURIComponent(url.pathname);requests.push(pathname);
+  res.setHeader('Cache-Control','no-store');
+  if(pathname==='/'){res.setHeader('Content-Type','text/html;charset=utf-8');res.end(fixture);return;}
+  if(pathname.includes('household-')&&pathname.endsWith('.webp')&&artFail&&!url.searchParams.has('household_art_retry')){res.writeHead(503);res.end('deliberate artwork outage');return;}
+  const file=path.resolve(ROOT,'.'+pathname);if(!file.startsWith(ROOT+path.sep)){res.writeHead(403);res.end();return;}
+  try{const data=await fsp.readFile(file);if(holdArt&&pathname.includes('household-')&&pathname.endsWith('.webp')&&!url.searchParams.has('household_art_retry')){heldArt.push(()=>{if(!res.destroyed){res.setHeader('Content-Type','image/webp');res.end(data)}});return;}res.setHeader('Content-Type',({'.js':'text/javascript','.css':'text/css','.webp':'image/webp','.svg':'image/svg+xml'})[path.extname(file)]||'application/octet-stream');res.end(data);}catch(_){res.writeHead(404);res.end();}
+ });
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const browser=spawn(chrome,['--headless=new','--no-sandbox','--disable-background-networking','--no-first-run','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{stdio:'ignore'});let socket;
+ try{
+  const port=await until(async()=>{try{return(await fsp.readFile(path.join(profile,'DevToolsActivePort'),'utf8')).split('\n')[0];}catch(_){return false;}},'isolated Chrome');
+  const tabs=await(await fetch('http://127.0.0.1:'+port+'/json/list')).json();socket=new WebSocket(tabs.find(tab=>tab.type==='page').webSocketDebuggerUrl);
+  await new Promise((resolve,reject)=>{socket.addEventListener('open',resolve,{once:true});socket.addEventListener('error',reject,{once:true});});
+  let serial=0;const pending=new Map(),errors=[];
+  socket.addEventListener('message',event=>{const message=JSON.parse(event.data);if(message.method==='Runtime.exceptionThrown')errors.push(message.params.exceptionDetails.exception?.description||message.params.exceptionDetails.text);const action=pending.get(message.id);if(action){pending.delete(message.id);message.error?action.reject(Error(message.error.message)):action.resolve(message.result);}});
+  const send=(method,params={})=>new Promise((resolve,reject)=>{pending.set(++serial,{resolve,reject});socket.send(JSON.stringify({id:serial,method,params}));});
+  const evaluate=async expression=>{const result=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true,userGesture:true});if(result.exceptionDetails)throw Error(result.exceptionDetails.exception?.description||result.exceptionDetails.text);return result.result.value;};
+  await send('Page.enable');await send('Runtime.enable');await send('Emulation.setDeviceMetricsOverride',{width:820,height:1180,deviceScaleFactor:1,mobile:true});await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});await send('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:downloads});
+  const touch=(type,x,y)=>send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y,id:1}]});
+  async function tap(selector){await evaluate('document.querySelector('+JSON.stringify(selector)+').scrollIntoView({block:"center"})');await pause(80);const point=await evaluate('(()=>{const e=document.querySelector('+JSON.stringify(selector)+'),r=e.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2,disabled:e.disabled,reachable:e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};})()');check(!point.disabled&&point.reachable,'Real touch reaches '+selector);await touch('touchStart',point.x,point.y);await touch('touchEnd');await pause(470);}
+  async function buy(id){await evaluate('shop.openCare()');await tap('[data-supply-buy="'+id+'"]');await until(()=>evaluate('!document.querySelector("#magicHouseholdStatus").textContent.includes("正在记入")'),'supply committed');}
+  async function use(id,target){await evaluate('shop.openCare()');await tap('[data-supply-use="'+id+'"][data-supply-target="'+target+'"]');await until(()=>evaluate('shop.getPanel()==="room"'),'use returns to visible room');}
+  await send('Page.navigate',{url:'http://127.0.0.1:'+server.address().port});await until(()=>evaluate('window.fixtureReady?Promise.resolve(fixtureReady).then(()=>document.querySelector("dialog").dataset.shopReady==="true"):false'),'fixture');
+  check(!requests.some(name=>name.includes('household-')&&name.endsWith('.webp')),'Care artwork is not requested on writing-page startup');
+  await evaluate('shop.openRoom()');await until(()=>evaluate('!document.querySelector("#magicHouseholdRoomArtAlert").hidden'),'explicit artwork failure');
+  check(await evaluate('fixtureLedger.snapshot().household.event===null&&fixtureLedger.snapshot().household.dust===null'),'New installation has no surprise bill');
+  await tap('#magicHouseholdRoomArtRetry');await until(()=>evaluate('cottage.classList.contains("household-care-ready")&&cottage.classList.contains("household-extra-ready")'),'artwork retry success');
+  check(await evaluate('document.querySelector("#magicHouseholdRoomArtAlert").hidden'),'Successful artwork retry removes failure status');artFail=false;
+  await tap('#magicHouseholdEntry');check(await evaluate('document.querySelectorAll(".hh-supply-card").length===9'),'Separate shelf has all approved nine supplies');
+  check(await evaluate('document.querySelector(".hh-saving-note").textContent.includes("学习进度的云端同步不包含")'),'UI accurately separates the local cottage from learning cloud sync');
+  const originalPositions=await evaluate('JSON.stringify(fixtureLedger.snapshot().roomPositions)');
+  await buy('cat-food');check(await evaluate('fixtureLedger.snapshot().household.stock["cat-food"]===1'),'Buying puts one food serving into stock');
+  check(await evaluate('document.querySelector("[data-supply-use=cat-food]").disabled'),'A room visit alone does not unlock daily feeding');
+  await evaluate('practice("fixture-practice-1")');await use('cat-food','cat');
+  check(await evaluate('fixtureLedger.snapshot().household.stock["cat-food"]===0&&fixtureLedger.snapshot().household.pets.cat.careDays.length===1'),'Feeding consumes one serving and records one real practice day');
+  check(await evaluate('document.querySelector("#magicRoomHousehold").classList.contains("hh-animation-feed-cat")'),'Committed feeding has an actual room animation');
+  await evaluate('shop.openCare()');check(await evaluate('document.querySelector("[data-supply-use=cat-food]").disabled'),'Same-day feeding is disabled after completion');
+  await buy('bird-food');await evaluate('window.delayUse=true');await tap('[data-supply-use=bird-food]');
+  await until(()=>evaluate('typeof releasePending==="function"'),'delayed authorized use');
+  const beforeLateCues=await evaluate('soundCalls.length');
+  await evaluate('cottage.close();shop.openShop()');await pause(70);await evaluate('releasePending()');await pause(250);
+  check(await evaluate('shop.getPanel()==="shop"'),'Old slow use cannot drag a reopened shop back to the room');
+  check(await evaluate('soundCalls.length')===beforeLateCues,'Old slow use cannot play a late effect in the new view');
+  check(await evaluate('fixtureLedger.snapshot().household.pets.bird.careDays.length===1'),'Authorized slow use still commits exactly once');await evaluate('window.delayUse=false');
+  await evaluate('day("2027-01-08")');check(await evaluate('fixtureLedger.snapshot().household.event.kind==="goblin"'),'First due week creates one goblin event');
+  await buy('cleaning-ticket');await use('cleaning-ticket','dust');check(await evaluate('!fixtureLedger.snapshot().household.dust&&document.querySelector("#magicRoomHousehold").classList.contains("hh-animation-clean")'),'Cleaning resolves dust and starts broom/sweep scene');
+  await buy('goblin-charm');const eventId=await evaluate('fixtureLedger.snapshot().household.event.id');await use('goblin-charm',eventId);
+  check(await evaluate('!fixtureLedger.snapshot().household.event&&document.querySelector("#magicRoomHousehold").classList.contains("hh-animation-goblin")'),'Goblin departure is animated only after saved use');
+  check(await evaluate('JSON.stringify(fixtureLedger.snapshot().roomPositions)')===originalPositions,'Cleaning and goblin departure preserve the exact saved room');
+  await evaluate('day("2027-01-15");shop.openRoom()');await tap('#magicRoomArrange');
+  check(await evaluate('Array.from(document.querySelectorAll(".magic-room-item")).every(e=>getComputedStyle(e).rotate==="none"&&getComputedStyle(e).translate==="none")'),'Arrangement removes temporary chaos from actual draggable objects');
+  check(await evaluate('getComputedStyle(document.querySelector("#magicRoomHousehold")).opacity==="0"'),'Architecture chaos is hidden during arrangement');await tap('#magicRoomArrange');
+  await buy('calming-perfume');await use('calming-perfume',await evaluate('fixtureLedger.snapshot().household.event.id'));
+  check(await evaluate('document.querySelector("#magicRoomHousehold").classList.contains("hh-animation-temper")&&getComputedStyle(document.querySelector(".hh-roof")).animationName==="hh-architecture-settles"'),'Perfume visibly reassembles original painted architecture');
+  check(await evaluate('JSON.stringify(fixtureLedger.snapshot().roomPositions)')===originalPositions,'House tantrum never changes furniture positions');
+  await evaluate('day("2027-01-22")');await buy('wolf-ward');await use('wolf-ward','door');await use('wolf-ward','window');
+  check(await evaluate('fixtureLedger.snapshot().household.stock["wolf-ward"]===1&&fixtureLedger.snapshot().household.event.ward.door&&fixtureLedger.snapshot().household.event.ward.window'),'Two portals reserve a single whole-house set');
+  await evaluate('practice("wolf-warning-day");day("2027-01-23");practice("wolf-arrival-day");shop.openRoom()');
+  await until(()=>evaluate('document.querySelector("#magicRoomHousehold").classList.contains("hh-animation-wolf-blocked")'),'visible protected wolf arrival');
+  check(await evaluate('fixtureLedger.snapshot().household.stock["wolf-ward"]===0&&fixtureLedger.snapshot().household.event===null'),'A defended visit consumes exactly one set with no repair charge');
+  // Earn actual care days in the synthetic ledger; never label a fixture as a
+  // child response. New levels must change real visual behavior, not only text.
+  for(const [care,expected,animation] of [[5,1,'hh-pet-familiar'],[15,2,'hh-pet-approach'],[30,3,'hh-pet-approach']]){
+   await evaluate(`(async()=>{while(fixtureLedger.snapshot().household.pets.cat.careDays.length<${care}){testNow+=86400000;const day=fixtureLedger.today();await fixtureLedger.credit(1,'growth-'+day,{practiceDay:day});await fixtureLedger.buySupply('cat-food');await fixtureLedger.useSupply('cat-food','cat');}shop.openRoom();})()`);
+   await evaluate('(()=>{const e=document.querySelector(".magic-room-cat");e.querySelector(".magic-room-hit-area").click();})()');await pause(500);
+   check(await evaluate('document.querySelector(".magic-room-cat").dataset.careLevel')===String(expected),'Pet shows persistent care level '+expected);
+   check(await evaluate('getComputedStyle(document.querySelector(".magic-room-cat")).animationName')===animation,'Care level '+expected+' has real computed motion');
+   if(expected===3)check(await evaluate('getComputedStyle(document.querySelector(".magic-room-cat .hh-pet-growth-sky")).animationName')==='hh-pet-stars','Thirty care days reveal a real star-night layer');
+  }
+  await evaluate('shop.openCare()');await tap('#magicHouseholdBackup');const names=await until(async()=>{const names=await fsp.readdir(downloads);return names.some(name=>name.endsWith('.json'))?names:null;},'downloaded cottage backup');
+  const backup=JSON.parse(await fsp.readFile(path.join(downloads,names.find(name=>name.endsWith('.json'))),'utf8'));check(backup.format==='hanzi-magic-cottage-backup'&&backup.ledger.events.includes('fixture-practice-1'),'Downloaded backup includes full committed coin deduplication history');
+  check(backup.ledger.household.pets.cat.careDays.length===30,'Backup preserves cumulative care');
+  const scroller=await evaluate('(()=>{const e=document.querySelector(".magic-house-content"),r=e.getBoundingClientRect();e.scrollTop=0;return{x:r.x+r.width/2,from:r.bottom-50,to:r.top+60};})()');
+  await touch('touchStart',scroller.x,scroller.from);for(let i=1;i<=12;i++){await touch('touchMove',scroller.x,scroller.from+(scroller.to-scroller.from)*i/12);await pause(15);}await touch('touchEnd');await pause(200);
+  check(await evaluate('document.querySelector(".magic-house-content").scrollTop>80'),'Native touch can scroll the supplies shelf');
+  check(await evaluate('document.querySelectorAll("#magicShopProducts .magic-product").length')===24,'Original permanent product catalogue remains twenty-four');
+  holdArt=true;await send('Page.navigate',{url:'http://127.0.0.1:'+server.address().port+'/?art-hung'});await until(()=>evaluate('location.search==="?art-hung"&&window.fixtureReady?Promise.resolve(fixtureReady).then(()=>document.querySelector("dialog").dataset.shopReady==="true"):false'),'hung fixture');
+  await evaluate('shop.openRoom()');await until(()=>evaluate('!document.querySelector("#magicHouseholdRoomArtAlert").hidden'),'hanging image timer offers retry');
+  check(heldArt.length>0,'Original image requests are still genuinely pending when slow retry appears');
+  await tap('#magicHouseholdRoomArtRetry');await until(()=>evaluate('cottage.classList.contains("household-care-ready")&&cottage.classList.contains("household-extra-ready")'),'hung-image fresh attempt');
+  holdArt=false;heldArt.splice(0).forEach(release=>release());await pause(200);
+  check(await evaluate('document.querySelector("#magicHouseholdRoomArtAlert").hidden&&cottage.classList.contains("household-care-ready")'),'Late old hung requests cannot undo successful fresh art');
+  assert.deepEqual(errors,[],'No browser script errors');console.log('magic-household-ui: '+checks+' real-browser checks passed; lazy art/retry, touch/scroll, atomic purchases/uses, events, exact room preservation, growth visuals and complete local backup.');
+ }finally{socket?.close();browser.kill('SIGTERM');await new Promise(resolve=>{if(browser.exitCode!==null||browser.signalCode!==null)return resolve();browser.once('exit',resolve);setTimeout(resolve,2000).unref();});server.closeAllConnections?.();await new Promise(resolve=>server.close(resolve));await fsp.rm(profile,{recursive:true,force:true,maxRetries:8,retryDelay:100});}
+})().catch(error=>{console.error(error);process.exitCode=1;});

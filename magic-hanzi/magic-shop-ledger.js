@@ -44,6 +44,9 @@
     Object.entries(roomPositions).forEach(([id, position]) => {
       if (!ids.has(id) || !validPosition(position)) throw fail('corrupt-record');
     });
+    if (record.household !== undefined && record.household !== null && root.HanziMagicHousehold?.validate) {
+      root.HanziMagicHousehold.validate(record.household);
+    }
     return { ...clone(record), displayPlaces: clone(displayPlaces), roomPositions: clone(roomPositions) };
   }
 
@@ -56,6 +59,9 @@
   function create(options) {
     const win = options?.window || root;
     const catalog = win.HanziMagicShopCatalog || root.HanziMagicShopCatalog;
+    const household = win.HanziMagicHousehold || root.HanziMagicHousehold;
+    const houseNow = () => typeof options?.now === 'function' ? Number(options.now()) : Date.now();
+    const houseDay = () => household?.dayKey(houseNow());
     const listeners = new Set();
     let db, channel, backend, record, error, initialized = false, disposed = false;
     let authoritativeRecordSeen = false;
@@ -79,6 +85,7 @@
         owned: record ? clone(record.owned) : [],
         displayPlaces: record ? clone(record.displayPlaces || {}) : {},
         roomPositions: record ? clone(record.roomPositions || {}) : {},
+        household: record?.household ? clone(record.household) : null,
         revision: record ? record.revision : 0,
         storage: backend || null, ready: initialized && !error,
         error: error || null,
@@ -286,21 +293,81 @@
       next.updatedAt = Date.now();
     }
 
-    function credit(amount, eventId) {
+    function credit(amount, eventId, metadata) {
       if (!Number.isSafeInteger(amount) || amount <= 0
-        || (eventId !== undefined && (typeof eventId !== 'string' || !eventId))) {
+        || (eventId !== undefined && (typeof eventId !== 'string' || !eventId))
+        || (metadata?.practiceDay !== undefined && (!eventId || !household?.validDay(metadata.practiceDay) || metadata.practiceDay > houseDay()))) {
         return Promise.resolve({ ok: false, reason: 'invalid-credit', snapshot: snapshot() });
       }
       return enqueue(next => {
-        if (eventId !== undefined && next.events.includes(eventId)) {
-          return { changed: false, result: { ok: true, reason: 'duplicate-event', credited: 0 } };
+        let practiceChanged = false, effect = null;
+        const duplicateEvent = eventId !== undefined && next.events.includes(eventId);
+        const boundPractice = next.household?.practiceEvents?.some(entry => entry.eventId === eventId);
+        // Pre-feature reward IDs have no reliable practice-date binding. A
+        // replay must not invent today's evidence for an old credit. New
+        // rewards save their day and money in the same transaction.
+        if (metadata?.practiceDay !== undefined && (!duplicateEvent || boundPractice)) {
+          const updated = household.advance(next.household, { today: houseDay(), owned: next.owned,
+            practiceDay: metadata.practiceDay, practiceEventId: eventId });
+          next.household = updated.state; practiceChanged = updated.changed; effect = updated.effect;
+        }
+        if (duplicateEvent) {
+          if (practiceChanged) touch(next);
+          return { changed: practiceChanged, result: { ok: true, reason: 'duplicate-event', credited: 0, effect } };
         }
         if (!Number.isSafeInteger(next.balance + amount)) throw fail('balance-overflow');
         next.balance += amount;
         if (eventId !== undefined) next.events.push(eventId);
         touch(next);
-        return { changed: true, result: { ok: true, credited: amount } };
+        return { changed: true, result: { ok: true, credited: amount, effect } };
       });
+    }
+
+    function refreshHousehold(context = {}) {
+      if (!household || context.practiceDay !== undefined && (!household.validDay(context.practiceDay) || context.practiceDay > houseDay())) {
+        return Promise.resolve({ ok: false, reason: household ? 'invalid-practice-day' : 'household-unavailable', snapshot: snapshot() });
+      }
+      return enqueue(next => {
+        const updated = household.advance(next.household, { today: houseDay(), owned: next.owned,
+          practiceDay: context.practiceDay, practiceEventId: context.practiceEventId });
+        if (updated.changed) { next.household = updated.state; touch(next); }
+        return { changed: updated.changed, result: { ok: true, effect: updated.effect } };
+      });
+    }
+
+    function supplyChange(action, supplyId, target, operationId) {
+      if (!household) return Promise.resolve({ ok: false, reason: 'household-unavailable', snapshot: snapshot() });
+      return enqueue(next => {
+        const advanced = household.advance(next.household, { today: houseDay(), owned: next.owned });
+        const result = action === 'buy'
+          ? household.buy(advanced.state, supplyId, { today: houseDay(), owned: next.owned, balance: next.balance, operationId })
+          : household.use(advanced.state, supplyId, target, { today: houseDay(), owned: next.owned, operationId });
+        // Invalid actions do not rewrite calendar state or consume anything.
+        if (!result.result.ok) return { changed: false, result: result.result };
+        const changed = advanced.changed || result.changed;
+        if (changed) {
+          next.household = result.state;
+          if (result.result.spent) next.balance -= result.result.spent;
+          touch(next);
+        }
+        return { changed, result: result.result };
+      });
+    }
+    const buySupply = (id, operationId) => supplyChange('buy', id, undefined, operationId);
+    const useSupply = (id, target, operationId) => supplyChange('use', id, target, operationId);
+
+    function exportBackup() {
+      const task = queue.then(async () => {
+        await readyPromise;
+        if (disposed || !record || error) throw fail(error || 'storage-unavailable');
+        try {
+          const value = await transaction(null, false);
+          accept(value, false);
+          return { format: 'hanzi-magic-cottage-backup', version: 1, exportedAt: houseNow(), ledger: validate(value.record) };
+        } catch (cause) { error = storageError(cause); notify(); throw fail(error); }
+      });
+      queue = task.catch(() => {});
+      return task;
     }
 
     function purchase(itemId) {
@@ -372,6 +439,7 @@
 
     return Object.freeze({
       ready: () => readyPromise.then(() => snapshot()), retry, snapshot, credit, purchase, setDisplayPlace, setRoomPosition,
+      refreshHousehold, buySupply, useSupply, exportBackup, today: houseDay,
       subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
       dispose() {
         disposed = true;

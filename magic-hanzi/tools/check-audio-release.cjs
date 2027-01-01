@@ -25,6 +25,9 @@ const checks = [
   ['tests/wild-garden-art-recovery.cjs'],
   ['tests/magic-shop-catalog.cjs'],
   ['tests/magic-shop-ledger.cjs'],
+  ['tests/household-ledger.cjs'],
+  ['tests/household-reward-journal.cjs'],
+  ['tests/magic-household-ui.cjs'],
   ['tests/magic-shop-room-input.cjs', '--browser-required'],
 ];
 

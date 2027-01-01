@@ -14,6 +14,8 @@ const assets = [
   'assets/shop/special-motion-atlas.webp',
   'assets/shop/room-bedding-fitted.webp',
   'assets/shop/room-curtains-fitted.webp',
+  'assets/shop/household-care-atlas-v1.webp',
+  'assets/shop/household-tools-atlas-v1.webp',
   'assets/herbalist/apothecary.webp',
   'assets/herbalist/cottage.webp',
   'assets/herbalist/stone-wall.webp',

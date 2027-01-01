@@ -522,6 +522,7 @@
     let coinJournalError = false;
     let walletInfoOpen = false;
     const pendingCoins = new Map();
+    const pendingPracticeDays = new Map();
     const settledCoins = new Set();
 
     function passesPerStep() {
@@ -545,9 +546,16 @@
 
     function readPendingCoins() {
       if (!storage) throw new Error('storage-unavailable');
+      const validDay = day => typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day)
+        && Number.isFinite(Date.parse(day + 'T00:00:00Z')) && new Date(day + 'T00:00:00Z').toISOString().slice(0, 10) === day;
       const valid = entry => entry && typeof entry.id === 'string' && entry.id.length > 0 && entry.id.length <= 500
-        && [PASS_COIN, LEVEL_COIN].includes(entry.amount);
+        && [PASS_COIN, LEVEL_COIN].includes(entry.amount) && (entry.practiceDay === undefined || validDay(entry.practiceDay));
       const merged = new Map();
+      function mergeEntry(entry) {
+        const knownDay = merged.get(entry.id)?.practiceDay || entry.practiceDay;
+        merged.set(entry.id, { id: entry.id, amount: entry.amount,
+          ...(knownDay ? { practiceDay: knownDay } : {}) });
+      }
       // Read the initial aggregate format, but write each new event separately.
       // Two tabs can then never overwrite one another's uncommitted reward.
       const raw = storage.getItem(PENDING_COINS_KEY);
@@ -555,7 +563,7 @@
         const saved = JSON.parse(raw);
         if (saved?.version !== 1 || !Array.isArray(saved.events) || saved.events.length > 5000
           || !saved.events.every(valid)) throw new Error('invalid-pending-coins');
-        saved.events.forEach(entry => merged.set(entry.id, entry));
+        saved.events.forEach(mergeEntry);
       }
       const keys = Array.from({ length: storage.length }, (_, index) => storage.key(index))
         .filter(key => typeof key === 'string' && key.startsWith(PENDING_COINS_PREFIX));
@@ -567,16 +575,23 @@
         if (entry.version !== 1 || !valid(entry) || key !== PENDING_COINS_PREFIX + encodeURIComponent(entry.id)) {
           throw new Error('invalid-pending-coins');
         }
-        merged.set(entry.id, { id: entry.id, amount: entry.amount });
+        mergeEntry(entry);
       });
       return [...merged.values()];
+    }
+
+    function rememberPendingCoin(entry) {
+      if (settledCoins.has(entry.id)) return;
+      pendingCoins.set(entry.id, entry.amount);
+      if (entry.practiceDay && !pendingPracticeDays.has(entry.id)) pendingPracticeDays.set(entry.id, entry.practiceDay);
     }
 
     function persistPendingCoins() {
       try {
         if (!storage) throw new Error('storage-unavailable');
         pendingCoins.forEach((amount, id) => {
-          if (!settledCoins.has(id)) storage.setItem(PENDING_COINS_PREFIX + encodeURIComponent(id), JSON.stringify({ version: 1, id, amount }));
+          if (!settledCoins.has(id)) storage.setItem(PENDING_COINS_PREFIX + encodeURIComponent(id), JSON.stringify({ version: 1, id, amount,
+            ...(pendingPracticeDays.has(id) ? { practiceDay: pendingPracticeDays.get(id) } : {}) }));
         });
         settledCoins.forEach(id => storage.removeItem(PENDING_COINS_PREFIX + encodeURIComponent(id)));
         const legacy = storage.getItem(PENDING_COINS_KEY);
@@ -589,13 +604,19 @@
       } catch (_) { coinJournalError = pendingCoins.size > 0; }
     }
 
-    try { readPendingCoins().forEach(entry => pendingCoins.set(entry.id, entry.amount)); }
+    try { readPendingCoins().forEach(rememberPendingCoin); }
     catch (_) { coinJournalError = true; }
 
     function renderCoins() {
       get('herbCoins').textContent = String(coins);
       hudWallet.setAttribute('aria-label', '古银币 ' + coins + ' 枚');
       const snapshot = shopLedger?.snapshot();
+      const home = get('herbHome'), household = snapshot?.household;
+      const houseAlert = household?.event?.kind === 'wolf' && household.event.phase === 'warning' ? 'wolf'
+        : household?.dust || household?.event ? 'care' : '';
+      home.dataset.householdAlert = houseAlert;
+      home.title = houseAlert === 'wolf' ? '狼人来访预告：到小屋给门窗准备防狼咒' : houseAlert === 'care' ? '小屋有待照料的小麻烦，方便时再处理' : '巫师小屋';
+      home.setAttribute('aria-label', home.title);
       const failed = Boolean(snapshot?.error);
       const pending = [...pendingCoins.values()].reduce((total, amount) => total + amount, 0);
       hudWallet.classList.toggle('herb-coins-unsaved', failed || pending > 0 || coinJournalError);
@@ -620,17 +641,19 @@
       renderCoins();
       try {
         try {
-          readPendingCoins().forEach(entry => { if (!settledCoins.has(entry.id)) pendingCoins.set(entry.id, entry.amount); });
+          readPendingCoins().forEach(rememberPendingCoin);
           coinJournalError = false;
         } catch (_) { coinJournalError = true; }
         if (retry) await shopLedger.retry?.();
         await shopLedger.ready();
         coins = shopLedger.snapshot().balance;
         for (const [id, amount] of pendingCoins) {
-          const result = await shopLedger.credit(amount, id);
+          const result = await shopLedger.credit(amount, id,
+            pendingPracticeDays.has(id) ? { practiceDay: pendingPracticeDays.get(id) } : {});
           if (!result.ok) break;
           settledCoins.add(id);
           pendingCoins.delete(id);
+          pendingPracticeDays.delete(id);
           coins = result.snapshot.balance;
           persistPendingCoins();
         }
@@ -638,7 +661,7 @@
       finally { savingCoins = false; renderCoins(); }
     }
 
-    function updateCoins(increase, eventId) {
+    function updateCoins(increase, eventId, practiceDay) {
       if (!shopLedger) {
         coins += increase;
         if (increase) {
@@ -647,7 +670,10 @@
         }
       } else if (increase) {
         const id = eventId || 'local:' + Date.now().toString(36) + ':' + Math.random().toString(36).slice(2);
-        if (!settledCoins.has(id)) pendingCoins.set(id, increase);
+        if (!settledCoins.has(id)) {
+          pendingCoins.set(id, increase);
+          if (practiceDay && !pendingPracticeDays.has(id)) pendingPracticeDays.set(id, practiceDay);
+        }
         persistPendingCoins();
         void savePendingCoins();
       }
@@ -660,7 +686,7 @@
       doc.defaultView?.addEventListener?.('focus', () => { void savePendingCoins(true); });
       doc.defaultView?.addEventListener?.('storage', event => {
         if (event.key !== PENDING_COINS_KEY && !event.key?.startsWith(PENDING_COINS_PREFIX)) return;
-        try { readPendingCoins().forEach(entry => { if (!settledCoins.has(entry.id)) pendingCoins.set(entry.id, entry.amount); }); }
+        try { readPendingCoins().forEach(rememberPendingCoin); }
         catch (_) { coinJournalError = true; }
         void savePendingCoins();
       });
@@ -1027,7 +1053,9 @@
     function pass(count, masteredCount) {
       updateMastered(masteredCount);
       actualFill = storyProgress(count);
-      updateCoins(PASS_COIN, rewardEvent?.('pass', count));
+      const practiceDay = doc.defaultView?.HanziMagicHousehold?.dayKey(Date.now())
+        || new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      updateCoins(PASS_COIN, rewardEvent?.('pass', count), practiceDay);
       if (mode === 'playing') renderProgress(actualFill, true);
     }
 

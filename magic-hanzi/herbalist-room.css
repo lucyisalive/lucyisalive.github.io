@@ -20,6 +20,8 @@
 .herbalist-local-preview .cloud-sync,
 .herbalist-no-ai #aiSentenceSettings { display: none; }
 .has-herbalist :is(.herb-card, .herb-actions button)[hidden] { display: none; }
+#herbHome[data-household-alert="wolf"]::after,#herbHome[data-household-alert="care"]::after{content:"待照料";padding:2px 5px;border:1px solid #d4b77c5c;border-radius:8px;color:#ead7a8;background:#3d3426;font:10px/1.3 system-ui,sans-serif}
+#herbHome[data-household-alert="wolf"]::after{content:"狼人预告";color:#dbe7ef;background:#263443;border-color:#a8bec773}
 .herb-art-status{position:fixed;z-index:12;left:50%;top:max(64px,calc(env(safe-area-inset-top) + 64px));transform:translateX(-50%);max-width:calc(100vw - 28px);display:flex;gap:10px;align-items:center;padding:9px 13px;border:1px solid #d9ba8170;border-radius:12px;background:#17221aef;color:#faebc9;font:14px/1.4 system-ui,sans-serif;box-shadow:0 3px 16px #0006;pointer-events:none}
 .herb-art-status[hidden],.herb-art-status button[hidden]{display:none!important}
 .herb-art-status button{flex-shrink:0;border:1px solid #dcc18680;border-radius:8px;background:#554328;color:#fff0c9;padding:7px 10px;font:inherit;touch-action:manipulation;pointer-events:auto}

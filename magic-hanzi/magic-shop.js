@@ -137,6 +137,18 @@
     let unsubscribe;
     let openCollection = false;
     let animationTimers = [];
+    let householdBusy = false;
+    let householdNotice = null;
+    let householdOpening = false;
+    let householdAnimation = '';
+    let householdAnimationTimer;
+    let lastOutcomeSeen = null;
+    let householdOutcomeInitialized = false;
+    let pendingHouseholdOutcome = null;
+    let operationNumber = 0;
+    let householdViewEpoch = 0;
+    let renderedRoomSignature = null;
+    const householdArtFailed = new Set();
     const displayed = Object.create(null);
     const artBlobUrls = new Map();
     const view = doc.defaultView || global;
@@ -163,12 +175,40 @@
     }
 
     const motionArtUrl = artUrl('assets/shop/special-motion-atlas.webp');
+    let householdArt = '', householdExtraArt = '', householdArtStarted = false;
+    const householdProbes = [], householdArtGeneration = [0, 0], householdArtTimers = [null, null];
 
     cottage.classList.add('magic-shop-enabled');
     cottage.dataset.shopReady = 'false';
     const motionPreload = doc.createElement('img');
     motionPreload.addEventListener('load', () => { if (!destroyed) cottage.classList.add('magic-motion-ready'); });
     motionPreload.src = motionArtUrl;
+    function loadHouseholdArt(retryOnly = false) {
+      if (destroyed || (householdArtStarted && !retryOnly)) return;
+      if (!householdArtStarted) {
+        householdArtStarted = true;
+        householdArt = artUrl('assets/shop/household-care-atlas-v1.webp');
+        householdExtraArt = artUrl('assets/shop/household-tools-atlas-v1.webp');
+      }
+      [[householdArt, 'household-care-ready'], [householdExtraArt, 'household-extra-ready']].forEach(([original, name], index) => {
+        if (retryOnly && !householdArtFailed.has(index)) return;
+        clearTimeout(householdArtTimers[index]);
+        const token = ++householdArtGeneration[index], image = doc.createElement('img');
+        householdProbes[index] = image;
+        const live = () => !destroyed && token === householdArtGeneration[index];
+        image.addEventListener('load', () => { if (live() && image.naturalWidth > 0) { clearTimeout(householdArtTimers[index]); householdArtTimers[index] = null; cottage.classList.add(name); householdArtFailed.delete(index); renderHousehold(); } });
+        image.addEventListener('error', () => { if (live()) { clearTimeout(householdArtTimers[index]); householdArtTimers[index] = null; cottage.classList.remove(name); householdArtFailed.add(index); renderHousehold(); } });
+        householdArtTimers[index] = setTimeout(() => {
+          if (!live() || image.naturalWidth > 0) return;
+          // A hanging request may never emit error. Offer a fresh attempt,
+          // while a late success from this live attempt can still recover.
+          householdArtFailed.add(index); renderHousehold();
+        }, 8000);
+        const src = !retryOnly || /^(?:blob:|data:)/i.test(original) ? original : original + (original.includes('?') ? '&' : '?') + 'household_art_retry=' + Date.now() + '-' + token;
+        cottage.style.setProperty(index ? '--hh-extra-art' : '--hh-care-art', 'url("' + src.replace(/["\\\n\r]/g, '') + '")');
+        image.src = src;
+      });
+    }
     cottage.innerHTML = `
       <div class="magic-house-shell">
         <header class="magic-house-header">
@@ -181,15 +221,20 @@
         <div class="magic-house-content">
           <section class="magic-panel magic-room-panel" data-shop-panel="room" aria-label="我的巫师房间">
             <div class="magic-room-toolbar"><span id="magicShopOwnedCount">已收藏 0 / ${items.length}</span>
-              <div class="magic-room-toolbar-actions"><button id="magicRoomArrange" class="magic-button" type="button" aria-pressed="false">布置房间</button><button id="magicShopEntry" class="magic-button magic-button-primary" type="button">去商店选购 <span aria-hidden="true">→</span></button></div></div>
+              <div class="magic-room-toolbar-actions"><button id="magicHouseholdEntry" class="magic-button" type="button">小屋照料</button><button id="magicRoomArrange" class="magic-button" type="button" aria-pressed="false">布置房间</button><button id="magicShopEntry" class="magic-button magic-button-primary" type="button">去商店选购 <span aria-hidden="true">→</span></button></div></div>
             <div class="magic-arrange-guidance" id="magicRoomArrangeGuidance" hidden><p id="magicRoomArrangeHint">家具可在地板上拖动，小摆件靠近桌面或窗台会自动放稳，并随家具移动。床品和窗帘会贴合原来的床窗。松手保存，空白处仍可上下滑动。</p><p id="magicRoomPositionStatus" role="status" aria-live="polite"></p><button type="button" class="magic-button magic-button-small" id="magicRoomPositionRetry" hidden>重试保存位置</button></div>
+            <div class="hh-art-alert" id="magicHouseholdRoomArtAlert" hidden><span>照料画面暂未加载，账本与学习不受影响。</span><button type="button" id="magicHouseholdRoomArtRetry" class="magic-button magic-button-small">重载照料图片</button></div>
             <div class="magic-room-stage" id="magicRoomStage" aria-label="可点按藏品的巫师房间">
               <div class="magic-room-background" aria-hidden="true"></div>
               <div class="magic-room-objects" id="magicRoomObjects"></div>
+              <div class="magic-room-household" id="magicRoomHousehold" aria-hidden="true"><div class="hh-dust"></div><div class="hh-room-fragment hh-roof"></div><div class="hh-room-fragment hh-left-wall"></div><div class="hh-room-fragment hh-right-wall"></div><span class="hh-goblin hh-goblin-a"></span><span class="hh-goblin hh-goblin-b"></span><span class="hh-goblin hh-goblin-c"></span><span class="hh-wolf-window"><span class="hh-wolf"></span></span><div class="hh-claw-mark"></div><span class="hh-cleaning-broom"></span><span class="hh-fed-food"></span><div class="hh-sweep-vortex"></div><div class="hh-perfume-mist"></div><div class="hh-protective-light"></div><div class="hh-pet-affection"></div></div>
+              <div class="hh-foreground-magic" id="magicHouseholdForeground" aria-hidden="true"><span class="hh-perfume"></span></div>
+              <div class="hh-ward-targets" id="magicWardTargets" aria-label="门窗防狼符" hidden><button type="button" data-ward-place="window" aria-label="给窗户贴防狼符">窗符</button><button type="button" data-ward-place="door" aria-label="给门口贴防狼符">门符</button></div>
               <div class="magic-room-empty" id="magicRoomEmpty"><strong>小屋等着你的第一件藏品</strong><span>攒下古银币，挑一件喜欢的奇物。<br>买下后点「布置房间」，就能拖动摆放。</span></div>
               <p class="magic-room-hint" id="magicRoomHint" hidden>点一下藏品，看看它的小魔法</p>
             </div>
             <p class="magic-live-message" id="magicRoomMagicStatus" aria-live="polite">这里是你的房间，原来的床、木凳和窗户一直都在。</p>
+            <div class="hh-room-note" id="magicHouseholdRoomNote" hidden></div>
             <div class="magic-collection">
               <button class="magic-collection-toggle" id="magicCollectionToggle" type="button" aria-expanded="false" aria-controls="magicCollectionBody">我的藏品 <span id="magicCollectionCount">0 件</span><span class="magic-chevron" aria-hidden="true">⌄</span></button>
               <div id="magicCollectionBody" hidden>
@@ -200,7 +245,7 @@
             </div>
           </section>
           <section class="magic-panel magic-store-panel" data-shop-panel="shop" aria-label="午夜奇物铺" hidden>
-            <div class="magic-store-intro"><button id="magicShopBackRoom" class="magic-text-button" type="button">← 回房间</button><p>旧木架上，每件奇物都藏着一点小魔法。</p></div>
+            <div class="magic-store-intro"><button id="magicShopBackRoom" class="magic-text-button" type="button">← 回房间</button><p>旧木架上，每件奇物都藏着一点小魔法。</p><button id="magicShopHouseholdEntry" class="magic-button magic-button-small" type="button">维护与饲料 →</button></div>
             <nav class="magic-categories" aria-label="商品分类"><button type="button" data-shop-category="all" aria-pressed="true">全部 ${items.length} 件</button>${GROUPS.map(group => '<button type="button" data-shop-category="' + group.id + '" aria-pressed="false">' + group.name + '</button>').join('')}</nav>
             <p id="magicShopStoreStatus" class="magic-store-status" aria-live="polite">每件只收藏一次，买下就会摆进房间。</p>
             <div class="magic-product-grid" id="magicShopProducts"></div>
@@ -208,6 +253,15 @@
           <section class="magic-panel magic-detail-panel" data-shop-panel="detail" aria-label="查看一件商品" hidden>
             <button id="magicShopBackStore" class="magic-text-button" type="button">← 继续逛商店</button>
             <div id="magicShopDetail"></div>
+          </section>
+          <section class="magic-panel magic-household-panel" data-shop-panel="care" aria-label="小屋照料与物资" hidden>
+            <div class="hh-panel-intro"><button id="magicHouseholdBackRoom" class="magic-text-button" type="button">← 回房间</button><p>买好物资，亲手照料小屋。家具和伙伴永久属于你。</p></div>
+            <p id="magicHouseholdStatus" class="hh-status" role="status" aria-live="polite"></p>
+            <div class="hh-art-alert" id="magicHouseholdArtAlert" hidden><span>照料图片暂未加载，可以重试；物资与余额以账本为准。</span><button type="button" id="magicHouseholdArtRetry" class="magic-button magic-button-small">重载照料图片</button></div>
+            <div id="magicHouseholdSummary"></div><div id="magicHouseholdPets" class="hh-pets"></div>
+            <div class="hh-shelf-heading"><h3>维护与饲料</h3><span>库存不过期 · 使用才消耗</span></div>
+            <div id="magicHouseholdShelf" class="hh-shelf"></div>
+            <div class="hh-saving-note"><p>照料、物资和古银币保存在这台设备的小屋账本中。学习进度的云端同步不包含这份小屋账本。</p><button id="magicHouseholdBackup" class="magic-button magic-button-small" type="button">下载小屋备份</button><p>每周最多一次积灰和一个轮换事件，离线不补欠账。宠物由小屋精灵照看，不会离家，也不倒扣成长。</p></div>
           </section>
         </div>
         <footer class="magic-house-footer"><span>古银币来自每一次正式通过</span><span id="magicShopExitSlot"></span></footer>
@@ -242,6 +296,211 @@
     const healthy = () => ready && state.ready !== false && !state.error;
     const smallItem = item => item._index >= 12 && item._index <= 18;
     const format = number => Number(number).toLocaleString('zh-CN');
+    const householdPolicy = () => view.HanziMagicHousehold || global.HanziMagicHousehold;
+    const householdSupported = () => Boolean(householdPolicy()?.summary && typeof ledger.refreshHousehold === 'function' && typeof ledger.buySupply === 'function' && typeof ledger.useSupply === 'function');
+    const householdSupplies = () => householdPolicy()?.SUPPLIES || [];
+
+    function householdSummary() {
+      if (!householdSupported() || !state.household) return null;
+      try { return householdPolicy().summary(state.household, { owned: state.owned, today: typeof ledger.today === 'function' ? ledger.today() : undefined }); }
+      catch (_) { return null; }
+    }
+
+    function householdArtMarkup(id) {
+      const cells = { 'cat-food': [0, 0], 'bird-food': [1, 0], 'cleaning-ticket': [2, 0], 'goblin-charm': [0, 1], 'calming-perfume': [1, 1], 'repair-charm': [0, 0, true], 'wolf-ward': [0, 0, true], 'mirror-salt': [1, 0, true], 'portrait-oil': [2, 0, true] };
+      const cell = cells[id] || cells['cleaning-ticket'];
+      return '<span class="hh-supply-art' + (cell[2] ? ' hh-extra-art' : '') + '" style="--hh-col:' + cell[0] + ';--hh-row:' + cell[1] + '" aria-hidden="true"></span>';
+    }
+
+    function householdReason(reason) {
+      return ({ 'insufficient-balance': '古银币还不够，先继续探险，物资会等你。', 'insufficient-stock': '储物柜里还没有这份物资，请先购买。', 'pet-not-owned': '先在商店迎接这位小伙伴，再为它准备食物。', 'practice-required': '今天正式通过一个字后，再来喂伙伴。', 'already-fed': '今天已经照料过，不再消耗口粮；明天来还能继续成长。', 'no-event': '这个小麻烦已经解决，物资继续留在储物柜。', 'no-dust': '房间已经打扫好了，打扫券继续留在储物柜。', 'wrong-supply': '这件物资暂时用不上，先留在储物柜。', 'item-not-owned': '这件物资要等对应的藏品来到小屋后才能使用。', 'already-placed': '这处已经贴好，不会再消耗符咒。', 'invalid-target': '这处小麻烦已变化，请重新查看小屋状态后使用。' })[reason] || '这次还没有确认保存成功。请先重新读取账本核对，再试一次。';
+    }
+
+    function careProgressCopy(pet) {
+      const care = Math.max(0, Number(pet?.care) || 0);
+      if (care >= 30) return '星夜伙伴 · 已学会陪你看星星';
+      if (care >= 15) return '亲密伙伴 · 会主动靠近你';
+      if (care >= 5) return '熟悉伙伴 · 开始回应你';
+      return '初识伙伴 · 再照料 ' + (5 - care) + ' 次就更熟悉了';
+    }
+
+    function householdEventCopy(summary) {
+      const event = summary?.event;
+      if (!event) return { title: '小屋安宁', detail: '这一轮没有待处理的小麻烦。离线不会累积几周的账。' };
+      const protectedDoor = Boolean(event.ward?.door), protectedWindow = Boolean(event.ward?.window);
+      if (event.kind === 'wolf') return event.phase === 'repair' ? { title: '门窗留下了抓痕', detail: '狼人已离开，35 枚的修补咒能还原门窗。本次不会再收防护费。' } : { title: '月影中的来访预告', detail: '再过一个实际练习日，狼人就会来访。防狼咒一套25枚，包含门和全部窗户。' + (protectedDoor || protectedWindow ? '这套符咒已经启动，来访时会守护整间小屋。' : '买入后请亲手贴在门窗上。') };
+      return ({ goblin: { title: '地精把小屋弄乱了', detail: '用地精清理符20枚，请它们带着捣蛋的魔法离开。家具会回到你原先摆放的位置。' }, temper: { title: '房子正在闹脾气', detail: '安抚香水20枚一瓶。洒下香气，屋顶和墙面就会重新拼好。' }, mirror: { title: '铜镜里的影子不肯离开', detail: '用镜面盐10枚擦亮铜镜，让影子回到镜中。' }, portrait: { title: '画像的颜色偷偷跑了', detail: '用补色油15枚，帮老巫师找回原来的颜色。' } })[event.kind] || { title: '小屋有一点魔法动静', detail: '挑选对应的物资，就能把小屋恢复原样。' };
+    }
+
+    function supplyUseState(item, summary) {
+      const stock = Math.max(0, Number(summary?.stock?.[item.id]) || 0), event = summary?.event;
+      if (!summary) return { disabled: true, text: '正在读取照料账本', target: '' };
+      if (item.id === 'cat-food' || item.id === 'bird-food') {
+        const target = item.id === 'cat-food' ? 'cat' : 'bird', pet = summary.pets?.[target];
+        return { target, disabled: !pet?.owned || !pet?.canFeed || !stock, text: !pet?.owned ? '先迎接这位伙伴' : pet.fedToday ? '今天已照料' : !summary.practiceToday ? '先正式通过一个字' : !stock ? '请先买入口粮' : '喂给' + (target === 'cat' ? '巫师猫' : '金羽小鸟') };
+      }
+      if (item.id === 'cleaning-ticket') return { target: 'dust', disabled: !summary.dust || !stock, text: !summary.dust ? '房间现在很干净' : !stock ? '先买打扫券' : '施法打扫' };
+      const matching = { 'goblin-charm': 'goblin', 'calming-perfume': 'temper', 'mirror-salt': 'mirror', 'portrait-oil': 'portrait' };
+      if (item.id === 'repair-charm') return { target: event?.id || '', disabled: !(event?.kind === 'wolf' && event.phase === 'repair') || !stock, text: event?.kind === 'wolf' && event.phase === 'repair' ? stock ? '修补门窗' : '先买修补咒' : '门窗不需要修补' };
+      if (item.id === 'wolf-ward') return { target: 'door', disabled: !event || event.kind !== 'wolf' || event.phase !== 'warning' || !stock, text: event?.kind === 'wolf' && event.phase === 'warning' ? '贴在门窗' : '等待狼人预告' };
+      const usable = event && matching[item.id] === event.kind;
+      return { target: event?.id || '', disabled: !usable || !stock, text: !usable ? '暂时用不上，先存着' : !stock ? '请先买入物资' : ({ 'goblin-charm': '请走地精', 'calming-perfume': '洒香水哄小屋', 'mirror-salt': '擦亮魔镜', 'portrait-oil': '给画像补色' })[item.id] };
+    }
+
+    function renderHousehold() {
+      const supported = householdSupported(), summary = householdSummary();
+      el('magicHouseholdEntry').hidden = !supported;
+      el('magicShopHouseholdEntry').hidden = !supported;
+      el('magicHouseholdArtAlert').hidden = !supported || !householdArtFailed.size;
+      el('magicHouseholdRoomArtAlert').hidden = !supported || !householdArtFailed.size;
+      const stage = el('magicRoomStage'), overlay = el('magicRoomHousehold');
+      const event = summary?.event, copy = householdEventCopy(summary);
+      stage.classList.toggle('hh-is-dusty', Boolean(summary?.dust));
+      stage.dataset.householdEvent = event?.kind || '';
+      stage.dataset.householdPhase = event?.phase || '';
+      overlay.dataset.event = event?.kind || '';
+      overlay.dataset.phase = event?.phase || '';
+      overlay.className = 'magic-room-household' + (householdAnimation ? ' hh-animation-' + householdAnimation : '');
+      el('magicHouseholdForeground').className = 'hh-foreground-magic' + (householdAnimation ? ' hh-animation-' + householdAnimation : '');
+      const wolfWarning = event?.kind === 'wolf' && event.phase === 'warning';
+      el('magicWardTargets').hidden = !wolfWarning || arranging;
+      el('magicWardTargets').querySelectorAll('[data-ward-place]').forEach(button => {
+        const placed = Boolean(event?.ward?.[button.dataset.wardPlace]);
+        button.classList.toggle('is-posted', placed);
+        button.textContent = (button.dataset.wardPlace === 'door' ? '门' : '窗') + (placed ? '符已贴' : '口贴符');
+        button.disabled = householdBusy || !healthy() || placed;
+      });
+      const note = el('magicHouseholdRoomNote');
+      note.hidden = !summary || (!summary.dust && !event && !householdNotice?.error);
+      note.textContent = householdNotice?.error ? householdNotice.message : (summary?.dust ? '小屋积了一层灰。' : '') + (event ? copy.title + '。点“小屋照料”准备对应物资。' : '点“小屋照料”使用打扫券。');
+      if (!supported) return;
+      const notice = householdNotice;
+      el('magicHouseholdStatus').textContent = householdBusy ? '正在记入小屋账本……' : notice?.message || (householdOpening ? '正在打开照料账本……' : '先买入物资存进储物柜，使用时才消耗。每一笔费用都由你决定。');
+      el('magicHouseholdStatus').classList.toggle('is-error', Boolean(notice?.error));
+      const outcome = summary?.lastOutcome;
+      if (!householdOutcomeInitialized && summary) { lastOutcomeSeen = outcome?.id || outcome?.eventId || null; householdOutcomeInitialized = true; }
+      else if (outcome && (outcome.id || outcome.eventId) !== lastOutcomeSeen) {
+        lastOutcomeSeen = outcome.id || outcome.eventId;
+        if (outcome.effect === 'wolf-blocked') pendingHouseholdOutcome = 'wolf-blocked';
+      }
+      const lastText = outcome?.effect === 'wolf-blocked' ? '<p class="hh-outcome">上次来访已被防狼咒挡回月影。一套符已消耗，门窗完好。</p>' : '';
+      el('magicHouseholdSummary').innerHTML = '<section class="hh-event-card"><div><span class="hh-kicker">每周小屋日记</span><h3>' + escapeHtml(copy.title) + '</h3><p>' + escapeHtml(copy.detail) + '</p>' + lastText + '</div><div class="hh-dust-status"><strong>' + (summary?.dust ? '该打扫啦' : '房间整洁') + '</strong><span>' + (summary?.dust ? '打扫券15枚，施法后还原布置' : '下次维护日期：' + escapeHtml(summary?.nextDueDay || '准备中')) + '</span></div></section>';
+      el('magicHouseholdPets').innerHTML = ['cat', 'bird'].map(key => {
+        const pet = summary?.pets?.[key], name = key === 'cat' ? '巫师猫' : '金羽小鸟';
+        return '<article class="hh-pet-card" data-pet="' + key + '"><strong>' + name + '</strong><p>' + (!pet?.owned ? '还没来到小屋。去午夜奇物铺迎接它。' : '累计照料 ' + format(pet.care || 0) + ' 次 · ' + (pet.fedToday ? '今天已吃饱' : summary.practiceToday ? '今天可以喂一次' : '先完成今天的正式练习')) + '</p><span>' + (pet?.owned ? escapeHtml(careProgressCopy(pet)) : '伙伴永久拥有，不用重复购买') + '</span></article>';
+      }).join('');
+      const supplies = householdSupplies().filter(item => item.id !== 'mirror-salt' || ownedIds().has('rose-copper-mirror')).filter(item => item.id !== 'portrait-oil' || ownedIds().has('answering-portrait'));
+      el('magicHouseholdShelf').innerHTML = supplies.map(item => {
+        const use = supplyUseState(item, summary), stock = Math.max(0, Number(summary?.stock?.[item.id]) || 0);
+        const disabledBuy = householdBusy || !healthy() || balance() < item.price;
+        const useMarkup = item.id === 'wolf-ward' && wolfWarning ? ['door', 'window'].map(place => '<button type="button" class="magic-button magic-button-small" data-supply-use="wolf-ward" data-supply-target="' + place + '"' + (householdBusy || !healthy() || !stock || event.ward?.[place] ? ' disabled' : '') + '>' + (event.ward?.[place] ? '已贴' : '贴') + (place === 'door' ? '门符' : '窗符') + '</button>').join('') : '<button type="button" class="magic-button magic-button-small" data-supply-use="' + escapeHtml(item.id) + '" data-supply-target="' + escapeHtml(use.target) + '"' + (householdBusy || !healthy() || use.disabled ? ' disabled' : '') + '>' + escapeHtml(use.text) + '</button>';
+        return '<article class="hh-supply-card" data-supply-id="' + escapeHtml(item.id) + '"><div class="hh-supply-heading">' + householdArtMarkup(item.id) + '<div><h4>' + escapeHtml(item.name) + '</h4><p>' + escapeHtml(item.description) + '</p><span class="hh-stock">库存 ' + stock + ' 份</span></div></div><div class="hh-supply-actions"><button type="button" class="magic-button magic-button-primary magic-button-small" data-supply-buy="' + escapeHtml(item.id) + '"' + (disabledBuy ? ' disabled' : '') + '>买1份 · ' + format(item.price) + ' 枚</button>' + useMarkup + '</div></article>';
+      }).join('');
+      cottage.querySelectorAll('[data-supply-buy]').forEach(button => tap(button, () => householdAction('buy', button.dataset.supplyBuy)));
+      cottage.querySelectorAll('[data-supply-use]').forEach(button => tap(button, () => householdAction('use', button.dataset.supplyUse, button.dataset.supplyTarget)));
+      el('magicHouseholdBackup').disabled = householdBusy || !healthy() || typeof ledger.exportBackup !== 'function';
+    }
+
+    function playHouseholdEffect(effect, message) {
+      if (destroyed || !effect || !cottage.open) return;
+      householdAnimation = effect;
+      clearTimeout(householdAnimationTimer);
+      renderHousehold();
+      if (message) el('magicRoomMagicStatus').textContent = message;
+      const sound = ({ clean: 'unfold', goblin: 'tiptoe', temper: 'awaken', 'wolf-ward': 'unlock', 'wolf-blocked': 'portal', repair: 'kneel', mirror: 'jewel', portrait: 'delight', 'feed-cat': 'delight', 'feed-bird': 'fairy' })[effect];
+      try { view.HanziGameFeedback?.unlock?.(); if (sound) view.HanziGameFeedback?.playStoryCue?.(sound, 1); } catch (_) {}
+      if (effect === 'feed-cat' || effect === 'feed-bird') {
+        const target = el('magicRoomObjects').querySelector('[data-item-id="' + (effect === 'feed-cat' ? 'wizard-cat' : 'golden-bird') + '"]');
+        if (target) {
+          const r = target.getBoundingClientRect(), box = el('magicRoomStage').getBoundingClientRect();
+          if (box.width && box.height) { el('magicRoomHousehold').style.setProperty('--hh-pet-x', ((r.left + r.width / 2 - box.left) / box.width * 100) + '%'); el('magicRoomHousehold').style.setProperty('--hh-pet-y', ((r.top + r.height / 2 - box.top) / box.height * 100) + '%'); }
+          playMagic(target, byId.get(effect === 'feed-cat' ? 'wizard-cat' : 'golden-bird'));
+        }
+      }
+      if (effect === 'goblin' && ownedIds().has('wizard-cat')) {
+        const cat = el('magicRoomObjects').querySelector('[data-item-id="wizard-cat"]');
+        if (cat) playMagic(cat, byId.get('wizard-cat'));
+        el('magicRoomMagicStatus').textContent = (message || '地精正在离开。') + ' 巫师猫也赶来帮你盯住了这群捣蛋鬼。';
+      }
+      householdAnimationTimer = setTimeout(() => { householdAnimation = ''; if (!destroyed) renderHousehold(); }, 5200);
+    }
+
+    async function refreshHousehold() {
+      if (!householdSupported() || householdOpening || destroyed || !healthy()) return;
+      householdOpening = true;
+      const requestedView = householdViewEpoch;
+      renderHousehold();
+      try {
+        const result = await ledger.refreshHousehold();
+        if (destroyed) return;
+        householdOpening = false;
+        takeSnapshot();
+        if (result && !result.ok) householdNotice = { message: householdReason(result.reason), error: true };
+        refresh();
+        if (cottage.open && householdViewEpoch === requestedView && pendingHouseholdOutcome) { const effect = pendingHouseholdOutcome; pendingHouseholdOutcome = null; showPanel('room'); playHouseholdEffect(effect, '狼人靠近了！门窗符文连成银色结界，把它挡回月影。'); }
+      } catch (_) {
+        if (destroyed) return;
+        householdOpening = false;
+        householdNotice = { message: '照料账本暂未打开。已有家具和学习保留，可以稍后再试。', error: true };
+        renderHousehold();
+      }
+    }
+
+    async function householdAction(action, id, target) {
+      if (destroyed || householdBusy || !healthy()) return;
+      const item = householdSupplies().find(candidate => candidate.id === id);
+      if (!item) return;
+      householdBusy = true; householdNotice = null; renderHousehold();
+      const requestedView = householdViewEpoch;
+      const operationId = 'house-ui-' + Date.now() + '-' + (++operationNumber) + '-' + (view.crypto?.randomUUID?.() || Math.random().toString(36).slice(2));
+      try {
+        const result = action === 'buy' ? await ledger.buySupply(id, operationId) : await ledger.useSupply(id, target, operationId);
+        if (destroyed) return;
+        householdBusy = false; takeSnapshot(); syncHeader();
+        householdNotice = { message: result?.ok ? action === 'buy' ? item.name + '已存进物资柜。现在可以亲手使用。' : id === 'wolf-ward' ? (target === 'door' ? '门符' : '窗符') + '已贴好。这套符咒会守护整间小屋，挡住一次来访后消耗。' : item.name + '已使用，照料已记入小屋账本。' : householdReason(result?.reason), error: !result?.ok };
+        refresh();
+        if (result?.ok && action === 'use' && cottage.open && householdViewEpoch === requestedView) {
+          showPanel('room');
+          el('magicRoomStage').scrollIntoView?.({ block: 'center', behavior: 'auto' });
+          playHouseholdEffect(result.effect, householdNotice.message);
+        }
+      } catch (_) {
+        if (destroyed) return;
+        householdBusy = false; takeSnapshot(); syncHeader();
+        householdNotice = { message: '还没有确认保存成功。请重新读取账本核对；不会自动再发起购买。', error: true };
+        renderHousehold();
+      }
+    }
+
+    function openCare() {
+      if (!householdSupported()) return;
+      loadHouseholdArt();
+      refresh(); showPanel('care', '#magicHouseholdBackRoom'); void refreshHousehold();
+      if (!cottage.open && typeof cottage.showModal === 'function') cottage.showModal();
+    }
+
+    async function exportHouseholdBackup() {
+      if (householdBusy || !healthy() || typeof ledger.exportBackup !== 'function') return;
+      householdBusy = true; householdNotice = null; renderHousehold();
+      try {
+        const backup = await ledger.exportBackup();
+        if (!backup?.ledger || backup.format !== 'hanzi-magic-cottage-backup') throw new Error('incomplete-backup');
+        const blob = new (view.Blob || global.Blob)([JSON.stringify(backup, null, 2)], { type: 'application/json;charset=utf-8' });
+        if (typeof objectUrls?.createObjectURL !== 'function') throw new Error('download-unavailable');
+        const url = objectUrls.createObjectURL(blob), link = doc.createElement('a');
+        link.href = url; link.download = '魔法小屋备份_' + (typeof ledger.today === 'function' ? ledger.today() : householdPolicy()?.dayKey?.() || new Date().toISOString().slice(0, 10)) + '.json';
+        doc.body.appendChild(link); link.click(); link.remove();
+        animationTimers.push(setTimeout(() => objectUrls.revokeObjectURL(url), 1000));
+        householdBusy = false; householdNotice = { message: '小屋备份已交给浏览器下载，请保留这份文件。学习存档仍由原来的同步功能保存。', error: false }; renderHousehold();
+      } catch (_) {
+        if (destroyed) return;
+        householdBusy = false; householdNotice = { message: '这次没有成功下载小屋备份。请保留当前页面，重新读取账本后再试。', error: true }; renderHousehold();
+      }
+    }
+
+    function retryHouseholdArt() {
+      loadHouseholdArt(true);
+    }
 
     function artStyle(item) {
       const art = item.art || {};
@@ -267,6 +526,7 @@
       if (interactive && item._effect === 'trunk') parts = '<span class="magic-item-part magic-trunk-lid-art" style="' + style + '" aria-hidden="true"></span>';
       if (interactive && item._effect === 'bird') parts = '<span class="magic-item-part magic-bird-flight-art" style="' + motionStyle(0, 2) + '" aria-hidden="true"></span>';
       if (interactive && item._effect === 'cat') parts = '<span class="magic-item-part magic-cat-stretch-art" style="' + motionStyle(1, 2) + '" aria-hidden="true"></span>';
+      if (interactive && ['cat', 'bird'].includes(item._effect)) parts += '<span class="hh-pet-growth-sky" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="m12 61 21-31 23 14 28-25m-51 11 8 45 15-31 26 30" fill="none" stroke="#cfd8f3" stroke-width=".8"/><g fill="#fff0bf"><circle cx="12" cy="61" r="1.8"/><circle cx="33" cy="30" r="2"/><circle cx="56" cy="44" r="1.6"/><circle cx="84" cy="19" r="2.1"/><circle cx="41" cy="75" r="1.4"/><circle cx="82" cy="74" r="1.6"/></g></svg></span>';
       return '<span class="magic-item-art" style="' + style + '" aria-hidden="true"></span>' +
         (interactive ? magicMarkup(item._effect) + parts : '');
     }
@@ -301,9 +561,17 @@
     function playMagic(target, item) {
       if (!target || !item) return;
       target.classList.remove('is-playing');
+      target.classList.remove('hh-growth-familiar', 'hh-growth-close', 'hh-growth-stars');
       // Restart even if the child taps an item twice in succession.
       void target.offsetWidth;
       target.classList.add('is-playing');
+      const pet = ['cat', 'bird'].includes(item._effect) ? householdSummary()?.pets?.[item._effect] : null;
+      const level = pet?.owned ? Math.max(0, Math.min(3, Number(pet.level) || 0)) : 0;
+      if (pet) target.dataset.careLevel = String(level);
+      if (level > 0 && !arranging) {
+        target.classList.add(level >= 3 ? 'hh-growth-stars' : level >= 2 ? 'hh-growth-close' : 'hh-growth-familiar');
+        animationTimers.push(setTimeout(() => target.classList.remove('hh-growth-familiar', 'hh-growth-close', 'hh-growth-stars'), 4800));
+      }
       target.dataset.magicPlayed = String(Date.now());
       el('magicRoomMagicStatus').textContent = item.name + '：' + (item.magic || item.description || '小魔法在柔光中醒来。');
       const message = cottage.querySelector('#magicDetailMagicStatus');
@@ -344,7 +612,8 @@
       const bounds = art ? [0,0,512,512] : HIT_BOUNDS[item._index] || [0,0,512,512];
       const hitStyle = ';--hit-x:' + (bounds[0] + bounds[2]) / 1024 * 100 + '%;--hit-y:' + (bounds[1] + bounds[3]) / 1024 * 100 +
         '%;--hit-w:' + (bounds[2] - bounds[0]) / 512 * 100 + '%;--hit-h:' + (bounds[3] - bounds[1]) / 512 * 100 + '%';
-      return '<button type="button" class="magic-room-item magic-room-' + item._effect + (roomArt(item) ? ' has-room-fit-art' : '') + (arranging && inspected === String(item.id) ? ' is-selected' : '') + '" data-item-id="' + escapeHtml(item.id) + '" data-effect="' + item._effect + '"' +
+      const careLevel = ['cat', 'bird'].includes(item._effect) ? Number(householdSummary()?.pets?.[item._effect]?.level) || 0 : null;
+      return '<button type="button" class="magic-room-item magic-room-' + item._effect + (roomArt(item) ? ' has-room-fit-art' : '') + (arranging && inspected === String(item.id) ? ' is-selected' : '') + '" data-item-id="' + escapeHtml(item.id) + '" data-effect="' + item._effect + '"' + (careLevel !== null ? ' data-care-level="' + careLevel + '"' : '') +
         (place ? ' data-display-place="' + place + '"' : '') +
         (saved ? ' data-room-saved-x="' + saved.x + '" data-room-saved-y="' + saved.y + '"' : '') +
         ' data-room-x="' + position[0] / 100 + '" data-room-y="' + position[1] / 100 + '" data-room-support="' + position[5] + '" data-room-contact-y="' + (position[1] + (contact[1] - .5) * position[4]) / 100 + '" aria-label="' + escapeHtml(item.name) + (arranging ? '，按住拖动摆放，也可用方向键微调' : '，点按施展魔法') + '" style="--room-x:' + position[0] + ';--room-y:' + position[1] + ';--room-w:' + position[2] + ';--room-h:' + position[4] + ';--room-z:' + position[3] + ';--contact-x:' + contact[0] * 100 + '%;--contact-y:' + contact[1] * 100 + '%;--contact-w:' + contact[2] * 100 + '%' + hitStyle + (art?.clip ? ';--room-fit-clip:' + art.clip : '') + '">' +
@@ -613,6 +882,8 @@
         el('magicRoomInspector').scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
       }));
       renderInspector();
+      renderedRoomSignature = JSON.stringify([state.owned, state.roomPositions, state.displayPlaces, state.household?.pets]);
+      renderHousehold();
     }
 
     function renderInspector() {
@@ -746,6 +1017,7 @@
 
     function showPanel(next, focusSelector) {
       if (buying && next !== panel) return;
+      if (next !== panel) householdViewEpoch++;
       if (next !== 'room' && arranging) setArranging(false);
       panel = next;
       cottage.dataset.shopPanel = next;
@@ -754,6 +1026,11 @@
       el('magicShopEyebrow').textContent = next === 'room' ? '旅途中的归处' : '为你的小屋挑一件奇物';
       if (next === 'room') renderRoom();
       if (next === 'shop') renderStore();
+      if (next === 'care') renderHousehold();
+      if (next === 'care') {
+        el('herbCottageName').textContent = '小屋照料';
+        el('magicShopEyebrow').textContent = '喂养伙伴 · 打理魔法小屋';
+      }
       const content = cottage.querySelector('.magic-house-content');
       if (content) content.scrollTop = 0;
       if (focusSelector) {
@@ -772,9 +1049,11 @@
     }
 
     function openRoom() {
+      if (householdSupported()) loadHouseholdArt();
       refresh();
       showPanel('room', '#magicShopEntry');
       if (!cottage.open && typeof cottage.showModal === 'function') cottage.showModal();
+      if (cottage.open) void refreshHousehold();
     }
 
     function openShop() {
@@ -787,7 +1066,11 @@
       if (destroyed) return;
       takeSnapshot(snapshot);
       syncHeader();
-      renderRoom();
+      const afterRoom = JSON.stringify([state.owned, state.roomPositions, state.displayPlaces, state.household?.pets]);
+      // Reading an unchanged ledger must not replace a pet the child just
+      // tapped, discard an in-progress magic animation, or reset a drag target.
+      if (renderedRoomSignature !== afterRoom) renderRoom();
+      else renderHousehold();
       renderStore();
       if (selected && panel === 'detail') renderDetail();
     }
@@ -802,6 +1085,17 @@
     }
 
     tap(el('magicShopEntry'), openShop);
+    tap(el('magicHouseholdEntry'), openCare);
+    tap(el('magicShopHouseholdEntry'), openCare);
+    tap(el('magicHouseholdBackRoom'), openRoom);
+    tap(el('magicHouseholdBackup'), exportHouseholdBackup);
+    tap(el('magicHouseholdArtRetry'), retryHouseholdArt);
+    tap(el('magicHouseholdRoomArtRetry'), retryHouseholdArt);
+    el('magicWardTargets').querySelectorAll('[data-ward-place]').forEach(button => tap(button, () => {
+      const summary = householdSummary();
+      if (!Number(summary?.stock?.['wolf-ward'])) { householdNotice = { message: '先买一套防狼咒，25枚就包含门和全部窗户。', error: false }; openCare(); return; }
+      return householdAction('use', 'wolf-ward', button.dataset.wardPlace);
+    }));
     tap(el('magicRoomArrange'), () => setArranging(!arranging));
     tap(el('magicRoomPositionRetry'), async () => {
       if (!failedRoomMove || placing || recovering) return;
@@ -834,7 +1128,9 @@
         recovering = false;
         takeSnapshot(snapshot);
         detailNotice = { message: healthy() ? '账本已重新读取。看看余额，再确认是否兑换这件奇物。' : '账本还没有恢复。可以继续探险，稍后再来重新读取。', error: !healthy() };
+        householdNotice = { message: healthy() ? '小屋账本已重新读取。核对库存后，可以继续照料。' : '小屋账本还没有恢复，先保留当前页面。', error: !healthy() };
         refresh();
+        void refreshHousehold();
       } catch (_) {
         if (destroyed) return;
         recovering = false;
@@ -852,7 +1148,12 @@
       renderStore();
     }));
     cottage.addEventListener('cancel', onCancel);
-    const onRoomClose = () => setArranging(false);
+    const onRoomClose = () => {
+      householdViewEpoch++;
+      setArranging(false);
+      if (householdAnimation) { try { view.HanziGameFeedback?.stopStoryAudio?.(); } catch (_) {} }
+      clearTimeout(householdAnimationTimer); householdAnimation = ''; renderHousehold();
+    };
     const onRoomResize = () => { if (dragging) cancelRoomDrag(); };
     const onRoomTouchMove = event => {
       // The main writing page blocks document-wide touchmove. A native scroll
@@ -871,6 +1172,7 @@
       ready = true;
       cottage.dataset.shopReady = 'true';
       refresh(snapshot);
+      if (cottage.open) void refreshHousehold();
     }).catch(() => {
       if (destroyed) return;
       ready = true;
@@ -880,10 +1182,13 @@
     });
 
     return {
-      openRoom, openShop, refresh,
+      openRoom, openShop, openCare, refresh,
       getPanel: () => panel,
       destroy() {
         destroyed = true;
+        clearTimeout(householdAnimationTimer);
+        householdArtTimers.forEach(timer => clearTimeout(timer));
+        householdProbes.forEach(image => { image.removeAttribute('src'); });
         animationTimers.forEach(timer => clearTimeout(timer));
         animationTimers = [];
         if (typeof unsubscribe === 'function') unsubscribe();
