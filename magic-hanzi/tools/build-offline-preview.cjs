@@ -93,7 +93,7 @@ const assets = [
   'assets/story/seed-sand-rose-arrival-v1.webp',
   'assets/story/fairy-found-v1.wav',
   'assets/story/sky-summon-eagle-cry-v2.wav',
-  'assets/story/mermaid-arrival-v1.wav',
+  'assets/story/mermaid-arrival-v2.wav',
   'assets/mountain-journey/forest-trail.webp',
   'assets/mountain-journey/gate-frame.webp',
   'assets/mountain-journey/gate-doors.webp',

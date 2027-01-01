@@ -28,7 +28,7 @@
   let eagleDecodeContext = null;
   let eagleEpoch = 0;
   const mermaidVoices = new Set();
-  const MERMAID_ARRIVAL_ASSET = 'assets/story/mermaid-arrival-v1.wav';
+  const MERMAID_ARRIVAL_ASSET = 'assets/story/mermaid-arrival-v2.wav';
   const MERMAID_ARRIVAL_MS = 6500;
   let mermaidBytesPromise = null;
   let mermaidBuffer = null;

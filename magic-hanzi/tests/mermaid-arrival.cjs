@@ -30,7 +30,7 @@ function wavSeconds(wav){
 async function run({checkAsset=true}={}){
  const cold=environment(),coldTrack=cold.api.createStoryAudio();coldTrack.render('sea',0,false);await flush();
  assert.equal(cold.contexts.length,0,'Visiting sea only fetches bytes, never creates an audio context');
- assert.equal(cold.assetFetches.length,1);assert.match(cold.assetFetches[0],/mermaid-arrival-v1\.wav$/);
+ assert.equal(cold.assetFetches.length,1);assert.match(cold.assetFetches[0],/mermaid-arrival-v2\.wav$/);
  await cold.api.unlock();coldTrack.render('sea',0,false);await flush();coldTrack.render('sea',1,false);await flush();
  assert.equal(cold.contexts.length,1);assert.equal(cold.assetFetches.length,1);assert.equal(cold.decodes.length,1,'Reuse decoded audio in the shared grading context');
  const e=await ready();e.api.playCorrect();const grading=e.oscillators.slice();
@@ -82,9 +82,9 @@ async function run({checkAsset=true}={}){
  const locked=environment();assert.equal(locked.api.playStoryCue('mermaid',10),0);assert.equal(locked.contexts.length,0);
  const silent=await ready({audio:false});complete(silent);await flush();assert.equal(sources(silent).length,0);
  if(checkAsset){
-  const asset=fs.readFileSync(path.join(__dirname,'../assets/story/mermaid-arrival-v1.wav'));
+  const asset=fs.readFileSync(path.join(__dirname,'../assets/story/mermaid-arrival-v2.wav'));
   const duration=wavSeconds(asset);assert.ok(duration>=4&&duration<=6.2,'Bundled arrival remains a short four-to-six-second cue');
-  const offline=fs.readFileSync(path.join(__dirname,'../tools/build-offline-preview.cjs'),'utf8');assert.match(offline,/'assets\/story\/mermaid-arrival-v1\.wav'/);
+  const offline=fs.readFileSync(path.join(__dirname,'../tools/build-offline-preview.cjs'),'utf8');assert.match(offline,/'assets\/story\/mermaid-arrival-v2\.wav'/);
  }
  console.log('Mermaid arrival: bundled finite cue, shared context, preload/decode, one-shot finale, silent restore, bounded late load, exit/reset/mute/hidden cancellation and optional-failure safety passed.');
 }

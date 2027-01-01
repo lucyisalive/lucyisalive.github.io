@@ -1,0 +1,26 @@
+{
+  "title": "人鱼游来：俏皮幽暗器乐版",
+  "kind": "original instrumental event cue",
+  "generator": "Sound",
+  "date": "2027-01-01",
+  "revision": "More lively, darker and mischievous, as requested by the user.",
+  "durationSeconds": 6.0,
+  "brief": "灵巧跳跃的6/8节奏，约114 BPM；低音单簧管、拨弦大提琴、弱奏竖琴、水晶钟琴和低弦暗色；小调、神秘俏皮的深海召唤感。保持短器乐形式。",
+  "reference": "No reference music, movie soundtrack, recording, score or melody was supplied.",
+  "edits": {
+    "gainDb": -2.5,
+    "fadeInSeconds": 0.02,
+    "fadeOutSeconds": 0.2,
+    "durationPreserved": true
+  },
+  "file": "mermaid-arrival-v2.wav",
+  "sha256": "beddbba46f7f8e294c15d5e88a98fb7bbb4868997376d3a216dcb310a7aef788",
+  "sourceOriginalSha256": "bb7c18ad09f68d7800142a81a7817670210da0957a219fc9503af0d9348b6a3f",
+  "audioSpec": {
+    "durationSeconds": 6.0,
+    "sampleRate": 48000,
+    "channels": 2,
+    "sampleWidth": 2
+  },
+  "review": "Decoding, duration, levels and real browser audio output verified separately; subjective listening is unavailable in this execution environment."
+}
