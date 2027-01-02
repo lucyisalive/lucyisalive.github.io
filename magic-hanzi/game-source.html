@@ -2,7 +2,7 @@
 <html lang="zh">
 <head>
 <meta charset="UTF-8">
-<meta name="game-version" content="2027.01.02.1">
+<meta name="game-version" content="2027.01.02.2">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>魔法闯关汉字游戏</title>
 <link rel="stylesheet" href="game-feedback.css?v=2026.11.02.4">
@@ -496,6 +496,7 @@
 <link rel="stylesheet" href="castle-secrets-story.css">
 <link rel="stylesheet" href="sky-summons-story.css">
 <link rel="stylesheet" href="magic-shop.css">
+<link rel="stylesheet" href="cottage-care-effects-v2.css">
 </head>
 <body>
 <div class="startup-notice" id="startupNotice" role="status">正在准备汉字，马上就能开始…</div>
@@ -755,7 +756,7 @@
         </details>
       </div>
     </section>
-    <p class="hint-text" id="gameVersion">版本 2027.01.02.1</p>
+    <p class="hint-text" id="gameVersion">版本 2027.01.02.2</p>
   </div>
 </div>
 
@@ -801,6 +802,7 @@
 <script src="magic-shop-catalog.js"></script>
 <script src="magic-household.js"></script>
 <script src="magic-shop-ledger.js"></script>
+<script src="cottage-care-effects-v2.js"></script>
 <script src="magic-shop.js"></script>
 <script src="scene-art-loader.js"></script>
 <script src="herbalist-room.js"></script>
@@ -869,7 +871,7 @@ function defaultBank(){
 const BANK_VERSION = 5;
 const ROUND_GOAL = 20;
 let activeRoundGoal = ROUND_GOAL;
-const GAME_VERSION = '2027.01.02.1';
+const GAME_VERSION = '2027.01.02.2';
 
 let state = {
   bank: defaultBank(),

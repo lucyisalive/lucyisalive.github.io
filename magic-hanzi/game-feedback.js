@@ -36,6 +36,19 @@
   let mermaidDecodePromise = null;
   let mermaidDecodeContext = null;
   let mermaidEpoch = 0;
+  // Cottage foley is finite and shares the existing grading audio context.
+  const HOUSEHOLD_AUDIO = Object.freeze({
+    'cat-hungry': Object.freeze({asset:'assets/shop/cottage-cat-hungry-v2.wav',seconds:1.8,gain:1}),
+    'cat-eat': Object.freeze({asset:'assets/shop/cottage-cat-eat-v2.wav',seconds:2.05,gain:.9}),
+    'cat-content': Object.freeze({asset:'assets/shop/cottage-cat-content-v2.wav',seconds:1.35,gain:1.1}),
+    sweep: Object.freeze({asset:'assets/shop/cottage-sweep-v2.wav',seconds:2.6,gain:.85}),
+    'sprites-mischief': Object.freeze({asset:'assets/shop/cottage-sprites-mischief-v2.wav',seconds:2.6,gain:.8}),
+    'wood-grumble': Object.freeze({asset:'assets/shop/cottage-wood-grumble-v2.wav',seconds:2.8,gain:.9}),
+    'perfume-spray': Object.freeze({asset:'assets/shop/cottage-perfume-spray-v2.wav',seconds:2.5,gain:.8}),
+    'ward-hit': Object.freeze({asset:'assets/shop/cottage-ward-hit-v2.wav',seconds:1.8,gain:.95})
+  });
+  const householdClips = new Map(), householdVoices = new Set(), householdKeys = new Set();
+  let householdEpoch = 0;
   let context = null;
   let master = null;
   let resuming = null;
@@ -75,6 +88,7 @@
   function stopStoryAudio() {
     storyTimers.forEach(cancelTimer); storyTimers.clear();
     stopMermaidArrival();
+    stopHouseholdAudio();
     storyVoices.forEach(function (voice) {
       try {
         const now = context ? context.currentTime : 0;
@@ -778,6 +792,96 @@
     return MERMAID_ARRIVAL_MS;
   }
 
+  function prepareHouseholdClip(kind, options) {
+    const spec = Object.prototype.hasOwnProperty.call(HOUSEHOLD_AUDIO, kind) ? HOUSEHOLD_AUDIO[kind] : null;
+    if (!spec) return Promise.resolve(false);
+    let clip = householdClips.get(spec.asset);
+    if (!clip) { clip = {}; householdClips.set(spec.asset, clip); }
+    if (!clip.bytesPromise) {
+      // The independent offline preview may supply embedded copies of these
+      // same eight recordings. The live game uses the bundled asset by default.
+      if (typeof options?.resolveAsset === 'function') {
+        try { const source = options.resolveAsset(spec.asset); if (typeof source === 'string' && source) clip.source = source; } catch (_) {}
+      }
+      if (typeof window.fetch !== 'function') return Promise.resolve(false);
+      clip.bytesPromise = Promise.resolve().then(function () { return window.fetch(clip.source || spec.asset); })
+        .then(function (response) { if (!response.ok) throw new Error('Optional cottage foley unavailable'); return response.arrayBuffer(); })
+        .catch(function () { clip.bytesPromise = null; return null; });
+    }
+    const audio = context;
+    return clip.bytesPromise.then(function (bytes) {
+      // Preloading never creates a context. The next real gesture can decode
+      // cached bytes in the same context used by grading feedback.
+      if (!bytes || !audio || audio !== context || audio.state === 'closed') return false;
+      if (clip.buffer && clip.bufferContext === audio) return true;
+      if (clip.decodePromise && clip.decodeContext === audio) return clip.decodePromise;
+      clip.decodeContext = audio;
+      clip.decodePromise = new Promise(function (resolve, reject) {
+        try { const decoding = audio.decodeAudioData(bytes.slice(0), resolve, reject); decoding?.then?.(resolve, reject); }
+        catch (error) { reject(error); }
+      }).then(function (buffer) {
+        if (audio !== context || audio.state === 'closed') return false;
+        clip.buffer = buffer; clip.bufferContext = audio; return true;
+      }).catch(function () { return false; }).finally(function () {
+        if (clip.decodeContext === audio) clip.decodePromise = null;
+      });
+      return clip.decodePromise;
+    });
+  }
+
+  function preloadHouseholdAudio(kinds, options) {
+    const selected = Array.isArray(kinds) ? kinds : Object.keys(HOUSEHOLD_AUDIO);
+    return Promise.all([...new Set(selected)].filter(kind => Object.prototype.hasOwnProperty.call(HOUSEHOLD_AUDIO, kind)).map(kind => prepareHouseholdClip(kind, options)));
+  }
+
+  function stopHouseholdAudio() {
+    householdEpoch++; householdKeys.clear();
+    householdVoices.forEach(function (voice) {
+      try {
+        const now = context ? context.currentTime : 0;
+        voice.gain.gain.cancelScheduledValues(now);
+        voice.gain.gain.setValueAtTime(voice.gain.gain.value, now);
+        voice.gain.gain.linearRampToValueAtTime(0.0001, now + 0.012);
+        voice.oscillator.stop(now + 0.015);
+      } catch (_) {}
+      voices.delete(voice);
+    });
+    householdVoices.clear();
+  }
+
+  function playHouseholdCue(kind, options) {
+    const spec = Object.prototype.hasOwnProperty.call(HOUSEHOLD_AUDIO, kind) ? HOUSEHOLD_AUDIO[kind] : null;
+    if (!spec || muted || document.hidden || !context || context.state === 'closed') return 0;
+    const key = options?.onceKey == null ? null : String(options.onceKey);
+    if (key && householdKeys.has(key)) return 0;
+    if (key) householdKeys.add(key);
+    const ticket = householdEpoch, audio = context, requestedAt = audioClock();
+    function playReady() {
+      const clip = householdClips.get(spec.asset);
+      if (ticket !== householdEpoch || audio !== context || audioClock() - requestedAt > RESULT_SOUND_WAIT_MS ||
+          !clip?.buffer || clip.bufferContext !== context || muted || document.hidden) return;
+      const base = startSound(true); if (base == null) return;
+      const duration = Math.min(spec.seconds, clip.buffer.duration); if (!(duration > 0)) return;
+      let source = null, gain = null;
+      try {
+        source = context.createBufferSource(); source.buffer = clip.buffer;
+        gain = context.createGain(); const start = base + .012;
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.linearRampToValueAtTime(spec.gain, start + Math.min(.02, duration / 4));
+        gain.gain.setValueAtTime(spec.gain, start + Math.max(duration / 2, duration - .06));
+        gain.gain.linearRampToValueAtTime(0.0001, start + duration);
+        source.connect(gain); gain.connect(master);
+        const voice = {oscillator:source,gain}; voices.add(voice); householdVoices.add(voice);
+        source.onended = function () { voices.delete(voice); householdVoices.delete(voice); try { source.disconnect(); gain.disconnect(); } catch (_) {} };
+        source.start(start); source.stop(start + duration + .015);
+      } catch (_) { try { source?.disconnect(); gain?.disconnect(); } catch (_) {} }
+    }
+    const clip = householdClips.get(spec.asset), requestReady = function () { playResultSound(playReady, true); };
+    if (clip?.buffer && clip.bufferContext === context) requestReady();
+    else void prepareHouseholdClip(kind).then(requestReady).catch(function () {});
+    return Math.ceil(spec.seconds * 1000);
+  }
+
   function targetRect() {
     const ids = ['writeTile', 'writeSlot', 'doorpanel'];
     for (let i = 0; i < ids.length; i++) {
@@ -927,6 +1031,10 @@
     createStoryAudio: createStoryAudio,
     playStoryCue: playStoryCue,
     stopStoryAudio: stopStoryAudio,
+    preloadHouseholdAudio: preloadHouseholdAudio,
+    playHouseholdCue: playHouseholdCue,
+    stopHouseholdAudio: stopHouseholdAudio,
+    householdAudioCatalog: HOUSEHOLD_AUDIO,
     storyAudioCatalog: STORY_AUDIO,
     unlock: unlock,
     playCorrect: playCorrect,

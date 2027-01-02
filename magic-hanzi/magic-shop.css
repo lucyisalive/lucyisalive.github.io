@@ -241,6 +241,45 @@
 .magic-room-stage { position: relative; width: min(100%,490px,max(280px,calc(75dvh - 247.5px))); aspect-ratio: 1086/1448; margin: 0 auto; overflow: hidden; isolation: isolate; background: #62442a; box-shadow: 0 0 22px #0006; }
 .magic-room-background { position: absolute; inset: 0; z-index: 0; background: #62442a url("assets/herbalist/cottage.webp") center/100% 100% no-repeat; }
 .magic-room-background::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#1b112211, transparent 60%, #17101b22); pointer-events: none; }
+.cottage-v2-ready .magic-room-background { background-image: var(--cottage-room-art); }
+.cottage-v2-ready .magic-room-background::after { background: linear-gradient(#1b11220a,transparent 67%,#17101b16); }
+.cottage-v2-ready .magic-room-hint { display: none; }
+.cottage-effects-paused .magic-room-household *,
+.cottage-effects-paused .magic-room-background,
+.cottage-effects-paused .magic-room-item,
+.cottage-effects-paused .magic-room-item * { animation-play-state: paused!important; }
+.cottage-v2-ready .magic-room-curtains { z-index: 78; }
+.cottage-v2-ready .hh-room-fragment { background-image: var(--cottage-room-art); }
+.cottage-v2-ready .hh-roof { clip-path: polygon(2.8% 13.4%,97.2% 13.4%,96.5% 16.5%,3.1% 16.7%); transform-origin: 50% 15%; }
+.cottage-v2-ready .hh-left-wall { clip-path: polygon(.8% 16.7%,5% 17%,5% 58.7%,1.8% 59.5%); transform-origin: 3% 42%; }
+.cottage-v2-ready .hh-right-wall { clip-path: polygon(93.4% 16.9%,97% 16.7%,97.3% 59%,93.8% 59%); transform-origin: 95% 42%; }
+/* The visitor stays beyond the two panes. The original painted centre stile
+   and crossbar are restored above it, so no paw can pass through the glass. */
+.hh-door-wood,.hh-small-window-shield { display: none; }
+.cottage-v2-ready .hh-wolf-window { left:32.9%;top:20.25%;width:36.8%;height:35.3%;clip-path:polygon(0 100%,0 18%,2% 13%,8% 8%,19% 3%,34% .5%,50% 0,66% .5%,81% 3%,92% 8%,98% 13%,100% 18%,100% 100%); }
+.cottage-v2-ready .hh-wolf { left:13%;top:15%;width:80%;height:96%;transform-origin:50% 95%;filter:brightness(.69) saturate(.62) drop-shadow(0 5px 4px #10132188); }
+.cottage-v2-ready.cottage-werewolf-full-ready .hh-wolf { left:0%;top:0%;width:100%;height:100%;background-image:var(--cottage-werewolf-art);background-size:contain;background-position:50% 100%; }
+.cottage-v2-ready .hh-window-shield { border-radius:38% 38% 1% 1%;border-color:#c5e2f07a;box-shadow:inset 0 0 18px #b6e5ff5c;background:radial-gradient(ellipse at 64% 52%,#c5e8ff2a,transparent 47%),linear-gradient(120deg,transparent 34%,#c8e5f419 35%,transparent 38% 58%,#c8e5f41c 59%,transparent 62%); }
+.cottage-v2-ready .hh-door-wood { display:block;position:absolute;inset:0;z-index:3;background:var(--cottage-room-art) 50% 50%/100% 100% no-repeat; }
+.cottage-v2-ready .hh-door-centre { clip-path:polygon(49.3% 20%,53.4% 20%,53.4% 58.5%,49.3% 58.5%); }
+.cottage-v2-ready .hh-door-crossbar { clip-path:polygon(32.85% 49.9%,69.8% 49.9%,69.8% 50.55%,32.85% 50.55%); }
+.cottage-v2-ready .hh-small-window-shield { display:block;position:absolute;left:10.1%;top:23.4%;width:10.8%;height:13%;z-index:2;opacity:0;border-radius:47% 47% 1% 1%;background:linear-gradient(120deg,#b3ddf811,transparent 50%,#c0ddff22);box-shadow:inset 0 0 10px #c1e7ff9c; }
+.cottage-v2-ready [data-warded="true"] .hh-small-window-shield { opacity:.65;animation:hh-ward-breathe 4s ease-in-out infinite; }
+.cottage-v2-ready .hh-ward-seal { z-index:5; }
+.cottage-v2-ready .hh-ward-seal-window { left:20%;top:33%;width:5.8%;rotate:-7deg; }
+.cottage-v2-ready .hh-ward-seal-door { left:54.1%;top:39%;width:7.5%;rotate:4deg; }
+.cottage-v2-ready .hh-ward-targets button { left:9%;top:39%; }
+.cottage-v2-ready .hh-ward-targets [data-ward-place="door"] { left:48%;top:59.2%; }
+.cottage-v2-ready .hh-claw-mark { left:36%;top:39%;width:12%;height:12%;rotate:5deg; }
+.cottage-v2-ready .hh-protective-light { inset:19.7% 29.5% 43.5% 32.5%;border-radius:40% 40% 2% 2%;box-shadow:inset 0 0 18px #aacbea44,0 0 18px #c6deff55; }
+.cottage-v2-ready:is(.household-werewolf-ready,.cottage-werewolf-full-ready) [data-event="wolf"][data-phase="warning"] .hh-wolf { animation:hh-v2-wolf-patrol 9.6s ease-in-out infinite; }
+.cottage-v2-ready:is(.household-werewolf-ready,.cottage-werewolf-full-ready) .hh-animation-wolf-blocked .hh-wolf { animation:hh-v2-wolf-blocked 10s ease-in-out both; }
+@keyframes hh-v2-wolf-patrol { 0%,100%{translate:-23% 5%;scale:.82;opacity:.93} 20%{translate:-14% 3%;scale:.85;opacity:1} 47%{translate:8% 0;scale:.94} 63%{translate:14% 1%;scale:.91} 80%{translate:2% 4%;scale:.84} }
+@keyframes hh-v2-wolf-blocked { 0%{opacity:0;translate:-42% 7%;scale:.76} 12%{opacity:1;translate:-15% 3%;scale:.87} 21%{opacity:1;translate:1% 0;scale:.98} 24%{translate:3% 0;scale:1} 28%{translate:-10% 3%;scale:.91} 38%{translate:-5% 2%;scale:.94} 43%{translate:3% 0;scale:1} 47%{translate:-13% 3%;scale:.9} 59%{translate:-16% 6%;scale:.86;opacity:.96} 76%{translate:-38% 9%;scale:.68;opacity:.9} 100%{translate:-94% 10%;scale:.51;opacity:0} }
+@media(prefers-reduced-motion:reduce) {
+  .cottage-v2-ready:is(.household-werewolf-ready,.cottage-werewolf-full-ready) [data-event="wolf"][data-phase="warning"] .hh-wolf,
+  .cottage-v2-ready:is(.household-werewolf-ready,.cottage-werewolf-full-ready) .hh-animation-wolf-blocked .hh-wolf { animation:none;opacity:.9; }
+}
 .magic-room-objects { position: absolute; inset: 0; }
 .magic-room-item { position: absolute; left: calc(var(--room-x)*1%); top: calc(var(--room-y)*1%); width: calc(var(--room-w)*1%); height: calc(var(--room-h)*1%); min-height: 0; z-index: var(--room-z, 30); transform: translate(-50%, -50%); padding: 0; border: 0; border-radius: 20%; color: #ffe7ad; background: transparent; pointer-events: none; }
 /* The touch target can be generous without enlarging the painted furniture. */

@@ -3,7 +3,7 @@
 <html lang="zh">
 <head>
 <meta charset="UTF-8">
-<meta name="game-version" content="2027.01.02.1">
+<meta name="game-version" content="2027.01.02.2">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>魔法闯关汉字游戏</title>
 <style data-source="game-feedback.css">
@@ -5808,6 +5808,45 @@ body[data-herb-mode="playing"].herb-writing .seed-grain-action { display: none !
 .magic-room-stage { position: relative; width: min(100%,490px,max(280px,calc(75dvh - 247.5px))); aspect-ratio: 1086/1448; margin: 0 auto; overflow: hidden; isolation: isolate; background: #62442a; box-shadow: 0 0 22px #0006; }
 .magic-room-background { position: absolute; inset: 0; z-index: 0; background: #62442a url("assets/herbalist/cottage.webp") center/100% 100% no-repeat; }
 .magic-room-background::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#1b112211, transparent 60%, #17101b22); pointer-events: none; }
+.cottage-v2-ready .magic-room-background { background-image: var(--cottage-room-art); }
+.cottage-v2-ready .magic-room-background::after { background: linear-gradient(#1b11220a,transparent 67%,#17101b16); }
+.cottage-v2-ready .magic-room-hint { display: none; }
+.cottage-effects-paused .magic-room-household *,
+.cottage-effects-paused .magic-room-background,
+.cottage-effects-paused .magic-room-item,
+.cottage-effects-paused .magic-room-item * { animation-play-state: paused!important; }
+.cottage-v2-ready .magic-room-curtains { z-index: 78; }
+.cottage-v2-ready .hh-room-fragment { background-image: var(--cottage-room-art); }
+.cottage-v2-ready .hh-roof { clip-path: polygon(2.8% 13.4%,97.2% 13.4%,96.5% 16.5%,3.1% 16.7%); transform-origin: 50% 15%; }
+.cottage-v2-ready .hh-left-wall { clip-path: polygon(.8% 16.7%,5% 17%,5% 58.7%,1.8% 59.5%); transform-origin: 3% 42%; }
+.cottage-v2-ready .hh-right-wall { clip-path: polygon(93.4% 16.9%,97% 16.7%,97.3% 59%,93.8% 59%); transform-origin: 95% 42%; }
+/* The visitor stays beyond the two panes. The original painted centre stile
+   and crossbar are restored above it, so no paw can pass through the glass. */
+.hh-door-wood,.hh-small-window-shield { display: none; }
+.cottage-v2-ready .hh-wolf-window { left:32.9%;top:20.25%;width:36.8%;height:35.3%;clip-path:polygon(0 100%,0 18%,2% 13%,8% 8%,19% 3%,34% .5%,50% 0,66% .5%,81% 3%,92% 8%,98% 13%,100% 18%,100% 100%); }
+.cottage-v2-ready .hh-wolf { left:13%;top:15%;width:80%;height:96%;transform-origin:50% 95%;filter:brightness(.69) saturate(.62) drop-shadow(0 5px 4px #10132188); }
+.cottage-v2-ready.cottage-werewolf-full-ready .hh-wolf { left:0%;top:0%;width:100%;height:100%;background-image:var(--cottage-werewolf-art);background-size:contain;background-position:50% 100%; }
+.cottage-v2-ready .hh-window-shield { border-radius:38% 38% 1% 1%;border-color:#c5e2f07a;box-shadow:inset 0 0 18px #b6e5ff5c;background:radial-gradient(ellipse at 64% 52%,#c5e8ff2a,transparent 47%),linear-gradient(120deg,transparent 34%,#c8e5f419 35%,transparent 38% 58%,#c8e5f41c 59%,transparent 62%); }
+.cottage-v2-ready .hh-door-wood { display:block;position:absolute;inset:0;z-index:3;background:var(--cottage-room-art) 50% 50%/100% 100% no-repeat; }
+.cottage-v2-ready .hh-door-centre { clip-path:polygon(49.3% 20%,53.4% 20%,53.4% 58.5%,49.3% 58.5%); }
+.cottage-v2-ready .hh-door-crossbar { clip-path:polygon(32.85% 49.9%,69.8% 49.9%,69.8% 50.55%,32.85% 50.55%); }
+.cottage-v2-ready .hh-small-window-shield { display:block;position:absolute;left:10.1%;top:23.4%;width:10.8%;height:13%;z-index:2;opacity:0;border-radius:47% 47% 1% 1%;background:linear-gradient(120deg,#b3ddf811,transparent 50%,#c0ddff22);box-shadow:inset 0 0 10px #c1e7ff9c; }
+.cottage-v2-ready [data-warded="true"] .hh-small-window-shield { opacity:.65;animation:hh-ward-breathe 4s ease-in-out infinite; }
+.cottage-v2-ready .hh-ward-seal { z-index:5; }
+.cottage-v2-ready .hh-ward-seal-window { left:20%;top:33%;width:5.8%;rotate:-7deg; }
+.cottage-v2-ready .hh-ward-seal-door { left:54.1%;top:39%;width:7.5%;rotate:4deg; }
+.cottage-v2-ready .hh-ward-targets button { left:9%;top:39%; }
+.cottage-v2-ready .hh-ward-targets [data-ward-place="door"] { left:48%;top:59.2%; }
+.cottage-v2-ready .hh-claw-mark { left:36%;top:39%;width:12%;height:12%;rotate:5deg; }
+.cottage-v2-ready .hh-protective-light { inset:19.7% 29.5% 43.5% 32.5%;border-radius:40% 40% 2% 2%;box-shadow:inset 0 0 18px #aacbea44,0 0 18px #c6deff55; }
+.cottage-v2-ready:is(.household-werewolf-ready,.cottage-werewolf-full-ready) [data-event="wolf"][data-phase="warning"] .hh-wolf { animation:hh-v2-wolf-patrol 9.6s ease-in-out infinite; }
+.cottage-v2-ready:is(.household-werewolf-ready,.cottage-werewolf-full-ready) .hh-animation-wolf-blocked .hh-wolf { animation:hh-v2-wolf-blocked 10s ease-in-out both; }
+@keyframes hh-v2-wolf-patrol { 0%,100%{translate:-23% 5%;scale:.82;opacity:.93} 20%{translate:-14% 3%;scale:.85;opacity:1} 47%{translate:8% 0;scale:.94} 63%{translate:14% 1%;scale:.91} 80%{translate:2% 4%;scale:.84} }
+@keyframes hh-v2-wolf-blocked { 0%{opacity:0;translate:-42% 7%;scale:.76} 12%{opacity:1;translate:-15% 3%;scale:.87} 21%{opacity:1;translate:1% 0;scale:.98} 24%{translate:3% 0;scale:1} 28%{translate:-10% 3%;scale:.91} 38%{translate:-5% 2%;scale:.94} 43%{translate:3% 0;scale:1} 47%{translate:-13% 3%;scale:.9} 59%{translate:-16% 6%;scale:.86;opacity:.96} 76%{translate:-38% 9%;scale:.68;opacity:.9} 100%{translate:-94% 10%;scale:.51;opacity:0} }
+@media(prefers-reduced-motion:reduce) {
+  .cottage-v2-ready:is(.household-werewolf-ready,.cottage-werewolf-full-ready) [data-event="wolf"][data-phase="warning"] .hh-wolf,
+  .cottage-v2-ready:is(.household-werewolf-ready,.cottage-werewolf-full-ready) .hh-animation-wolf-blocked .hh-wolf { animation:none;opacity:.9; }
+}
 .magic-room-objects { position: absolute; inset: 0; }
 .magic-room-item { position: absolute; left: calc(var(--room-x)*1%); top: calc(var(--room-y)*1%); width: calc(var(--room-w)*1%); height: calc(var(--room-h)*1%); min-height: 0; z-index: var(--room-z, 30); transform: translate(-50%, -50%); padding: 0; border: 0; border-radius: 20%; color: #ffe7ad; background: transparent; pointer-events: none; }
 /* The touch target can be generous without enlarging the painted furniture. */
@@ -6146,6 +6185,153 @@ body[data-herb-mode="playing"].herb-writing .seed-grain-action { display: none !
 }
 
 </style>
+<style data-source="cottage-care-effects-v2.css">
+/* Care effects stay inside the real room and use its saved item placements. */
+.ccv2-architecture,.ccv2-layer{position:absolute;inset:0;pointer-events:none;display:none;overflow:hidden;}
+.ccv2-architecture{z-index:1;}
+.ccv2-layer{z-index:84;}
+.ccv2-active>.ccv2-architecture,.ccv2-active>.ccv2-layer{display:block;}
+.ccv2-active .hh-dust,.ccv2-active .hh-room-fragment,.ccv2-active .hh-cleaning-broom,.ccv2-active .hh-sweep-vortex,.ccv2-active .hh-perfume,.ccv2-active .hh-perfume-mist{display:none!important;}
+.ccv2-active.ccv2-cat-ready[data-ccv2-effect="feed-cat"] .hh-fed-food,.ccv2-active.ccv2-cat-ready[data-ccv2-effect="feed-cat"] .hh-pet-affection{display:none!important;}
+.ccv2-active[data-household-event="temper"] .magic-room-background{animation:none;filter:none;}
+.ccv2-active[data-household-event="goblin"] .magic-room-item:not([data-effect="bedding"]):not([data-effect="curtains"]){rotate:none;translate:none;}
+.ccv2-active .hh-goblin-c{display:none;}
+.ccv2-active[data-ccv2-event="goblin"] .hh-goblin-a{left:calc(var(--ccv2-cushion-x,82%) - 15%);top:calc(var(--ccv2-cushion-y,88%) - 19%);animation:ccv2-sprite-tug 3.8s ease-in-out infinite;}
+.ccv2-active[data-ccv2-event="goblin"] .hh-goblin-b{left:calc(var(--ccv2-books-x,10%) + 3%);top:calc(var(--ccv2-books-y,59%) - 13%);animation:ccv2-sprite-books 4.3s ease-in-out infinite;}
+.ccv2-active[data-ccv2-effect="goblin"] .hh-goblin-a,.ccv2-active[data-ccv2-effect="goblin"] .hh-goblin-b{animation:ccv2-sprite-shoo 8.2s ease both;}
+.ccv2-active[data-ccv2-effect="goblin"] .hh-goblin-b{animation-delay:.18s;}
+@keyframes ccv2-sprite-tug{0%,35%,100%{translate:0 0;rotate:-8deg}44%{translate:18% 18%;rotate:8deg}55%{translate:-12% -9%;rotate:-15deg}65%{translate:8% 3%;rotate:2deg}}
+@keyframes ccv2-sprite-books{0%,100%{translate:0 0;rotate:5deg}25%{translate:28% -36%;rotate:17deg}43%{translate:5% 10%;rotate:-11deg}66%{translate:-12% -6%;rotate:-2deg}82%{translate:12% -23%;rotate:8deg}}
+@keyframes ccv2-sprite-shoo{0%,13%{opacity:1;translate:0 0;rotate:-9deg}24%{translate:15% -27%;rotate:15deg}36%{translate:-25% -53%;rotate:-12deg}54%{opacity:1;translate:-90% -140%;rotate:9deg;scale:.85}77%{opacity:.8;translate:-150% -230%;scale:.65}92%,100%{opacity:0;translate:-210% -340%;scale:.3}}
+.ccv2-active .ccv2-prop{position:absolute;background-image:var(--ccv2-props-art);background-size:300% 200%;background-repeat:no-repeat;aspect-ratio:1;filter:drop-shadow(0 5px 3px #160e1377);}
+.ccv2-dust,.ccv2-mischief,.ccv2-cleaning,.ccv2-scent,.ccv2-feeding,.ccv2-restoration{position:absolute;inset:0;pointer-events:none;}
+.ccv2-dust{opacity:0;mix-blend-mode:multiply;}
+.ccv2-active[data-ccv2-dust="true"] .ccv2-dust,.ccv2-active[data-ccv2-effect="clean"] .ccv2-dust{opacity:1;}
+.ccv2-wall-film{position:absolute;inset:18% 3% 40%;background:radial-gradient(ellipse at 11% 82%,#51483a8c,transparent 29%),radial-gradient(ellipse at 87% 57%,#61584b66,transparent 28%);mix-blend-mode:multiply;}
+.ccv2-floor-zone{position:absolute;left:2%;top:57%;width:48%;height:22%;opacity:.92;transform:skewY(-2deg);}
+.ccv2-floor-zone-1{left:49%;top:59%;width:49%;height:22%;transform:skewY(2deg);}
+.ccv2-floor-zone-2{left:1%;top:77%;width:53%;height:23%;}
+.ccv2-floor-zone-3{left:50%;top:78%;width:49%;height:22%;transform:skewY(1deg);}
+.ccv2-dust-mounds{position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20260%20165%27%3E%3Cdefs%3E%3Cfilter%20id%3D%27dust%27%20x%3D%27-15%25%27%20y%3D%27-20%25%27%20width%3D%27130%25%27%20height%3D%27140%25%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.065%27%20numOctaves%3D%273%27%20seed%3D%2717%27%20result%3D%27edge%27%2F%3E%3CfeDisplacementMap%20in%3D%27SourceGraphic%27%20in2%3D%27edge%27%20scale%3D%2712%27%20xChannelSelector%3D%27R%27%20yChannelSelector%3D%27G%27%20result%3D%27shape%27%2F%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.62%27%20numOctaves%3D%273%27%20seed%3D%279%27%20result%3D%27grain%27%2F%3E%3CfeColorMatrix%20in%3D%27grain%27%20type%3D%27saturate%27%20values%3D%270%27%20result%3D%27gray%27%2F%3E%3CfeComposite%20in%3D%27gray%27%20in2%3D%27shape%27%20operator%3D%27in%27%20result%3D%27cut%27%2F%3E%3CfeBlend%20in%3D%27shape%27%20in2%3D%27cut%27%20mode%3D%27soft-light%27%2F%3E%3CfeGaussianBlur%20stdDeviation%3D%271.35%27%2F%3E%3CfeComponentTransfer%3E%3CfeFuncA%20type%3D%27linear%27%20slope%3D%27.54%27%2F%3E%3C%2FfeComponentTransfer%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cg%20filter%3D%27url%28%23dust%29%27%3E%3Cpath%20fill%3D%27%239e927c%27%20fill-opacity%3D%27.68%27%20d%3D%27M-7%20140Q16%20117%2031%20130L40%20128%2056%20139%2077%20144%2069%20159%2031%20164-6%20163Z%27%2F%3E%3Cpath%20fill%3D%27%238d816d%27%20fill-opacity%3D%27.63%27%20d%3D%27M183%2077%20194%2068%20207%2073%20213%2072%20226%2081%20240%2081%20247%2088%20231%20100%20218%2098%20199%20103%20180%2092Z%27%2F%3E%3Cpath%20fill%3D%27%23a59a82%27%20fill-opacity%3D%27.56%27%20d%3D%27M81%20103%2091%2098%20102%20101%20108%2098%20121%20107%20134%20109%20126%20119%20116%20118%20105%20121%2094%20115%2081%20116Z%27%2F%3E%3Cpath%20fill%3D%27%23b3a994%27%20fill-opacity%3D%27.42%27%20d%3D%27M129%20152%20139%20148%20148%20150%20157%20148%20173%20156%20188%20158%20187%20165%20129%20165Z%27%2F%3E%3Cpath%20fill%3D%27%238e8270%27%20fill-opacity%3D%27.52%27%20d%3D%27M17%2042%2026%2036%2042%2039%2049%2046%2043%2049%2028%2053%2017%2048Z%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center/100% 100% no-repeat;opacity:.84;}
+.ccv2-dirty-tracks{position:absolute;inset:7% 5%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3Cg id='p' fill='%234a3c2d' fill-opacity='.69'%3E%3Cpath d='M-3-7C-7-5-6 1-4 4Q0 7 4 3C7-2 5-8 1-8Z'/%3E%3Cpath d='M-3 7Q0 5 3 7L3 10Q0 12-3 10Z'/%3E%3Cpath d='M-4-4 4-4M-4 0 4 0' stroke='%23b3a58a' stroke-width='.7'/%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23p' transform='translate(24 17) rotate(-23) scale(.55)'/%3E%3Cuse href='%23p' transform='translate(40 30) rotate(13) scale(.65)'/%3E%3Cuse href='%23p' transform='translate(40 48) rotate(-13) scale(.75)'/%3E%3Cuse href='%23p' transform='translate(58 61) rotate(19) scale(.85)'/%3E%3Cuse href='%23p' transform='translate(56 82) rotate(-7)'/%3E%3C/svg%3E") center/100% 100% no-repeat;transform:rotate(-17deg);opacity:.4;mix-blend-mode:multiply;}
+.ccv2-floor-zone-1 .ccv2-dirty-tracks{transform:rotate(22deg);}
+.ccv2-floor-zone-2 .ccv2-dirty-tracks{transform:rotate(6deg) scale(1.2);}
+.ccv2-furniture-film{position:absolute;inset:0;opacity:0;}
+.ccv2-cobweb{position:absolute;width:13%;height:11%;opacity:.85;filter:drop-shadow(0 1px 1px #2a201fcc);}
+.ccv2-cobweb svg{width:100%;height:100%;}
+.ccv2-cobweb-0{left:5%;top:17%;}
+.ccv2-cobweb-1{right:5%;top:17%;scale:-1 1;}
+.ccv2-cobweb-2{left:25%;top:49%;width:9%;height:8%;rotate:180deg;opacity:.6;}
+
+.ccv2-mischief{opacity:0;}
+.ccv2-active[data-ccv2-event="goblin"] .ccv2-mischief,.ccv2-active[data-ccv2-effect="goblin"] .ccv2-mischief{opacity:1;}
+.ccv2-ripped-cushion{left:calc(var(--ccv2-cushion-x,82%) - 10%);top:calc(var(--ccv2-cushion-y,79%) - 7%);width:23%;background-position:100% 0;rotate:-18deg;}
+.ccv2-toppled-books{left:calc(var(--ccv2-books-x,16%) - 6%);top:calc(var(--ccv2-books-y,58%) + 1%);width:21%;background-position:0 100%;rotate:9deg;}
+.ccv2-cotton{position:absolute;width:calc(1.1% + var(--piece)*.13%);aspect-ratio:1.4;left:calc(var(--ccv2-cushion-x,82%) - 13% + var(--piece)*2.2%);top:calc(var(--ccv2-cushion-y,79%) + 1.4% + var(--piece)*1.1%);border-radius:50%;background:radial-gradient(ellipse,#dfd5bdc4 8%,#c8bda88a 45%,transparent 73%);filter:blur(.45px);transform:rotate(calc(var(--piece)*23deg));}
+.ccv2-paper-fragment{position:absolute;width:7%;aspect-ratio:1;left:calc(var(--ccv2-books-x,16%) + 4% + var(--piece)*5.2%);top:calc(var(--ccv2-books-y,58%) + 5% + var(--piece)*2.5%);background:var(--ccv2-props-art) 20% 100%/600% 400% no-repeat;clip-path:polygon(16% 26%,83% 21%,91% 66%,22% 72%);rotate:calc(var(--piece)*37deg - 24deg);filter:drop-shadow(0 3px 2px #1b14106b);}
+.ccv2-active[data-ccv2-event="goblin"] .ccv2-ripped-cushion{animation:ccv2-cushion-tug 3.8s ease-in-out infinite;}
+.ccv2-active[data-ccv2-event="goblin"] .ccv2-paper-fragment{animation:ccv2-paper-flutter 4.3s calc(var(--piece)*-.6s) ease-in-out infinite;}
+.ccv2-active[data-ccv2-event="goblin"] .ccv2-cotton{animation:ccv2-cotton-drift 5.1s calc(var(--piece)*-.4s) ease-in-out infinite;}
+@keyframes ccv2-cushion-tug{0%,40%,100%{translate:0 0;rotate:-18deg}48%{translate:-3% -8%;rotate:-23deg}57%{translate:5% 2%;rotate:-14deg}64%{translate:-3% 0;rotate:-19deg}}
+@keyframes ccv2-paper-flutter{0%,100%{translate:0 0;rotate:calc(var(--piece)*37deg - 24deg)}27%{translate:15% -25%;rotate:calc(var(--piece)*37deg - 11deg)}58%{translate:-12% -8%;rotate:calc(var(--piece)*37deg - 34deg)}}
+@keyframes ccv2-cotton-drift{0%,100%{translate:0 0}40%{translate:12% -28%}72%{translate:-9% -11%}}
+
+.ccv2-painted-broom{position:absolute;left:10%;top:65%;width:26%;height:20%;background:var(--hh-care-art) 100% 0/300% 200% no-repeat;opacity:0;filter:drop-shadow(0 6px 4px #1e151175);transform-origin:50% 82%;}
+.ccv2-dust-gather{position:absolute;left:41%;top:77%;width:23%;height:13%;border-radius:50%;opacity:0;background:radial-gradient(ellipse at 40% 70%,#b6ad94a1 0 11%,#9e9276a6 15%,#72634c6e 32%,transparent 65%);filter:blur(1px);}
+.ccv2-clean-trail{position:absolute;left:4%;top:57%;width:92%;height:42%;opacity:0;background:linear-gradient(122deg,transparent 10%,#f4d99a22 35%,transparent 64%);clip-path:polygon(0 68%,24% 53%,68% 77%,100% 48%,100% 100%,0 100%);}
+.ccv2-clean-sheen{position:absolute;left:-35%;top:54%;width:32%;height:51%;opacity:0;background:linear-gradient(98deg,transparent,#ffedc224,transparent);transform:skewX(-17deg);}
+.ccv2-active[data-ccv2-effect="clean"] .ccv2-painted-broom{animation:ccv2-broom-s-path 8.4s cubic-bezier(.38,.12,.36,.98) both;}
+.ccv2-active[data-ccv2-effect="clean"] .ccv2-floor-zone{animation:ccv2-zone-clears 1.15s 2.1s ease both;}
+.ccv2-active[data-ccv2-effect="clean"] .ccv2-floor-zone-1{animation-delay:3.7s;}
+.ccv2-active[data-ccv2-effect="clean"] .ccv2-floor-zone-2{animation-delay:4.9s;}
+.ccv2-active[data-ccv2-effect="clean"] .ccv2-floor-zone-3{animation-delay:6.2s;}
+.ccv2-active[data-ccv2-effect="clean"] .ccv2-wall-film,.ccv2-active[data-ccv2-effect="clean"] .ccv2-furniture-film{animation:ccv2-zone-clears 2.5s 3.8s ease both;}
+.ccv2-active[data-ccv2-effect="clean"] .ccv2-cobweb{animation:ccv2-web-collects 2s 5.1s ease both;}
+.ccv2-active[data-ccv2-effect="clean"] .ccv2-dust-gather{animation:ccv2-dust-collect 8.4s ease both;}
+.ccv2-active[data-ccv2-effect="clean"] .ccv2-clean-trail{animation:ccv2-clean-trail 8.4s ease both;}
+.ccv2-active[data-ccv2-effect="clean"] .ccv2-clean-sheen{animation:ccv2-floor-sheen 8.4s ease both;}
+@keyframes ccv2-broom-s-path{0%{opacity:0;left:-17%;top:62%;rotate:-25deg}8%{opacity:1;left:3%;top:60%;rotate:-16deg}23%{left:35%;top:58%;rotate:18deg}39%{left:62%;top:66%;rotate:-15deg}54%{left:27%;top:76%;rotate:18deg}69%{left:68%;top:82%;rotate:-18deg}79%{left:44%;top:72%;rotate:12deg}91%{opacity:1;left:10%;top:51%;rotate:28deg}100%{opacity:0;left:4%;top:38%;rotate:35deg}}
+@keyframes ccv2-zone-clears{0%{opacity:.96}35%{opacity:.67;filter:blur(1px)}100%{opacity:0;filter:blur(4px)}}
+@keyframes ccv2-web-collects{0%{opacity:.8;translate:0 0}65%{opacity:.35;translate:18% 14%;scale:.6}100%{opacity:0;translate:45% 38%;scale:.1}}
+@keyframes ccv2-dust-collect{0%,12%{opacity:0;translate:0 0;scale:.6}29%{opacity:.8;translate:-85% -70%;scale:.7}50%{opacity:.8;translate:45% 18%;scale:1}73%{opacity:.9;translate:5% -15%;scale:.8}91%{opacity:.45;translate:-95% -190%;scale:.3}100%{opacity:0;translate:-130% -300%;scale:.05}}
+@keyframes ccv2-clean-trail{0%,18%{opacity:0}40%,83%{opacity:1}100%{opacity:0}}
+@keyframes ccv2-floor-sheen{0%,74%{opacity:0;left:-35%}80%{opacity:.8}100%{opacity:0;left:115%}}
+.ccv2-active[data-ccv2-effect="goblin"] .ccv2-ripped-cushion,.ccv2-active[data-ccv2-effect="goblin"] .ccv2-toppled-books{animation:ccv2-debris-restores 8.2s ease both;}
+.ccv2-active[data-ccv2-effect="goblin"] .ccv2-toppled-books{animation-name:ccv2-books-shelve;}
+.ccv2-active[data-ccv2-effect="goblin"] .ccv2-cotton,.ccv2-active[data-ccv2-effect="goblin"] .ccv2-paper-fragment{animation:ccv2-loose-restores 8.2s ease both;animation-delay:calc(var(--piece)*.04s);}
+@keyframes ccv2-debris-restores{0%,24%{opacity:1;translate:0 0}48%{opacity:1;translate:0 -15%;rotate:0deg}73%{opacity:.6;translate:0 -30%;scale:.92;rotate:0deg}88%,100%{opacity:0;translate:0 -35%;scale:.85;rotate:0deg}}
+@keyframes ccv2-books-shelve{0%,24%{opacity:1;translate:0 0}48%{opacity:1;translate:-10% -28%;rotate:0deg}73%{opacity:.6;translate:-18% -70%;scale:.85;rotate:0deg}88%,100%{opacity:0;translate:-22% -95%;scale:.6;rotate:0deg}}
+@keyframes ccv2-loose-restores{0%,27%{opacity:1;translate:0 0}55%{opacity:.9;translate:calc((4 - var(--piece))*30%) -100%;rotate:0deg;scale:.8}82%,100%{opacity:0;translate:calc((4 - var(--piece))*55%) -210%;scale:.15}}
+
+.ccv2-joint-void,.ccv2-wood-beam{position:absolute;inset:0;opacity:0;}
+.ccv2-joint-void{background:#17100b;box-shadow:inset 0 0 12px #000;}
+.ccv2-wood-beam{background-image:var(--cottage-room-art);background-size:100% 100%;filter:drop-shadow(0 5px 6px #160f0caa);will-change:translate,rotate;}
+.ccv2-active[data-ccv2-event="temper"] .ccv2-joint-void,.ccv2-active[data-ccv2-effect="temper"] .ccv2-joint-void{opacity:1;}
+.ccv2-active[data-ccv2-event="temper"] .ccv2-wood-beam{opacity:1;animation:ccv2-wood-grumble 3.8s var(--beam-delay) ease-in-out infinite;}
+@keyframes ccv2-wood-grumble{0%,100%{translate:calc(var(--beam-x)*.75) calc(var(--beam-y)*.75);rotate:var(--beam-r)}17%{translate:var(--beam-x) var(--beam-y);rotate:calc(var(--beam-r)*-.7)}24%{translate:calc(var(--beam-x)*.9) calc(var(--beam-y)*.8);rotate:calc(var(--beam-r)*.6)}53%{translate:calc(var(--beam-x)*1.1) calc(var(--beam-y)*1.2);rotate:calc(var(--beam-r)*-1)}75%{translate:calc(var(--beam-x)*.8) calc(var(--beam-y)*.8);rotate:calc(var(--beam-r)*.7)}}
+.ccv2-spray-bottle{left:72%;top:62%;width:15%;background-position:50% 0;opacity:0;transform-origin:52% 45%;}
+.ccv2-nozzle-mist{position:absolute;left:21%;top:16.5%;width:230%;height:75%;translate:-100% -50%;transform-origin:100% 50%;opacity:0;background:radial-gradient(ellipse at 100% 50%,#eaddecc9 0%,#cfc0d77a 12%,#cdc6d232 37%,transparent 69%);clip-path:polygon(100% 50%,0 0,0 100%);filter:blur(1.3px);}
+.ccv2-spray-cone{position:absolute;left:43%;top:55%;width:31%;height:16%;opacity:0;transform-origin:100% 57%;background:radial-gradient(ellipse at 100% 60%,#d8c6e25c 0%,#c5acc83c 24%,#a7a8be20 49%,transparent 72%);clip-path:polygon(100% 57%,2% 0,0 100%);filter:blur(3px);}
+.ccv2-scent-ribbon{position:absolute;left:30%;top:37%;width:45%;height:31%;opacity:0;border-top:3px solid #c2a6cc59;border-radius:53%;filter:blur(1.8px);rotate:-23deg;}
+.ccv2-ribbon-b{left:16%;top:18%;width:65%;height:51%;rotate:15deg;border-color:#d6b77b38;}
+.ccv2-ribbon-c{left:37%;top:21%;width:51%;height:47%;rotate:38deg;border-color:#b4c8d142;}
+.ccv2-active[data-ccv2-effect="temper"] .ccv2-spray-bottle{animation:ccv2-perfume-bottle 10s ease both;}
+.ccv2-active[data-ccv2-effect="temper"] .ccv2-nozzle-mist{animation:ccv2-nozzle-spray 10s ease both;}
+.ccv2-active[data-ccv2-effect="temper"] .ccv2-spray-cone{animation:ccv2-perfume-cloud 10s ease both;}
+.ccv2-active[data-ccv2-effect="temper"] .ccv2-scent-ribbon{animation:ccv2-perfume-ribbon 10s ease both;}
+.ccv2-active[data-ccv2-effect="temper"] .ccv2-ribbon-b{animation-delay:.5s;}
+.ccv2-active[data-ccv2-effect="temper"] .ccv2-ribbon-c{animation-delay:.9s;}
+.ccv2-active[data-ccv2-effect="temper"] .ccv2-wood-beam{opacity:1;animation:ccv2-wood-settles 6.4s calc(2.5s + var(--beam-delay)) cubic-bezier(.35,.1,.2,1) both;}
+.ccv2-active[data-ccv2-effect="temper"] .ccv2-joint-void{animation:ccv2-zone-clears 1s 8.7s ease both;}
+@keyframes ccv2-perfume-bottle{0%{opacity:0;translate:70% 65%;rotate:18deg}12%{opacity:1;translate:0 0;rotate:0deg}19%{translate:-8% -10%;rotate:-14deg}24%{translate:-10% -11%;rotate:-17deg}28%{translate:-9% -11%;rotate:-14deg}36%{translate:-8% -10%;rotate:-17deg}46%{translate:-5% -8%;rotate:-8deg}68%{opacity:1;translate:0 0;rotate:0deg}83%,100%{opacity:0;translate:55% 55%;rotate:10deg}}
+@keyframes ccv2-nozzle-spray{0%,18%{opacity:0;scale:.45}22%,26%{opacity:.9;scale:1}31%{opacity:0;scale:1.12}35%,39%{opacity:.8;scale:1}45%,100%{opacity:0;scale:1.35}}
+@keyframes ccv2-perfume-cloud{0%,18%{opacity:0;scale:.5;translate:20% 10%}24%,30%{opacity:.85;scale:1;translate:0 0}34%{opacity:.3;scale:1.1;translate:-8% -9%}39%{opacity:.7;scale:1.2;translate:-17% -16%}59%{opacity:.2;scale:1.65;translate:-32% -42%}80%,100%{opacity:0;scale:2;translate:-45% -62%}}
+@keyframes ccv2-perfume-ribbon{0%,24%{opacity:0;translate:20% 40%;scale:.6}43%,59%{opacity:.9;translate:0 0;scale:1}83%{opacity:.25;translate:-7% -24%;scale:1.2}100%{opacity:0;translate:-10% -35%;scale:1.3}}
+@keyframes ccv2-wood-settles{0%{translate:var(--beam-x) var(--beam-y);rotate:var(--beam-r)}35%{translate:calc(var(--beam-x)*.68) calc(var(--beam-y)*.65);rotate:calc(var(--beam-r)*.35)}72%{translate:0 -.1%;rotate:-.15deg}85%{translate:0 .12%;rotate:.12deg}100%{translate:0 0;rotate:0deg;opacity:1}}
+
+.ccv2-cat-body{position:absolute;inset:0;opacity:0;background-image:var(--ccv2-cat-art);background-size:200% 400%;background-position:0 66.66667%;background-repeat:no-repeat;pointer-events:none;filter:drop-shadow(0 3px 2px #20120e66);}
+.ccv2-active .ccv2-cat-owner>.ccv2-cat-body{opacity:1;}
+.ccv2-active .ccv2-cat-owner>.magic-item-art,.ccv2-active .ccv2-cat-owner>.magic-cat-stretch-art,.ccv2-active .ccv2-cat-owner>.magic-effect-cat{opacity:0!important;}
+.ccv2-cat-owner[data-ccv2-cat="hungry"]>.ccv2-cat-body{animation:ccv2-cat-asks 7.2s steps(1,end) infinite;}
+@keyframes ccv2-cat-asks{0%,17%{background-position:0 0;translate:0 0}21%,30%{background-position:100% 0;translate:0 -1%}34%,65%{background-position:0 0;translate:0 0}69%,75%{background-position:100% 0;translate:0 -1%}79%,100%{background-position:0 0;translate:0 0}}
+.ccv2-feed-bowl{left:var(--ccv2-bowl-x,69%);top:var(--ccv2-bowl-y,90%);width:10%;translate:-50% -35%;opacity:0;}
+.ccv2-bowl-empty{background-position:100% 100%;}
+.ccv2-bowl-full{background-position:50% 100%;}
+.ccv2-active[data-ccv2-hungry="true"] .ccv2-bowl-empty{opacity:.9;animation:ccv2-bowl-request 7.2s ease-in-out infinite;}
+@keyframes ccv2-bowl-request{0%,28%,100%{rotate:0deg}31%{rotate:-4deg}36%{rotate:3deg}41%{rotate:0deg}}
+#magicRoomObjects .magic-room-item.ccv2-cat-feeding{animation:ccv2-cat-walk-to-bowl 11.2s ease both!important;}
+.ccv2-cat-owner.ccv2-cat-feeding>.ccv2-cat-body{animation:ccv2-cat-meal 11.2s steps(1,end) both;}
+.ccv2-active[data-ccv2-effect="feed-cat"] .ccv2-bowl-full{animation:ccv2-bowl-serve 11.2s ease both;}
+.ccv2-active[data-ccv2-effect="feed-cat"] .ccv2-bowl-empty{animation:ccv2-bowl-finishes 11.2s ease both;}
+.ccv2-pet-warmth{position:absolute;left:var(--ccv2-cat-x,78%);top:calc(var(--ccv2-cat-y,88%) - 5%);width:22%;height:18%;translate:-50% -50%;opacity:0;border-radius:50%;background:radial-gradient(ellipse,#f0d59a2b,transparent 69%);}
+.ccv2-pet-stars{position:absolute;left:calc(var(--ccv2-cat-x,78%) - 14%);top:calc(var(--ccv2-cat-y,88%) - 24%);width:28%;height:24%;opacity:0;text-align:center;color:#ead7a4;line-height:1.7;font-size:clamp(12px,2.5vw,26px);text-shadow:0 0 6px #d8dbef;}
+.ccv2-active[data-ccv2-effect="feed-cat"] .ccv2-pet-warmth{animation:ccv2-cat-satisfaction 11.2s ease both;}
+.ccv2-active[data-ccv2-effect="feed-cat"][data-ccv2-pet-level="3"] .ccv2-pet-stars{animation:ccv2-cat-satisfaction 11.2s ease both;}
+@keyframes ccv2-cat-walk-to-bowl{0%,9%{transform:translate(-50%,-50%)}13%{transform:translate(-50%,-50%) translate(calc(var(--ccv2-walk-x)*.28),2%)}17%{transform:translate(-50%,-50%) translate(calc(var(--ccv2-walk-x)*.55),0)}21%{transform:translate(-50%,-50%) translate(calc(var(--ccv2-walk-x)*.8),4%)}26%,64%{transform:translate(-50%,-50%) translate(var(--ccv2-walk-x),var(--ccv2-walk-y))}72%{transform:translate(-50%,-50%) translate(calc(var(--ccv2-walk-x)*.7),5%)}80%,90%{transform:translate(-50%,-50%) translate(0,1%)}100%{transform:translate(-50%,-50%)}}
+@keyframes ccv2-cat-meal{0%,9%{background-position:100% 0}10%,13%{background-position:0 100%}14%,17%{background-position:100% 100%}18%,21%{background-position:0 100%}22%,25%{background-position:100% 100%}26%,31%{background-position:0 33.33333%}32%,34%{background-position:0 33.33333%;translate:0 1.5%}35%,37%{background-position:0 33.33333%;translate:0 0}38%,41%{background-position:0 33.33333%;translate:0 1.5%}42%,45%{background-position:0 33.33333%;translate:0 0}46%,49%{background-position:0 33.33333%;translate:0 1%}50%,59%{background-position:100% 33.33333%;translate:0 0}60%,65%{background-position:100% 33.33333%}66%,72%{background-position:0 100%}73%,76%{background-position:100% 100%}77%,88%{background-position:100% 66.66667%}89%,100%{background-position:0 66.66667%;translate:0 0}}
+@keyframes ccv2-bowl-serve{0%{opacity:0;transform:translate(0,-14%) scale(.9)}10%,36%{opacity:1;transform:none}49%{opacity:.75}60%,100%{opacity:0;transform:none}}
+@keyframes ccv2-bowl-finishes{0%,44%{opacity:0}59%,86%{opacity:1}100%{opacity:0}}
+@keyframes ccv2-cat-satisfaction{0%,65%{opacity:0;scale:.75}77%,91%{opacity:.9;scale:1}100%{opacity:0;scale:1.1}}
+.ccv2-cat-owner.ccv2-cat-greeting>.ccv2-cat-body{animation:ccv2-cat-greeting 2.4s steps(1,end) both;}
+@keyframes ccv2-cat-greeting{0%,66%{background-position:100% 66.66667%}67%,100%{background-position:0 66.66667%}}
+.ccv2-active[data-ccv2-effect="feed-bird"] .ccv2-feeding{background:radial-gradient(ellipse at var(--ccv2-bird-x,15%) var(--ccv2-bird-y,40%),#f0d99545,transparent 12%);animation:ccv2-bird-fed 8s ease both;}
+@keyframes ccv2-bird-fed{0%,12%{opacity:0}28%,75%{opacity:1}100%{opacity:0}}
+.ccv2-repair-dust,.ccv2-mirror-wipe,.ccv2-portrait-brush{position:absolute;opacity:0;pointer-events:none;}
+.ccv2-repair-dust{left:28%;top:22%;width:46%;height:37%;background:radial-gradient(ellipse at 20% 70%,#e1cf9b66,transparent 30%),radial-gradient(ellipse at 70% 30%,#d2d7dd55,transparent 32%);filter:blur(3px);}
+.ccv2-mirror-wipe{left:calc(var(--ccv2-mirror-x,23%) - var(--ccv2-mirror-w,10.5%)*.5);top:calc(var(--ccv2-mirror-y,51%) - var(--ccv2-mirror-w,10.5%)*1.16);width:var(--ccv2-mirror-w,10.5%);height:calc(var(--ccv2-mirror-w,10.5%)*1.2);background:linear-gradient(100deg,transparent 27%,#f2e9cc7a 48%,transparent 68%);border-radius:50%;}
+.ccv2-portrait-brush{left:calc(var(--ccv2-portrait-x,87.5%) - var(--ccv2-portrait-w,10.8%)*.5);top:calc(var(--ccv2-portrait-y,25%) - var(--ccv2-portrait-w,10.8%)*1.16);width:var(--ccv2-portrait-w,10.8%);height:calc(var(--ccv2-portrait-w,10.8%)*1.2);background:linear-gradient(100deg,transparent 20%,#c8a56d5e 48%,transparent 70%);border-radius:40%;}
+.ccv2-active[data-ccv2-effect="repair"] .ccv2-repair-dust,.ccv2-active[data-ccv2-effect="mirror"] .ccv2-mirror-wipe,.ccv2-active[data-ccv2-effect="portrait"] .ccv2-portrait-brush{animation:ccv2-restore-surface 6.2s ease both;}
+@keyframes ccv2-restore-surface{0%{opacity:0;translate:-35% 25%}23%,67%{opacity:.85;translate:0 0}100%{opacity:0;translate:45% -50%}}
+.ccv2-paused .ccv2-layer *,.ccv2-paused .ccv2-architecture *,.ccv2-paused .ccv2-cat-body,.ccv2-paused .ccv2-cat-feeding{animation-play-state:paused!important;}
+@media(prefers-reduced-motion:reduce){
+ .ccv2-architecture *,.ccv2-layer *,.ccv2-cat-body{animation:none!important;transition:none!important;}
+ .ccv2-active[data-ccv2-event="temper"] .ccv2-wood-beam{translate:var(--beam-x) var(--beam-y);rotate:var(--beam-r);}
+ .ccv2-active[data-ccv2-effect="clean"] .ccv2-dust{opacity:0;}
+ .ccv2-active[data-ccv2-effect="feed-cat"] .ccv2-bowl-full{opacity:1;}
+ .ccv2-cat-owner.ccv2-cat-feeding>.ccv2-cat-body{background-position:0 33.33333%;}
+}
+
+</style>
 </head>
 <body>
 <div class="startup-notice" id="startupNotice" role="status">正在准备汉字，马上就能开始…</div>
@@ -6405,7 +6591,7 @@ body[data-herb-mode="playing"].herb-writing .seed-grain-action { display: none !
         </details>
       </div>
     </section>
-    <p class="hint-text" id="gameVersion">版本 2027.01.02.1</p>
+    <p class="hint-text" id="gameVersion">版本 2027.01.02.2</p>
   </div>
 </div>
 
@@ -8715,6 +8901,19 @@ window.HANZI_CURRICULUM = {
   let mermaidDecodePromise = null;
   let mermaidDecodeContext = null;
   let mermaidEpoch = 0;
+  // Cottage foley is finite and shares the existing grading audio context.
+  const HOUSEHOLD_AUDIO = Object.freeze({
+    'cat-hungry': Object.freeze({asset:'assets/shop/cottage-cat-hungry-v2.wav',seconds:1.8,gain:1}),
+    'cat-eat': Object.freeze({asset:'assets/shop/cottage-cat-eat-v2.wav',seconds:2.05,gain:.9}),
+    'cat-content': Object.freeze({asset:'assets/shop/cottage-cat-content-v2.wav',seconds:1.35,gain:1.1}),
+    sweep: Object.freeze({asset:'assets/shop/cottage-sweep-v2.wav',seconds:2.6,gain:.85}),
+    'sprites-mischief': Object.freeze({asset:'assets/shop/cottage-sprites-mischief-v2.wav',seconds:2.6,gain:.8}),
+    'wood-grumble': Object.freeze({asset:'assets/shop/cottage-wood-grumble-v2.wav',seconds:2.8,gain:.9}),
+    'perfume-spray': Object.freeze({asset:'assets/shop/cottage-perfume-spray-v2.wav',seconds:2.5,gain:.8}),
+    'ward-hit': Object.freeze({asset:'assets/shop/cottage-ward-hit-v2.wav',seconds:1.8,gain:.95})
+  });
+  const householdClips = new Map(), householdVoices = new Set(), householdKeys = new Set();
+  let householdEpoch = 0;
   let context = null;
   let master = null;
   let resuming = null;
@@ -8754,6 +8953,7 @@ window.HANZI_CURRICULUM = {
   function stopStoryAudio() {
     storyTimers.forEach(cancelTimer); storyTimers.clear();
     stopMermaidArrival();
+    stopHouseholdAudio();
     storyVoices.forEach(function (voice) {
       try {
         const now = context ? context.currentTime : 0;
@@ -9457,6 +9657,96 @@ window.HANZI_CURRICULUM = {
     return MERMAID_ARRIVAL_MS;
   }
 
+  function prepareHouseholdClip(kind, options) {
+    const spec = Object.prototype.hasOwnProperty.call(HOUSEHOLD_AUDIO, kind) ? HOUSEHOLD_AUDIO[kind] : null;
+    if (!spec) return Promise.resolve(false);
+    let clip = householdClips.get(spec.asset);
+    if (!clip) { clip = {}; householdClips.set(spec.asset, clip); }
+    if (!clip.bytesPromise) {
+      // The independent offline preview may supply embedded copies of these
+      // same eight recordings. The live game uses the bundled asset by default.
+      if (typeof options?.resolveAsset === 'function') {
+        try { const source = options.resolveAsset(spec.asset); if (typeof source === 'string' && source) clip.source = source; } catch (_) {}
+      }
+      if (typeof window.fetch !== 'function') return Promise.resolve(false);
+      clip.bytesPromise = Promise.resolve().then(function () { return window.fetch(clip.source || spec.asset); })
+        .then(function (response) { if (!response.ok) throw new Error('Optional cottage foley unavailable'); return response.arrayBuffer(); })
+        .catch(function () { clip.bytesPromise = null; return null; });
+    }
+    const audio = context;
+    return clip.bytesPromise.then(function (bytes) {
+      // Preloading never creates a context. The next real gesture can decode
+      // cached bytes in the same context used by grading feedback.
+      if (!bytes || !audio || audio !== context || audio.state === 'closed') return false;
+      if (clip.buffer && clip.bufferContext === audio) return true;
+      if (clip.decodePromise && clip.decodeContext === audio) return clip.decodePromise;
+      clip.decodeContext = audio;
+      clip.decodePromise = new Promise(function (resolve, reject) {
+        try { const decoding = audio.decodeAudioData(bytes.slice(0), resolve, reject); decoding?.then?.(resolve, reject); }
+        catch (error) { reject(error); }
+      }).then(function (buffer) {
+        if (audio !== context || audio.state === 'closed') return false;
+        clip.buffer = buffer; clip.bufferContext = audio; return true;
+      }).catch(function () { return false; }).finally(function () {
+        if (clip.decodeContext === audio) clip.decodePromise = null;
+      });
+      return clip.decodePromise;
+    });
+  }
+
+  function preloadHouseholdAudio(kinds, options) {
+    const selected = Array.isArray(kinds) ? kinds : Object.keys(HOUSEHOLD_AUDIO);
+    return Promise.all([...new Set(selected)].filter(kind => Object.prototype.hasOwnProperty.call(HOUSEHOLD_AUDIO, kind)).map(kind => prepareHouseholdClip(kind, options)));
+  }
+
+  function stopHouseholdAudio() {
+    householdEpoch++; householdKeys.clear();
+    householdVoices.forEach(function (voice) {
+      try {
+        const now = context ? context.currentTime : 0;
+        voice.gain.gain.cancelScheduledValues(now);
+        voice.gain.gain.setValueAtTime(voice.gain.gain.value, now);
+        voice.gain.gain.linearRampToValueAtTime(0.0001, now + 0.012);
+        voice.oscillator.stop(now + 0.015);
+      } catch (_) {}
+      voices.delete(voice);
+    });
+    householdVoices.clear();
+  }
+
+  function playHouseholdCue(kind, options) {
+    const spec = Object.prototype.hasOwnProperty.call(HOUSEHOLD_AUDIO, kind) ? HOUSEHOLD_AUDIO[kind] : null;
+    if (!spec || muted || document.hidden || !context || context.state === 'closed') return 0;
+    const key = options?.onceKey == null ? null : String(options.onceKey);
+    if (key && householdKeys.has(key)) return 0;
+    if (key) householdKeys.add(key);
+    const ticket = householdEpoch, audio = context, requestedAt = audioClock();
+    function playReady() {
+      const clip = householdClips.get(spec.asset);
+      if (ticket !== householdEpoch || audio !== context || audioClock() - requestedAt > RESULT_SOUND_WAIT_MS ||
+          !clip?.buffer || clip.bufferContext !== context || muted || document.hidden) return;
+      const base = startSound(true); if (base == null) return;
+      const duration = Math.min(spec.seconds, clip.buffer.duration); if (!(duration > 0)) return;
+      let source = null, gain = null;
+      try {
+        source = context.createBufferSource(); source.buffer = clip.buffer;
+        gain = context.createGain(); const start = base + .012;
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.linearRampToValueAtTime(spec.gain, start + Math.min(.02, duration / 4));
+        gain.gain.setValueAtTime(spec.gain, start + Math.max(duration / 2, duration - .06));
+        gain.gain.linearRampToValueAtTime(0.0001, start + duration);
+        source.connect(gain); gain.connect(master);
+        const voice = {oscillator:source,gain}; voices.add(voice); householdVoices.add(voice);
+        source.onended = function () { voices.delete(voice); householdVoices.delete(voice); try { source.disconnect(); gain.disconnect(); } catch (_) {} };
+        source.start(start); source.stop(start + duration + .015);
+      } catch (_) { try { source?.disconnect(); gain?.disconnect(); } catch (_) {} }
+    }
+    const clip = householdClips.get(spec.asset), requestReady = function () { playResultSound(playReady, true); };
+    if (clip?.buffer && clip.bufferContext === context) requestReady();
+    else void prepareHouseholdClip(kind).then(requestReady).catch(function () {});
+    return Math.ceil(spec.seconds * 1000);
+  }
+
   function targetRect() {
     const ids = ['writeTile', 'writeSlot', 'doorpanel'];
     for (let i = 0; i < ids.length; i++) {
@@ -9606,6 +9896,10 @@ window.HANZI_CURRICULUM = {
     createStoryAudio: createStoryAudio,
     playStoryCue: playStoryCue,
     stopStoryAudio: stopStoryAudio,
+    preloadHouseholdAudio: preloadHouseholdAudio,
+    playHouseholdCue: playHouseholdCue,
+    stopHouseholdAudio: stopHouseholdAudio,
+    householdAudioCatalog: HOUSEHOLD_AUDIO,
     storyAudioCatalog: STORY_AUDIO,
     unlock: unlock,
     playCorrect: playCorrect,
@@ -17138,6 +17432,147 @@ function updateArmorBindings(chains,count,changed) {
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
+<script data-source="cottage-care-effects-v2.js">
+(function (global) {
+  'use strict';
+  // Pure presentation. The caller owns the saved household and only calls play
+  // after a successful transaction. This module never reads or writes a store.
+  const ART = Object.freeze({ props:'assets/shop/cottage-care-props-v2.webp', cat:'assets/shop/cottage-cat-poses-v2.webp' });
+  const durations = Object.freeze({ clean:8400, goblin:8200, temper:10000, 'feed-cat':11200, 'feed-bird':8000, mirror:6200, portrait:6600, repair:6500 });
+  const DEFAULT_BEAMS = [
+    { polygon:[[2,13.4],[96,13.4],[96,16.9],[2,16.9]], origin:[49,15],dx:-.4,dy:-2.0,rotate:-.65 },
+    { polygon:[[2.3,17],[6.3,17],[6.3,58],[2.3,59]],origin:[4,18],dx:-1.1,dy:.2,rotate:-1.4 },
+    { polygon:[[93.2,16.8],[97,16],[97,70],[93.2,66]],origin:[95,18],dx:1.3,dy:-.3,rotate:1.35 },
+    { polygon:[[26.3,26],[30.3,26],[30.3,58.6],[26.3,58.6]],origin:[28,27],dx:-.8,dy:-.5,rotate:-.9 },
+    { polygon:[[72,26],[76,26],[76,58.5],[72,58.5]],origin:[74,27],dx:.9,dy:-.6,rotate:1.1 }
+  ];
+  let serial = 0;
+  const polygon = points => 'polygon(' + points.map(p=>Number(p[0])+'% '+Number(p[1])+'%').join(',') + ')';
+  function create(options) {
+    const doc=options?.document, cottage=options?.cottage, stage=cottage?.querySelector('#magicRoomStage');
+    if(!doc||!cottage||!stage)return {render(){},play(){return 0;},stop(){},destroy(){},getArtStatus:()=>({failedCount:0,loading:false,ready:false,catReady:false,failedURLs:[]})};
+    const view=doc.defaultView||global, resolve=source=>typeof options.resolveArt==='function'?String(options.resolveArt(source)):source;
+    const instance='ccv2-'+(++serial), state={summary:null,arranging:false,visible:false,today:''};
+    const art=[{key:'props',ready:false,loading:false,failed:false,generation:0},{key:'cat',ready:false,loading:false,failed:false,generation:0}];
+    const cues=new Set();let destroyed=false, started=false, effect='', timerJobs=[], paused=false, entry=0, action=0, lastArtStatus='', lastCat=null;
+    const make=(tag,cls,html)=>{const node=doc.createElement(tag);node.className=cls;if(html)node.innerHTML=html;return node;};
+    const architecture=make('div','ccv2-architecture');architecture.setAttribute('aria-hidden','true');
+    const layer=make('div','ccv2-layer');layer.setAttribute('aria-hidden','true');
+    const dust=make('div','ccv2-dust');
+    dust.innerHTML='<div class="ccv2-wall-film"></div>'+Array.from({length:4},(_,i)=>'<div class="ccv2-floor-zone ccv2-floor-zone-'+i+'"><span class="ccv2-dust-mounds"></span><span class="ccv2-dirty-tracks"></span></div>').join('')+
+      '<div class="ccv2-furniture-film"></div>'+Array.from({length:3},(_,i)=>'<span class="ccv2-cobweb ccv2-cobweb-'+i+'"><svg viewBox="0 0 100 100"><g fill="none" stroke="#a39b8e" stroke-width=".75"><path d="M0 0 100 100M0 0 100 55M0 0 55 100M0 0 100 15M0 0 15 100M10 0Q12 12 0 10M32 0Q36 36 0 32M57 0Q64 64 0 57M84 0Q96 96 0 84"/><path d="M20 20Q44 19 52 29M20 20Q19 44 29 52M40 40Q68 37 80 44M40 40Q37 68 44 80"/></g></svg></span>').join('');
+    const debris=make('div','ccv2-mischief');
+    debris.innerHTML='<span class="ccv2-prop ccv2-ripped-cushion"></span><span class="ccv2-prop ccv2-toppled-books"></span>'+Array.from({length:9},(_,i)=>'<i class="ccv2-cotton" style="--piece:'+i+'"></i>').join('')+Array.from({length:5},(_,i)=>'<i class="ccv2-paper-fragment" style="--piece:'+i+'"></i>').join('');
+    const cleaning=make('div','ccv2-cleaning','<span class="ccv2-painted-broom"></span><span class="ccv2-dust-gather"></span><span class="ccv2-clean-trail"></span><span class="ccv2-clean-sheen"></span>');
+    const scent=make('div','ccv2-scent','<span class="ccv2-prop ccv2-spray-bottle"><i class="ccv2-nozzle-mist"></i></span><span class="ccv2-spray-cone"></span><span class="ccv2-scent-ribbon ccv2-ribbon-a"></span><span class="ccv2-scent-ribbon ccv2-ribbon-b"></span><span class="ccv2-scent-ribbon ccv2-ribbon-c"></span>');
+    const feeding=make('div','ccv2-feeding','<span class="ccv2-prop ccv2-feed-bowl ccv2-bowl-empty"></span><span class="ccv2-prop ccv2-feed-bowl ccv2-bowl-full"></span><span class="ccv2-pet-warmth"></span><span class="ccv2-pet-stars">✧　·　✦<br>　·　✧　·<br>✧　·　✦</span>');
+    const restoration=make('div','ccv2-restoration','<span class="ccv2-repair-dust"></span><span class="ccv2-mirror-wipe"></span><span class="ccv2-portrait-brush"></span>');
+    [debris,cleaning,scent,feeding,restoration].forEach(n=>layer.appendChild(n));
+    stage.appendChild(architecture);stage.appendChild(layer);
+
+    function setGeometry(value) {
+      const list=Array.isArray(value?.beams)?value.beams:Array.isArray(value)?value:value&&typeof value==='object'?Object.values(value):DEFAULT_BEAMS;
+      architecture.innerHTML='';
+      list.forEach((raw,i)=>{
+        const spec=Array.isArray(raw)?{polygon:raw}:raw;
+        if(!Array.isArray(spec.polygon)||spec.polygon.length<3)return;
+        const voidNode=make('span','ccv2-joint-void'),beam=make('span','ccv2-wood-beam');
+        voidNode.style.clipPath=beam.style.clipPath=polygon(spec.polygon);
+        const origin=spec.origin||[50,20];beam.style.transformOrigin=origin[0]+'% '+origin[1]+'%';
+        beam.style.setProperty('--beam-x',(spec.dx??(i%2?1:-1))+'%');beam.style.setProperty('--beam-y',(spec.dy??-1.5)+'%');beam.style.setProperty('--beam-r',(spec.rotate??(i%2?1:-1))+'deg');beam.style.setProperty('--beam-delay',(i*.18)+'s');
+        beam.dataset.beam=String(i);architecture.appendChild(voidNode);architecture.appendChild(beam);
+      });
+      // Deposited dirt belongs on the room surfaces, below the real furniture.
+      // The broom and airborne loose objects use the separate foreground layer.
+      architecture.appendChild(dust);
+    }
+    setGeometry(options.roomGeometry);
+    function getArtStatus(){return {failedCount:art.filter(x=>x.failed).length,loading:art.some(x=>x.loading),ready:art[0].ready,catReady:art[1].ready,failedURLs:art.filter(x=>x.failed).map(x=>ART[x.key])};}
+    function announce(){const s=getArtStatus(),key=JSON.stringify(s);if(key===lastArtStatus)return;lastArtStatus=key;try{options.onArtStatus?.(s);}catch(_){} }
+    function cssUrl(url){return 'url("'+String(url).replace(/["\\\n\r]/g,'')+'")';}
+    function requestArt(index,retry){
+      const asset=art[index],generation=++asset.generation,image=doc.createElement('img');
+      if(asset.timeout)clearTimeout(asset.timeout);asset.image=image;asset.loading=true;asset.failed=false;
+      const source=resolve(ART[asset.key]),src=retry&&!/^(?:data:|blob:)/i.test(source)?source+(source.includes('?')?'&':'?')+'care_art_retry='+Date.now()+'-'+generation:source;
+      stage.style.setProperty('--ccv2-'+asset.key+'-art',cssUrl(src));
+      const current=()=>!destroyed&&asset.generation===generation;
+      const finish=ok=>{if(!current())return;clearTimeout(asset.timeout);asset.loading=false;asset.failed=!ok;asset.ready=ok;announce();paint();};
+      image.addEventListener('load',()=>{if(!current())return;const decoded=typeof image.decode==='function'?image.decode():Promise.resolve();Promise.resolve(decoded).then(()=>finish(image.naturalWidth>0),()=>finish(false));});
+      image.addEventListener('error',()=>finish(false));
+      asset.timeout=setTimeout(()=>{if(current()&&!asset.ready){asset.loading=false;asset.failed=true;announce();}},8000);image.src=src;announce();
+    }
+    function ensureArt(){if(started||destroyed)return;started=true;requestArt(0,false);requestArt(1,false);}
+    function retryArt(){if(destroyed)return;if(!started){ensureArt();return;}art.forEach((a,i)=>{if(a.failed)requestArt(i,true);});}
+    function isLive(){return !destroyed&&state.visible&&!state.arranging&&!doc.hidden&&cottage.open;}
+    function sound(kind,key){if(!isLive()||paused)return;const id=instance+':'+entry+':'+key;if(cues.has(id))return;cues.add(id);if(cues.size>160)cues.delete(cues.values().next().value);try{if(options.onCue)options.onCue(kind,{onceKey:id});else view.HanziGameFeedback?.playHouseholdCue?.(kind,{onceKey:id});}catch(_){} }
+    function stopSound(){try{if(options.onStopCue)options.onStopCue();else view.HanziGameFeedback?.stopHouseholdAudio?.();}catch(_){} }
+    function later(delay,callback){const job={remaining:delay,due:Date.now()+delay,callback,id:null};job.id=setTimeout(()=>{timerJobs=timerJobs.filter(j=>j!==job);if(!destroyed&&!paused&&isLive())callback();},delay);timerJobs.push(job);}
+    function clearJobs(){timerJobs.forEach(j=>clearTimeout(j.id));timerJobs=[];}
+    function anchor(selector,fallback){const node=stage.querySelector(selector),box=stage.getBoundingClientRect(),r=node?.getBoundingClientRect();if(!r||!box.width||!box.height||!r.width)return fallback;return{x:(r.left+r.width*.5-box.left)/box.width*100,y:(r.top+r.height*.88-box.top)/box.height*100,width:r.width/box.width*100};}
+    function placeAnchors(){
+      const cat=anchor('.magic-room-cat',{x:77,y:88,width:17}),bird=anchor('.magic-room-bird',{x:16,y:40,width:10}),cushion=anchor('.magic-room-cushion',{x:83,y:81,width:20}),books=anchor('.magic-room-books',{x:13,y:58,width:17}),mirror=anchor('.magic-room-mirror',{x:23,y:51,width:10.5}),portrait=anchor('.magic-room-portrait',{x:87.5,y:25,width:10.8});
+      for(const [key,a]of Object.entries({cat,bird,cushion,books,mirror,portrait})){stage.style.setProperty('--ccv2-'+key+'-x',a.x+'%');stage.style.setProperty('--ccv2-'+key+'-y',a.y+'%');stage.style.setProperty('--ccv2-'+key+'-w',a.width+'%');}
+      // The eating painting faces left. Its muzzle meets the rim on the floor,
+      // rather than intersecting a bowl painted behind the cat's belly.
+      stage.style.setProperty('--ccv2-bowl-x',(cat.x-8.2)+'%');stage.style.setProperty('--ccv2-bowl-y',Math.min(96,cat.y+1.0)+'%');
+      const item=stage.querySelector('.magic-room-cat');
+      if(item){item.style.setProperty('--ccv2-walk-x',(-7.3/Math.max(cat.width,1)*100)+'%');item.style.setProperty('--ccv2-walk-y','2%');}
+    }
+    function attachCat(){
+      const item=stage.querySelector('.magic-room-cat');
+      if(lastCat&&lastCat!==item)lastCat.classList.remove('ccv2-cat-owner','ccv2-cat-feeding');lastCat=item;
+      if(!item)return;
+      let body=item.querySelector('.ccv2-cat-body');if(!body){body=make('span','ccv2-cat-body');body.setAttribute('aria-hidden','true');item.appendChild(body);}
+      item.classList.toggle('ccv2-cat-owner',art[1].ready&&stage.classList.contains('ccv2-active'));
+      item.classList.toggle('ccv2-cat-feeding',effect==='feed-cat'&&isLive());
+      item.dataset.ccv2Cat=effect==='feed-cat'?'feeding':state.summary?.pets?.cat?.canFeed?'hungry':'idle';
+    }
+    function paint(){
+      if(destroyed)return;
+      const active=isLive()&&stage.classList.contains('cottage-v2-ready')&&art[0].ready;
+      stage.classList.toggle('ccv2-active',active);stage.classList.toggle('ccv2-paused',paused);stage.classList.toggle('ccv2-cat-ready',art[1].ready);
+      stage.dataset.ccv2Effect=effect;stage.dataset.ccv2Dust=String(Boolean(state.summary?.dust));stage.dataset.ccv2Event=state.summary?.event?.kind||'';
+      stage.dataset.ccv2Hungry=String(Boolean(state.summary?.pets?.cat?.owned&&state.summary.pets.cat.canFeed&&!effect));
+      stage.dataset.ccv2PetLevel=String(state.summary?.pets?.cat?.level||0);
+      attachCat();placeAnchors();
+      if(active&&art[1].ready&&state.summary?.pets?.cat?.canFeed&&!effect)sound('cat-hungry','hungry:'+state.today+':'+(state.summary.pets.cat.care||0));
+      if(active&&!effect&&state.summary?.event?.kind==='goblin')sound('sprites-mischief','mischief:'+state.summary.event.id);
+      if(active&&!effect&&state.summary?.event?.kind==='temper')sound('wood-grumble','temper:'+state.summary.event.id);
+    }
+    function render(next){
+      if(destroyed)return;
+      const was=state.visible;state.summary=next?.summary||null;state.visible=Boolean(next?.visible);state.arranging=Boolean(next?.arranging);state.today=String(next?.today||'');
+      if(state.visible&&!was)entry++;
+      if(isLive())ensureArt();else if(effect)stop();
+      paint();
+    }
+    function play(next){
+      if(!Object.hasOwn(durations,next)||!isLive())return 0;
+      clearJobs();stopSound();paused=false;effect=next;const cueKey=next+':action:'+(++action);
+      // Restart CSS timelines even when the same action is replayed in the
+      // independent review page. No saved counter is changed here.
+      stage.dataset.ccv2Effect='';void stage.offsetWidth;paint();
+      const start={clean:'sweep',goblin:'sprites-mischief',temper:'wood-grumble','feed-cat':'cat-hungry',repair:'sweep',mirror:'perfume-spray',portrait:'perfume-spray'}[next];if(start)sound(start,cueKey+':start');
+      if(next==='clean'){later(2600,()=>sound('sweep',cueKey+':middle'));later(5900,()=>sound('sweep',cueKey+':finish'));}
+      if(next==='temper')later(1600,()=>sound('perfume-spray',cueKey+':spray'));
+      if(next==='feed-cat'){later(2850,()=>sound('cat-eat',cueKey+':eat'));later(6800,()=>sound('cat-content',cueKey+':content'));}
+      if(next==='goblin')later(2500,()=>sound('sweep',cueKey+':restore'));
+      later(durations[next],()=>{effect='';paint();});return durations[next];
+    }
+    function stop(){clearJobs();stopSound();effect='';paused=false;stage.classList.remove('ccv2-paused');if(lastCat)lastCat.classList.remove('ccv2-cat-feeding');if(!destroyed)paint();}
+    function pause(){if(destroyed||paused)return;paused=true;timerJobs.forEach(j=>{clearTimeout(j.id);j.remaining=Math.max(0,j.due-Date.now());});stage.classList.add('ccv2-paused');stopSound();}
+    function resume(){if(destroyed||!paused||!isLive())return;paused=false;stage.classList.remove('ccv2-paused');const pending=timerJobs;timerJobs=[];pending.forEach(j=>later(j.remaining,j.callback));}
+    const onClick=event=>{if(!effect&&isLive()&&event.target?.closest?.('.magic-room-cat')){sound('cat-content','cat:free:'+Date.now());const item=stage.querySelector('.magic-room-cat');item?.classList.add('ccv2-cat-greeting');later(2400,()=>item?.classList.remove('ccv2-cat-greeting'));}};
+    stage.addEventListener('click',onClick);
+    const observer=typeof view.MutationObserver==='function'?new view.MutationObserver(records=>{if(records.some(r=>Array.from(r.addedNodes||[]).some(n=>n.nodeType===1&&!n.classList?.contains('ccv2-cat-body'))))paint();}):null;
+    const objects=stage.querySelector('#magicRoomObjects');if(objects)observer?.observe(objects,{childList:true});
+    const onResize=()=>{if(!destroyed)placeAnchors();};view.addEventListener?.('resize',onResize);
+    return {render,play,stop,pause,resume,retryArt,getArtStatus,setRoomGeometry:setGeometry,durations,handles:kind=>Object.hasOwn(durations,kind),destroy(){if(destroyed)return;destroyed=true;stop();observer?.disconnect();stage.removeEventListener('click',onClick);view.removeEventListener?.('resize',onResize);art.forEach(a=>{a.generation++;clearTimeout(a.timeout);a.image?.removeAttribute('src');});lastCat?.classList.remove('ccv2-cat-owner','ccv2-cat-feeding','ccv2-cat-greeting');lastCat?.querySelector('.ccv2-cat-body')?.remove();architecture.remove();layer.remove();stage.classList.remove('ccv2-active','ccv2-paused','ccv2-cat-ready');for(const key of ['ccv2Effect','ccv2Dust','ccv2Event','ccv2Hungry','ccv2PetLevel'])delete stage.dataset[key];}};
+  }
+  global.HanziCottageCareEffectsV2=Object.freeze({create,durations,ART});
+})(typeof window!=='undefined'?window:globalThis);
+
+</script>
 <script data-source="magic-shop.js">
 (function (global) {
   'use strict';
@@ -17200,6 +17635,46 @@ function updateArmorBindings(chains,count,changed) {
       [[983,650],[1018,651],[1021,822],[985,825]]),
     'blue-velvet-curtains': registeredRoomArt('assets/shop/room-curtains-fitted.webp', [77, 245, 317, 405],
       [[88,245],[384,245],[394,650],[305,650],[304,586],[319,531],[328,486],[333,465],[313,422],[296,366],[285,304],[281,277],[195,277],[185,327],[174,371],[156,419],[133,465],[139,499],[150,550],[164,609],[169,650],[77,650]])
+  });
+  // The new room keeps its glass doors and the walk to them free. Coordinates
+  // register to the 1086 × 1448 painting, not to a device's screen dimensions.
+  const ROOM_V2_GEOMETRY = Object.freeze({
+    topBeam: [[2.8,13.4],[97.2,13.4],[96.5,16.5],[3.1,16.7]],
+    leftPillar: [[.8,16.7],[5,17],[5,58.7],[1.8,59.5]],
+    rightPillar: [[93.4,16.9],[97,16.7],[97.3,59],[93.8,59]],
+    doorLeftPost: [[26.1,17.2],[29.6,17.4],[30,58.5],[26.1,58.7]],
+    doorRightPost: [[72.8,17.2],[76.5,16.8],[76.2,58.5],[73,58.4]]
+  });
+  const ROOM_V2_FIT_ART = Object.freeze({
+    'star-moon-bedding': registeredRoomArt('assets/shop/cottage-room-dressed-v2.webp', [843,645,243,395],
+      [[855,657],[1039,645],[1060,716],[1086,718],[1086,947],[1021,965],[999,941],[959,917],[907,887],[857,857],[848,828],[852,778],[867,743]],
+      [[1008,815],[1040,817],[1039,1031],[1005,1035]]),
+    'blue-velvet-curtains': registeredRoomArt('assets/shop/cottage-room-dressed-v2.webp', [258,238,580,623],
+      [[258,857],[273,608],[286,566],[290,383],[294,362],[336,314],[399,275],[478,248],[543,240],[611,244],[683,267],[751,305],[799,347],[818,365],[834,857],[740,857],[739,802],[756,623],[746,589],[713,530],[689,419],[670,276],[615,262],[545,255],[480,263],[438,278],[415,419],[386,528],[349,589],[342,624],[353,806],[354,857]])
+  });
+  const ROOM_V2_DEFAULTS = Object.freeze({
+    runes: { x: 23, foot: 84, width: 34 },
+    chair: { x: 30, foot: 94, width: 23 },
+    cushion: { x: 82, foot: 92, width: 28 },
+    moon: { x: 64, foot: 91, width: 24 },
+    books: { x: 23.3, foot: 58.7, width: 17, support: 'back-wall', z: 81 },
+    cupboard: { x: 76, foot: 73.5, width: 15 },
+    rug: { x: 53, foot: 97, width: 60, z: 3 },
+    tapestry: { x: 87.5, y: 34, width: 19, support: 'wall' },
+    mirror: { x: 10, y: 43.2, width: 8.5, support: 'wall' },
+    hearth: { x: 10, foot: 58.7, width: 19, support: 'back-wall' },
+    portrait: { x: 87.5, y: 20.7, width: 10.8, support: 'wall' },
+    broom: { x: 94, foot: 87, width: 13 },
+    trunk: { x: 14, foot: 97, width: 22 },
+    bird: { x: 19.4, foot: 37.1, width: 9.5, support: 'window' },
+    cat: { x: 52, foot: 97, width: 17 }
+  });
+  const ROOM_V2_SMALL_WIDTHS = Object.freeze({ candle: 8.7, quill: 8.2, bottles: 9,
+    tea: 13, atlas: 12.5, cauldron: 10.5, crystal: 7 });
+  const ROOM_V2_FLOOR_ZONES = Object.freeze({
+    runes: [.2,.27,.82,.86], chair: [.28,.36,.93,.97], cushion: [.79,.87,.90,.95],
+    moon: [.60,.67,.89,.94], cupboard: [.75,.78,.72,.755],
+    trunk: [.12,.18,.955,.976], cat: [.50,.54,.965,.976], broom: [.925,.95,.85,.9]
   });
   const ART = ['furniture-atlas.webp', 'room-atlas.webp', 'curios-atlas.webp', 'companions-atlas.webp'];
   const SVG_START = '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">';
@@ -17283,6 +17758,9 @@ function updateArmorBindings(chains,count,changed) {
     let householdOpening = false;
     let householdAnimation = '';
     let householdAnimationTimer;
+    let householdCueTimers = [];
+    let householdAnimationDeadline = 0, householdAnimationRemaining = 0, householdPaused = false;
+    let householdUsesStoryAudio = false;
     let lastOutcomeSeen = null;
     let householdOutcomeInitialized = false;
     let pendingHouseholdOutcome = null;
@@ -17317,8 +17795,20 @@ function updateArmorBindings(chains,count,changed) {
     }
 
     const motionArtUrl = artUrl('assets/shop/special-motion-atlas.webp');
-    let householdArt = '', householdExtraArt = '', householdSpriteArt = '', householdWerewolfArt = '', householdArtStarted = false;
-    const householdProbes = [], householdArtGeneration = [0, 0, 0, 0], householdArtTimers = [null, null, null, null];
+    const householdArtEntries = [
+      ['assets/shop/household-care-atlas-v1.webp', 'household-care-ready', '--hh-care-art'],
+      ['assets/shop/household-tools-atlas-v1.webp', 'household-extra-ready', '--hh-extra-art'],
+      ['assets/story/enchant-actors-atlas-v1.webp', 'household-sprite-ready', '--hh-sprite-art'],
+      ['assets/shop/household-werewolf-v1.webp', 'household-werewolf-ready', '--hh-werewolf-art'],
+      ['assets/shop/cottage-room-v2.webp', 'cottage-v2-ready', '--cottage-room-art'],
+      ['assets/shop/cottage-room-dressed-v2.webp', 'cottage-dressings-ready', '--cottage-dressed-art'],
+      ['assets/shop/cottage-werewolf-full-v2.webp', 'cottage-werewolf-full-ready', '--cottage-werewolf-art']
+    ];
+    let householdArtStarted = false, householdArtSources = [], careEffects = null;
+    const householdProbes = [], householdArtGeneration = householdArtEntries.map(() => 0), householdArtTimers = householdArtEntries.map(() => null);
+    const roomV2Ready = () => cottage.classList.contains('cottage-v2-ready');
+    const roomSignature = () => JSON.stringify([state.owned, state.roomPositions, state.displayPlaces,
+      state.household?.pets, roomV2Ready(), cottage.classList.contains('cottage-dressings-ready')]);
 
     cottage.classList.add('magic-shop-enabled');
     cottage.dataset.shopReady = 'false';
@@ -17329,27 +17819,37 @@ function updateArmorBindings(chains,count,changed) {
       if (destroyed || (householdArtStarted && !retryOnly)) return;
       if (!householdArtStarted) {
         householdArtStarted = true;
-        householdArt = artUrl('assets/shop/household-care-atlas-v1.webp');
-        householdExtraArt = artUrl('assets/shop/household-tools-atlas-v1.webp');
-        householdSpriteArt = artUrl('assets/story/enchant-actors-atlas-v1.webp');
-        householdWerewolfArt = artUrl('assets/shop/household-werewolf-v1.webp');
+        householdArtSources = householdArtEntries.map(([source]) => artUrl(source));
       }
-      [[householdArt, 'household-care-ready', '--hh-care-art'], [householdExtraArt, 'household-extra-ready', '--hh-extra-art'], [householdSpriteArt, 'household-sprite-ready', '--hh-sprite-art'], [householdWerewolfArt, 'household-werewolf-ready', '--hh-werewolf-art']].forEach(([original, name, variable], index) => {
+      householdArtEntries.forEach(([, name, variable], index) => {
+        const original = householdArtSources[index];
         if (retryOnly && !householdArtFailed.has(index)) return;
         clearTimeout(householdArtTimers[index]);
         const token = ++householdArtGeneration[index], image = doc.createElement('img');
         householdProbes[index] = image;
         const live = () => !destroyed && token === householdArtGeneration[index];
-        image.addEventListener('load', () => { if (live() && image.naturalWidth > 0) { clearTimeout(householdArtTimers[index]); householdArtTimers[index] = null; cottage.classList.add(name); householdArtFailed.delete(index); renderHousehold(); } });
-        image.addEventListener('error', () => { if (live()) { clearTimeout(householdArtTimers[index]); householdArtTimers[index] = null; cottage.classList.remove(name); householdArtFailed.add(index); renderHousehold(); } });
+        const fail = () => { if (live()) { clearTimeout(householdArtTimers[index]); householdArtTimers[index] = null; const hadLayout = roomV2Ready(); cottage.classList.remove(name); householdArtFailed.add(index); if (index >= 4 && hadLayout) { if (dragging) cancelRoomDrag(); renderedRoomSignature = null; renderRoom(); } else renderHousehold(); } };
+        image.addEventListener('load', () => {
+          if (!live()) return;
+          Promise.resolve(typeof image.decode === 'function' ? image.decode() : null).then(() => {
+            if (!live()) return;
+            if (!(image.naturalWidth > 0)) { fail(); return; }
+            clearTimeout(householdArtTimers[index]); householdArtTimers[index] = null;
+            cottage.classList.add(name); householdArtFailed.delete(index);
+            if (index >= 4) { if (dragging) cancelRoomDrag(); renderedRoomSignature = null; renderRoom(); } else renderHousehold();
+          }, fail);
+        });
+        image.addEventListener('error', fail);
         householdArtTimers[index] = setTimeout(() => {
-          if (!live() || image.naturalWidth > 0) return;
+          if (!live() || cottage.classList.contains(name)) return;
           // A hanging request may never emit error. Offer a fresh attempt,
           // while a late success from this live attempt can still recover.
           householdArtFailed.add(index); renderHousehold();
         }, 8000);
         const src = !retryOnly || /^(?:blob:|data:)/i.test(original) ? original : original + (original.includes('?') ? '&' : '?') + 'household_art_retry=' + Date.now() + '-' + token;
-        cottage.style.setProperty(variable, 'url("' + src.replace(/["\\\n\r]/g, '') + '")');
+        const cssSource = 'url("' + src.replace(/["\\\n\r]/g, '') + '")';
+        if (cottage.style.getPropertyValue(variable) !== cssSource) cottage.classList.remove(name);
+        cottage.style.setProperty(variable, cssSource);
         image.src = src;
       });
     }
@@ -17366,18 +17866,18 @@ function updateArmorBindings(chains,count,changed) {
           <section class="magic-panel magic-room-panel" data-shop-panel="room" aria-label="我的巫师房间">
             <div class="magic-room-toolbar"><span id="magicShopOwnedCount">已收藏 0 / ${items.length}</span>
               <div class="magic-room-toolbar-actions"><button id="magicHouseholdEntry" class="magic-button" type="button">小屋照料</button><button id="magicRoomArrange" class="magic-button" type="button" aria-pressed="false">布置房间</button><button id="magicShopEntry" class="magic-button magic-button-primary" type="button">去商店选购 <span aria-hidden="true">→</span></button></div></div>
-            <div class="magic-arrange-guidance" id="magicRoomArrangeGuidance" hidden><p id="magicRoomArrangeHint">家具可在地板上拖动，小摆件靠近桌面或窗台会自动放稳，并随家具移动。床品和窗帘会贴合原来的床窗。松手保存，空白处仍可上下滑动。</p><p id="magicRoomPositionStatus" role="status" aria-live="polite"></p><button type="button" class="magic-button magic-button-small" id="magicRoomPositionRetry" hidden>重试保存位置</button></div>
+            <div class="magic-arrange-guidance" id="magicRoomArrangeGuidance" hidden><p id="magicRoomArrangeHint">家具可在各自的布置区域内拖动，门前和伙伴身边会留出通道。小摆件靠近桌面或窗台会自动放稳，并随家具移动。床品和窗帘会贴合床铺与门窗。松手保存，空白处仍可上下滑动。</p><p id="magicRoomPositionStatus" role="status" aria-live="polite"></p><button type="button" class="magic-button magic-button-small" id="magicRoomPositionRetry" hidden>重试保存位置</button></div>
             <div class="hh-art-alert" id="magicHouseholdRoomArtAlert" hidden><span>照料画面暂未加载，账本与学习不受影响。</span><button type="button" id="magicHouseholdRoomArtRetry" class="magic-button magic-button-small">重载照料图片</button></div>
             <div class="magic-room-stage" id="magicRoomStage" aria-label="可点按藏品的巫师房间">
               <div class="magic-room-background" aria-hidden="true"></div>
               <div class="magic-room-objects" id="magicRoomObjects"></div>
-              <div class="magic-room-household" id="magicRoomHousehold" aria-hidden="true"><div class="hh-dust"></div><div class="hh-room-fragment hh-roof"></div><div class="hh-room-fragment hh-left-wall"></div><div class="hh-room-fragment hh-right-wall"></div><span class="hh-goblin hh-goblin-a"></span><span class="hh-goblin hh-goblin-b"></span><span class="hh-goblin hh-goblin-c"></span><span class="hh-wolf-window"><span class="hh-wolf"></span><span class="hh-window-shield"></span></span><span class="hh-ward-seal hh-ward-seal-window"></span><span class="hh-ward-seal hh-ward-seal-door"></span><div class="hh-claw-mark"></div><span class="hh-cleaning-broom"></span><span class="hh-fed-food"></span><div class="hh-sweep-vortex"></div><div class="hh-perfume-mist"></div><div class="hh-protective-light"></div><div class="hh-pet-affection"></div></div>
+              <div class="magic-room-household" id="magicRoomHousehold" aria-hidden="true"><div class="hh-dust"></div><div class="hh-room-fragment hh-roof"></div><div class="hh-room-fragment hh-left-wall"></div><div class="hh-room-fragment hh-right-wall"></div><span class="hh-goblin hh-goblin-a"></span><span class="hh-goblin hh-goblin-b"></span><span class="hh-goblin hh-goblin-c"></span><span class="hh-wolf-window"><span class="hh-wolf"></span><span class="hh-window-shield"></span></span><span class="hh-door-wood hh-door-centre"></span><span class="hh-door-wood hh-door-crossbar"></span><span class="hh-small-window-shield"></span><span class="hh-ward-seal hh-ward-seal-window"></span><span class="hh-ward-seal hh-ward-seal-door"></span><div class="hh-claw-mark"></div><span class="hh-cleaning-broom"></span><span class="hh-fed-food"></span><div class="hh-sweep-vortex"></div><div class="hh-perfume-mist"></div><div class="hh-protective-light"></div><div class="hh-pet-affection"></div></div>
               <div class="hh-foreground-magic" id="magicHouseholdForeground" aria-hidden="true"><span class="hh-perfume"></span></div>
               <div class="hh-ward-targets" id="magicWardTargets" aria-label="门窗防狼符" hidden><button type="button" data-ward-place="window" aria-label="给窗户贴防狼符">窗符</button><button type="button" data-ward-place="door" aria-label="给门口贴防狼符">门符</button></div>
               <div class="magic-room-empty" id="magicRoomEmpty"><strong>小屋等着你的第一件藏品</strong><span>攒下古银币，挑一件喜欢的奇物。<br>买下后点「布置房间」，就能拖动摆放。</span></div>
               <p class="magic-room-hint" id="magicRoomHint" hidden>点一下藏品，看看它的小魔法</p>
             </div>
-            <p class="magic-live-message" id="magicRoomMagicStatus" aria-live="polite">这里是你的房间，原来的床、木凳和窗户一直都在。</p>
+            <p class="magic-live-message" id="magicRoomMagicStatus" aria-live="polite">点一下藏品，看看它的小魔法。每件藏品都有默认位置，也可以亲手重新布置。</p>
             <div class="hh-room-note" id="magicHouseholdRoomNote" hidden></div>
             <div class="magic-collection">
               <button class="magic-collection-toggle" id="magicCollectionToggle" type="button" aria-expanded="false" aria-controls="magicCollectionBody">我的藏品 <span id="magicCollectionCount">0 件</span><span class="magic-chevron" aria-hidden="true">⌄</span></button>
@@ -17496,8 +17996,17 @@ function updateArmorBindings(chains,count,changed) {
       const supported = householdSupported(), summary = householdSummary();
       el('magicHouseholdEntry').hidden = !supported;
       el('magicShopHouseholdEntry').hidden = !supported;
-      el('magicHouseholdArtAlert').hidden = !supported || !householdArtFailed.size;
-      el('magicHouseholdRoomArtAlert').hidden = !supported || !householdArtFailed.size;
+      const v2 = view.HanziCottageCareEffectsV2 || global.HanziCottageCareEffectsV2;
+      if (supported && !careEffects && typeof v2?.create === 'function') careEffects = v2.create({
+        document: doc, cottage, resolveArt: artUrl, roomGeometry: ROOM_V2_GEOMETRY,
+        onCue(kind, cueOptions) { try { return view.HanziGameFeedback?.playHouseholdCue?.(kind, cueOptions) || 0; } catch (_) { return 0; } },
+        onArtStatus() { if (!destroyed) renderHousehold(); }
+      });
+      careEffects?.render?.({ summary, arranging, visible: Boolean(cottage.open && panel === 'room' && !doc.hidden),
+        today: typeof ledger.today === 'function' ? ledger.today() : undefined });
+      const failedArtCount = Array.from(householdArtFailed).filter(index => !(index === 3 && roomV2Ready() && cottage.classList.contains('cottage-werewolf-full-ready'))).length + (Number(careEffects?.getArtStatus?.()?.failedCount) || 0);
+      el('magicHouseholdArtAlert').hidden = !failedArtCount;
+      el('magicHouseholdRoomArtAlert').hidden = !failedArtCount;
       const stage = el('magicRoomStage'), overlay = el('magicRoomHousehold');
       const event = summary?.event, copy = householdEventCopy(summary);
       stage.classList.toggle('hh-is-dusty', Boolean(summary?.dust));
@@ -17552,20 +18061,69 @@ function updateArmorBindings(chains,count,changed) {
       el('magicHouseholdBackup').disabled = householdBusy || !healthy() || typeof ledger.exportBackup !== 'function';
     }
 
+    function finishHouseholdEffect() {
+      householdAnimation = ''; householdAnimationDeadline = 0; householdAnimationRemaining = 0;
+      if (!destroyed) renderHousehold();
+    }
+
+    function clearHouseholdCueTimers() {
+      householdCueTimers.forEach(job => clearTimeout(job.timer)); householdCueTimers = [];
+    }
+
+    function queueHouseholdCue(delay, callback) {
+      const job = { remaining: delay, due: Date.now() + delay, callback, timer: null };
+      job.timer = setTimeout(() => { householdCueTimers = householdCueTimers.filter(other => other !== job); if (!householdPaused) callback(); }, delay);
+      householdCueTimers.push(job);
+    }
+
+    function pauseHouseholdEffects() {
+      if (destroyed || householdPaused) return;
+      householdPaused = true; cottage.classList.add('cottage-effects-paused'); careEffects?.pause?.();
+      clearTimeout(householdAnimationTimer);
+      householdAnimationRemaining = Math.max(0, householdAnimationDeadline - Date.now());
+      householdCueTimers.forEach(job => { clearTimeout(job.timer); job.remaining = Math.max(0, job.due - Date.now()); });
+      try { if (householdUsesStoryAudio) view.HanziGameFeedback?.stopStoryAudio?.(); else view.HanziGameFeedback?.stopHouseholdAudio?.(); } catch (_) {}
+    }
+
+    function resumeHouseholdEffects() {
+      if (destroyed || !householdPaused || !cottage.open || doc.hidden || panel !== 'room') return;
+      householdPaused = false; cottage.classList.remove('cottage-effects-paused'); careEffects?.resume?.();
+      if (householdAnimation) { householdAnimationDeadline = Date.now() + householdAnimationRemaining; householdAnimationTimer = setTimeout(finishHouseholdEffect, householdAnimationRemaining); }
+      const jobs = householdCueTimers; householdCueTimers = []; jobs.forEach(job => queueHouseholdCue(job.remaining, job.callback));
+    }
+
     function playHouseholdEffect(effect, message) {
-      if (destroyed || !effect || !cottage.open || doc.hidden) return;
+      // A completed save may update the summary while the review is paused;
+      // it must not restart movement or sound behind the frozen frame.
+      if (destroyed || householdPaused || !effect || !cottage.open || doc.hidden) return;
+      if (householdUsesStoryAudio) { try { view.HanziGameFeedback?.stopStoryAudio?.(); } catch (_) {} }
+      householdUsesStoryAudio = false;
+      careEffects?.stop?.();
+      clearHouseholdCueTimers(); householdPaused = false; cottage.classList.remove('cottage-effects-paused');
       householdAnimation = effect;
       clearTimeout(householdAnimationTimer);
       renderHousehold();
       if (message) el('magicRoomMagicStatus').textContent = message;
       const sound = ({ clean: 'unfold', goblin: 'tiptoe', temper: 'awaken', 'wolf-ward': 'unlock', 'wolf-blocked': 'portal', repair: 'kneel', mirror: 'jewel', portrait: 'delight', 'feed-cat': 'delight', 'feed-bird': 'fairy' })[effect];
-      try { view.HanziGameFeedback?.unlock?.(); if (sound) view.HanziGameFeedback?.playStoryCue?.(sound, 1); } catch (_) {}
+      const v2 = view.HanziCottageCareEffectsV2 || global.HanziCottageCareEffectsV2;
+      const staged = Boolean(roomV2Ready() && careEffects?.getArtStatus?.()?.ready && careEffects?.play &&
+        (effect !== 'feed-cat' || careEffects?.getArtStatus?.()?.catReady));
+      try {
+        view.HanziGameFeedback?.unlock?.();
+        if (staged && !['wolf-ward', 'wolf-blocked'].includes(effect)) careEffects.play(effect);
+        if (sound && (!staged || ['wolf-ward', 'wolf-blocked', 'feed-bird'].includes(effect))) {
+          view.HanziGameFeedback?.playStoryCue?.(sound, 1); householdUsesStoryAudio = true;
+        }
+        if (effect === 'wolf-blocked') [2300, 4500].forEach(delay => queueHouseholdCue(delay, () => {
+          if (!destroyed && cottage.open && !doc.hidden && householdAnimation === effect) view.HanziGameFeedback?.playHouseholdCue?.('ward-hit');
+        }));
+      } catch (_) {}
       if (effect === 'feed-cat' || effect === 'feed-bird') {
         const target = el('magicRoomObjects').querySelector('[data-item-id="' + (effect === 'feed-cat' ? 'wizard-cat' : 'golden-bird') + '"]');
         if (target) {
           const r = target.getBoundingClientRect(), box = el('magicRoomStage').getBoundingClientRect();
           if (box.width && box.height) { el('magicRoomHousehold').style.setProperty('--hh-pet-x', ((r.left + r.width / 2 - box.left) / box.width * 100) + '%'); el('magicRoomHousehold').style.setProperty('--hh-pet-y', ((r.top + r.height / 2 - box.top) / box.height * 100) + '%'); }
-          playMagic(target, byId.get(effect === 'feed-cat' ? 'wizard-cat' : 'golden-bird'));
+          if (!staged || effect === 'feed-bird') playMagic(target, byId.get(effect === 'feed-cat' ? 'wizard-cat' : 'golden-bird'));
         }
       }
       if (effect === 'goblin' && ownedIds().has('wizard-cat')) {
@@ -17573,7 +18131,10 @@ function updateArmorBindings(chains,count,changed) {
         if (cat) playMagic(cat, byId.get('wizard-cat'));
         el('magicRoomMagicStatus').textContent = (message || '地精正在离开。') + ' 巫师猫也赶来帮你盯住了这群捣蛋鬼。';
       }
-      householdAnimationTimer = setTimeout(() => { householdAnimation = ''; if (!destroyed) renderHousehold(); }, effect === 'wolf-blocked' ? 10400 : 5200);
+      const duration = effect === 'wolf-blocked' ? 10400 : staged ? Number(v2?.durations?.[effect]) ||
+        ({ clean: 8400, goblin: 8200, temper: 10000, 'feed-cat': 11200, 'feed-bird': 8000, mirror: 6200, portrait: 6600, repair: 6500 })[effect] || 5200 : 5200;
+      householdAnimationRemaining = duration + (staged ? 100 : 0); householdAnimationDeadline = Date.now() + householdAnimationRemaining;
+      householdAnimationTimer = setTimeout(finishHouseholdEffect, householdAnimationRemaining);
     }
 
     async function refreshHousehold() {
@@ -17599,6 +18160,7 @@ function updateArmorBindings(chains,count,changed) {
 
     async function householdAction(action, id, target) {
       if (destroyed || householdBusy || !healthy()) return;
+      try { view.HanziGameFeedback?.unlock?.(); void view.HanziGameFeedback?.preloadHouseholdAudio?.(); } catch (_) {}
       const item = householdSupplies().find(candidate => candidate.id === id);
       if (!item) return;
       householdBusy = true; householdNotice = null; renderHousehold();
@@ -17651,6 +18213,7 @@ function updateArmorBindings(chains,count,changed) {
 
     function retryHouseholdArt() {
       loadHouseholdArt(true);
+      careEffects?.retryArt?.();
     }
 
     function artStyle(item) {
@@ -17732,6 +18295,7 @@ function updateArmorBindings(chains,count,changed) {
 
     function chooseDisplayDefaults() {
       if (displayIsAuthoritative) return;
+      if (roomV2Ready()) { Object.keys(displayed).forEach(key => { delete displayed[key]; }); return; }
       const owned = items.filter(item => owns(item) && smallItem(item) && !state.roomPositions?.[item.id]);
       PLACES.forEach(place => { if (displayed[place.id] && !owns(byId.get(displayed[place.id]) || {})) delete displayed[place.id]; });
       const shown = new Set(Object.values(displayed));
@@ -17743,6 +18307,7 @@ function updateArmorBindings(chains,count,changed) {
     }
 
     function roomArt(item) {
+      if (roomV2Ready() && (item._effect === 'bedding' || item._effect === 'curtains')) return ROOM_V2_FIT_ART[item.id];
       return options.roomFitArt?.[item.id] || item.roomArt || ROOM_FIT_ART[item.id];
     }
 
@@ -17752,7 +18317,7 @@ function updateArmorBindings(chains,count,changed) {
       const src = artUrl(art.src).replace(/["\\\n\r]/g, '');
       const registered = art.fullFrame ? ';--room-fit-size:' + (10000 / art.width) + '% ' + (10000 / art.height) + '%;--room-fit-position:' +
         (art.x / (100 - art.width) * 100) + '% ' + (art.y / (100 - art.height) * 100) + '%' : '';
-      const restore = art.restore ? '<span class="magic-room-bed-post-restore" style="--shop-art:url(&quot;' + escapeHtml(artUrl('assets/herbalist/cottage.webp')) + '&quot;)' + registered + ';clip-path:' + art.restore + '" aria-hidden="true"></span>' : '';
+      const restore = art.restore ? '<span class="magic-room-bed-post-restore" style="--shop-art:url(&quot;' + escapeHtml(artUrl(roomV2Ready() ? 'assets/shop/cottage-room-v2.webp' : 'assets/herbalist/cottage.webp')) + '&quot;)' + registered + ';clip-path:' + art.restore + '" aria-hidden="true"></span>' : '';
       return '<span class="magic-item-art magic-room-fit-art" style="--shop-art:url(&quot;' + escapeHtml(src) + '&quot;)' + registered + '" aria-hidden="true"></span>' + magicMarkup(item._effect) + restore;
     }
 
@@ -17774,6 +18339,12 @@ function updateArmorBindings(chains,count,changed) {
     function basePlacement(item) {
       const art = roomArt(item);
       if (art) return [art.x + art.width / 2, art.y + art.height / 2, art.width, item._effect === 'bedding' ? 53 : 38, art.height];
+      if (roomV2Ready()) {
+        const p = ROOM_V2_DEFAULTS[item._effect] || { x: 20, foot: 82, width: ROOM_V2_SMALL_WIDTHS[item._effect] || 12 };
+        const height = p.width * .75, contact = CONTACTS[item._index] || [.5, .95, .6];
+        const y = Number.isFinite(p.y) ? p.y : p.foot - (contact[1] - .5) * height;
+        return [p.x, y, p.width, p.z || Math.round(p.foot || y), height];
+      }
       const initial = [...(POSITIONS[item._index] || ({ bird: [18, 33.569, 11, 43], cat: [67, 84, 20, 91],
         portrait: [81, 27, 16, 39], broom: [88, 64, 14, 73], trunk: [23, 78, 22, 85] })[item._effect] || [50, 68, 12, 75])];
       // These defaults leave a visible gap when both back-wall furnishings are
@@ -17793,6 +18364,14 @@ function updateArmorBindings(chains,count,changed) {
         return { id: placeId, support: id, name, x: p[0] / 100 + (x - .5) * p[2] / 100,
           y: p[1] / 100 + (y - .5) * p[4] / 100, z: p[3] + 2 };
       };
+      if (roomV2Ready()) {
+        if (placeId === 'window') return { id: placeId, support: 'window', name: '左窗台', x: .112, y: .371, z: 43 };
+        if (placeId === 'crate') return owns(desk) ? surface(desk, .7, .29, 'oak-desk', '书桌右侧') :
+          { id: placeId, support: 'floor', name: '左侧地板', x: .17, y: .83, z: 84 };
+        if (owns(cabinet)) return surface(cabinet, .5, .15, 'brass-bedside-cabinet', '床头柜面');
+        if (owns(desk)) return surface(desk, .35, .33, 'oak-desk', '书桌左侧');
+        return { id: placeId, support: 'floor', name: '右侧地板', x: .79, y: .75, z: 76 };
+      }
       if (placeId === 'window') return { id: placeId, support: 'window', name: '窗台', x: .263, y: .371, z: 43 };
       if (placeId === 'crate') return owns(desk) ? surface(desk, .53, .265, 'oak-desk', '书桌左侧') :
         { id: placeId, support: 'stool', name: '原木凳面', x: .076, y: .469, z: 56 };
@@ -17803,11 +18382,77 @@ function updateArmorBindings(chains,count,changed) {
 
     function supportedPlacement(item, surface) {
       const widths = [10, 11, 13, 16, 17, 14, 13];
-      const width = widths[item._index - 12] || 12;
+      const width = roomV2Ready() ? ROOM_V2_SMALL_WIDTHS[item._effect] || 12 : widths[item._index - 12] || 12;
       const contact = CONTACTS[item._index] || [.5, .95, .6];
       const height = width * .75;
       return [surface.x * 100 - (contact[0] - .5) * width, surface.y * 100 - (contact[1] - .5) * height,
         width, surface.z, height, surface.support];
+    }
+
+    function defaultSmallSurface(item) {
+      const surface = (id, x, y, name) => {
+        const supportItem = byId.get(id);
+        if (!supportItem || !owns(supportItem)) return null;
+        const p = roomPlacement(supportItem);
+        return { support: id, name, x: p[0] / 100 + (x - .5) * p[2] / 100,
+          y: p[1] / 100 + (y - .5) * p[4] / 100, z: p[3] + 2 };
+      };
+      const floor = (x, y) => ({ support: 'floor', name: '地板', x, y, z: Math.round(y * 100) + 1 });
+      switch (item._effect) {
+        case 'candle': return { support: 'window', name: '左窗台', x: .112, y: .371, z: 44 };
+        case 'quill': return surface('oak-desk', .7, .29, '书桌右侧') || floor(.14, .83);
+        case 'atlas': return surface('oak-desk', .35, .33, '书桌左侧') || floor(.27, .855);
+        case 'bottles': return surface('brass-bedside-cabinet', .5, .15, '床头柜面') || floor(.13, .67);
+        case 'tea': return surface('moon-tea-table', .48, .28, '月相茶桌') || floor(.76, .84);
+        case 'crystal': return surface('whisper-bookshelf', .55, .43, '书架中层') || floor(.79, .74);
+        case 'cauldron': return floor(.10, .632);
+        default: return floor(.2, .82);
+      }
+    }
+
+    function roomPlacementV2(item, initial, saved) {
+      if (item._effect === 'bedding' || item._effect === 'curtains') return [...initial, item._effect === 'bedding' ? 'bed' : 'door'];
+      if (!saved && smallItem(item)) return supportedPlacement(item, defaultSmallSurface(item));
+      const p = ROOM_V2_DEFAULTS[item._effect] || {};
+      const point = saved || { x: initial[0] / 100, y: initial[1] / 100 };
+      const floor = FLOOR_EFFECTS.has(item._effect) || smallItem(item);
+      const scale = floor ? Math.max(.88, Math.min(1.14, 1 + (point.y - initial[1] / 100) * .65)) : 1;
+      const width = initial[2] * scale, height = initial[4] * scale;
+      const contact = CONTACTS[item._index] || [.5, .95, .6];
+      let x = point.x, y = point.y, support = p.support || (floor ? 'floor' : 'wall');
+      if (!saved) return [initial[0], initial[1], width, initial[3], height, support];
+      if (item._effect === 'hearth' || item._effect === 'books') {
+        // Project old saved wall coordinates into the side of the new room.
+        // Never migrate or silently replace those original ledger coordinates.
+        const limits = item._effect === 'hearth' ? [.095,.105] : [.223,.243];
+        x = Math.max(limits[0], Math.min(limits[1], x));
+        const foot = .587;
+        y = foot - (contact[1] - .5) * height / 100;
+        support = 'back-wall';
+      } else if (floor) {
+        const zone = ROOM_V2_FLOOR_ZONES[item._effect];
+        let foot = Math.max(zone?.[2] || .61, Math.min(zone?.[3] || .972, y + (contact[1] - .5) * height / 100));
+        if (zone) x = Math.max(zone[0], Math.min(zone[1], x));
+        // A saved piece may sit further forward, but cannot obstruct the glass
+        // or the first stretch of the central door approach.
+        if (foot < .79 && x + width * .004 > .32 && x - width * .004 < .73) {
+          x = x < .52 ? .31 - width * .004 : .74 + width * .004;
+        }
+        y = foot - (contact[1] - .5) * height / 100;
+      } else if (item._effect === 'bird') {
+        x = Math.max(.095, Math.min(.212, x));
+        y = .371 - (contact[1] - .5) * height / 100;
+        support = 'window';
+      } else {
+        // Wall art belongs to a side panel. The central arch is glass.
+        const zone = ({ mirror: [.085,.12,.395,.468], tapestry: [.845,.91,.267,.415], portrait: [.845,.91,.174,.25] })[item._effect];
+        x = Math.max(zone?.[0] || .815, Math.min(zone?.[1] || .935, x));
+        const limits = zone ? [zone[2], zone[3]] : [.174, .423];
+        y = Math.max(limits[0] + height / 200, Math.min(limits[1] - height / 200, y));
+      }
+      x = Math.max(width / 200, Math.min(1 - width / 200, x));
+      const foot = y + (contact[1] - .5) * height / 100;
+      return [x * 100, y * 100, width, item._effect === 'rug' ? 3 : p.z || Math.round(foot * 100), height, support];
     }
 
     function roomPlacement(item, requested) {
@@ -17816,6 +18461,7 @@ function updateArmorBindings(chains,count,changed) {
       const saved = requested || (dragging?.item.id === item.id ? dragging.position : state.roomPositions?.[item.id]);
       if (saved?.placeId && smallItem(item)) return supportedPlacement(item, placeSurface(saved.placeId));
       if (!saved && place) return supportedPlacement(item, placeSurface(place.id));
+      if (roomV2Ready()) return roomPlacementV2(item, initial, saved);
       // An architectural dressing remains registered to its original bed/window.
       // Existing saved coordinates are deliberately left unchanged in the ledger.
       if (item._effect === 'bedding' || item._effect === 'curtains') return [...initial, item._effect === 'bedding' ? 'bed' : 'window'];
@@ -17971,7 +18617,7 @@ function updateArmorBindings(chains,count,changed) {
         updateRoomButton(button, item, roomPlacement(item, point));
         // Keep mounted objects on their moving tabletop without replacing the
         // captured node or persisting a second, potentially conflicting write.
-        if (item.id === 'oak-desk' || item.id === 'brass-bedside-cabinet') cottage.querySelectorAll('.magic-room-item').forEach(child => {
+        if (['oak-desk', 'brass-bedside-cabinet', 'whisper-bookshelf', 'moon-tea-table'].includes(item.id)) cottage.querySelectorAll('.magic-room-item').forEach(child => {
           const childItem = byId.get(child.dataset.itemId);
           if (child !== button && smallItem(childItem) && !state.roomPositions?.[childItem.id]) updateRoomButton(child, childItem, roomPlacement(childItem));
         });
@@ -18010,12 +18656,14 @@ function updateArmorBindings(chains,count,changed) {
 
     function renderRoom() {
       if (dragging) return;
+      el('magicRoomStage').classList.toggle('cottage-v2-ready', roomV2Ready());
       chooseDisplayDefaults();
       const owned = items.filter(owns);
-      const room = owned.filter(item => !smallItem(item) || state.roomPositions?.[item.id]).map(item => {
+      const visibleItems = owned.filter(item => !roomV2Ready() || !['bedding', 'curtains'].includes(item._effect) || cottage.classList.contains('cottage-dressings-ready'));
+      const room = visibleItems.filter(item => roomV2Ready() || !smallItem(item) || state.roomPositions?.[item.id]).map(item => {
         return roomButton(item, roomPlacement(item));
       });
-      PLACES.forEach(place => {
+      if (!roomV2Ready()) PLACES.forEach(place => {
         const item = byId.get(displayed[place.id]);
         if (item && owns(item) && !state.roomPositions?.[item.id]) room.push(roomButton(item, roomPlacement(item), place.id));
       });
@@ -18033,7 +18681,7 @@ function updateArmorBindings(chains,count,changed) {
         el('magicRoomInspector').scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
       }));
       renderInspector();
-      renderedRoomSignature = JSON.stringify([state.owned, state.roomPositions, state.displayPlaces, state.household?.pets]);
+      renderedRoomSignature = roomSignature();
       renderHousehold();
     }
 
@@ -18170,6 +18818,7 @@ function updateArmorBindings(chains,count,changed) {
       if (buying && next !== panel) return;
       if (next !== panel) householdViewEpoch++;
       if (next !== 'room' && householdAnimation) cancelHouseholdEffect();
+      if (next !== 'room') { careEffects?.stop?.(); try { view.HanziGameFeedback?.stopHouseholdAudio?.(); } catch (_) {} }
       if (next !== 'room' && arranging) setArranging(false);
       panel = next;
       cottage.dataset.shopPanel = next;
@@ -18179,6 +18828,7 @@ function updateArmorBindings(chains,count,changed) {
       if (next === 'room') renderRoom();
       if (next === 'shop') renderStore();
       if (next === 'care') renderHousehold();
+      if (next !== 'room' && next !== 'care') renderHousehold();
       if (next === 'care') {
         el('herbCottageName').textContent = '小屋照料';
         el('magicShopEyebrow').textContent = '喂养伙伴 · 打理魔法小屋';
@@ -18201,10 +18851,12 @@ function updateArmorBindings(chains,count,changed) {
     }
 
     function openRoom() {
-      if (householdSupported()) loadHouseholdArt();
+      loadHouseholdArt(Boolean(householdArtStarted && householdArtFailed.size));
+      try { view.HanziGameFeedback?.unlock?.(); void view.HanziGameFeedback?.preloadHouseholdAudio?.(); } catch (_) {}
       refresh();
       showPanel('room', '#magicShopEntry');
       if (!cottage.open && typeof cottage.showModal === 'function') cottage.showModal();
+      renderHousehold();
       if (cottage.open) void refreshHousehold();
     }
 
@@ -18218,7 +18870,7 @@ function updateArmorBindings(chains,count,changed) {
       if (destroyed) return;
       takeSnapshot(snapshot);
       syncHeader();
-      const afterRoom = JSON.stringify([state.owned, state.roomPositions, state.displayPlaces, state.household?.pets]);
+      const afterRoom = roomSignature();
       // Reading an unchanged ledger must not replace a pet the child just
       // tapped, discard an in-progress magic animation, or reset a drag target.
       if (renderedRoomSignature !== afterRoom) renderRoom();
@@ -18301,15 +18953,19 @@ function updateArmorBindings(chains,count,changed) {
     }));
     cottage.addEventListener('cancel', onCancel);
     function cancelHouseholdEffect() {
-      if (householdAnimation) { try { view.HanziGameFeedback?.stopStoryAudio?.(); } catch (_) {} }
-      clearTimeout(householdAnimationTimer); householdAnimation = ''; pendingHouseholdOutcome = null; renderHousehold();
+      careEffects?.stop?.();
+      clearHouseholdCueTimers(); householdPaused = false; cottage.classList.remove('cottage-effects-paused');
+      try { if (householdUsesStoryAudio) view.HanziGameFeedback?.stopStoryAudio?.(); else if (typeof view.HanziGameFeedback?.stopHouseholdAudio === 'function') view.HanziGameFeedback.stopHouseholdAudio(); else if (householdAnimation) view.HanziGameFeedback?.stopStoryAudio?.(); } catch (_) {}
+      householdUsesStoryAudio = false;
+      clearTimeout(householdAnimationTimer); householdAnimation = ''; householdAnimationDeadline = 0; householdAnimationRemaining = 0; pendingHouseholdOutcome = null; renderHousehold();
     }
     const onRoomClose = () => {
       householdViewEpoch++;
       setArranging(false);
       cancelHouseholdEffect();
     };
-    const onHouseholdVisibility = () => { if (doc.hidden) { householdViewEpoch++; cancelHouseholdEffect(); } };
+    const onHouseholdVisibility = () => { if (doc.hidden) { householdViewEpoch++; cancelHouseholdEffect(); } else if (cottage.open) renderHousehold(); };
+    const onHouseholdOnline = () => { if (!destroyed && cottage.open) { loadHouseholdArt(true); careEffects?.retryArt?.(); } };
     const onRoomResize = () => { if (dragging) cancelRoomDrag(); };
     const onRoomTouchMove = event => {
       // The main writing page blocks document-wide touchmove. A native scroll
@@ -18320,6 +18976,7 @@ function updateArmorBindings(chains,count,changed) {
     doc.addEventListener('visibilitychange', onHouseholdVisibility);
     cottage.addEventListener('touchmove', onRoomTouchMove, { passive: true });
     view.addEventListener?.('resize', onRoomResize);
+    view.addEventListener?.('online', onHouseholdOnline);
     takeSnapshot();
     refresh();
     showPanel('room');
@@ -18339,10 +18996,13 @@ function updateArmorBindings(chains,count,changed) {
     });
 
     return {
-      openRoom, openShop, openCare, refresh,
+      openRoom, openShop, openCare, refresh, pauseHouseholdEffects, resumeHouseholdEffects,
       getPanel: () => panel,
       destroy() {
         destroyed = true;
+        careEffects?.destroy?.(); careEffects = null;
+        clearHouseholdCueTimers(); cottage.classList.remove('cottage-effects-paused');
+        try { view.HanziGameFeedback?.stopHouseholdAudio?.(); } catch (_) {}
         if (householdAnimation) { try { view.HanziGameFeedback?.stopStoryAudio?.(); } catch (_) {} }
         householdAnimation = ''; pendingHouseholdOutcome = null;
         clearTimeout(householdAnimationTimer);
@@ -18356,6 +19016,7 @@ function updateArmorBindings(chains,count,changed) {
         doc.removeEventListener('visibilitychange', onHouseholdVisibility);
         cottage.removeEventListener('touchmove', onRoomTouchMove);
         view.removeEventListener?.('resize', onRoomResize);
+        view.removeEventListener?.('online', onHouseholdOnline);
         artBlobUrls.forEach(url => { try { objectUrls.revokeObjectURL(url); } catch (_) {} });
         artBlobUrls.clear();
       }
@@ -19708,7 +20369,7 @@ function defaultBank(){
 const BANK_VERSION = 5;
 const ROUND_GOAL = 20;
 let activeRoundGoal = ROUND_GOAL;
-const GAME_VERSION = '2027.01.02.1';
+const GAME_VERSION = '2027.01.02.2';
 
 let state = {
   bank: defaultBank(),

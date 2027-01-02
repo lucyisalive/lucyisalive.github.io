@@ -34,7 +34,7 @@ h1 { margin:0 0 20px; font-family:"Songti SC","STSong",serif; font-weight:650; f
 #previewCottage .magic-house-shell { height:auto; overflow:visible; }
 #previewCottage .magic-house-content { overflow:visible; padding:0; }
 #previewCottage .magic-room-stage { width:100%; max-width:none; margin:0; box-shadow:none; }
-#previewCottage .magic-room-background,#previewCottage .hh-room-fragment { background-image:var(--preview-cottage-art,url("assets/herbalist/cottage.webp")); }
+#previewCottage:not(.cottage-v2-ready) .magic-room-background,#previewCottage:not(.cottage-v2-ready) .hh-room-fragment { background-image:var(--preview-cottage-art,url("assets/herbalist/cottage.webp")); }
 #previewCottage .magic-house-header,#previewCottage .magic-room-toolbar,#previewCottage .magic-house-footer,#previewCottage .magic-collection,#previewCottage .magic-room-hint,#previewCottage .magic-room-empty,#previewCottage .magic-room-panel>.magic-live-message,#previewCottage .hh-room-note,#previewCottage .magic-arrange-guidance { display:none!important; }
 #previewCottage .magic-room-objects { pointer-events:none; }
 #previewCottage .hh-ward-targets { pointer-events:none; }

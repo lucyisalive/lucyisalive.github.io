@@ -60,6 +60,46 @@
     'blue-velvet-curtains': registeredRoomArt('assets/shop/room-curtains-fitted.webp', [77, 245, 317, 405],
       [[88,245],[384,245],[394,650],[305,650],[304,586],[319,531],[328,486],[333,465],[313,422],[296,366],[285,304],[281,277],[195,277],[185,327],[174,371],[156,419],[133,465],[139,499],[150,550],[164,609],[169,650],[77,650]])
   });
+  // The new room keeps its glass doors and the walk to them free. Coordinates
+  // register to the 1086 × 1448 painting, not to a device's screen dimensions.
+  const ROOM_V2_GEOMETRY = Object.freeze({
+    topBeam: [[2.8,13.4],[97.2,13.4],[96.5,16.5],[3.1,16.7]],
+    leftPillar: [[.8,16.7],[5,17],[5,58.7],[1.8,59.5]],
+    rightPillar: [[93.4,16.9],[97,16.7],[97.3,59],[93.8,59]],
+    doorLeftPost: [[26.1,17.2],[29.6,17.4],[30,58.5],[26.1,58.7]],
+    doorRightPost: [[72.8,17.2],[76.5,16.8],[76.2,58.5],[73,58.4]]
+  });
+  const ROOM_V2_FIT_ART = Object.freeze({
+    'star-moon-bedding': registeredRoomArt('assets/shop/cottage-room-dressed-v2.webp', [843,645,243,395],
+      [[855,657],[1039,645],[1060,716],[1086,718],[1086,947],[1021,965],[999,941],[959,917],[907,887],[857,857],[848,828],[852,778],[867,743]],
+      [[1008,815],[1040,817],[1039,1031],[1005,1035]]),
+    'blue-velvet-curtains': registeredRoomArt('assets/shop/cottage-room-dressed-v2.webp', [258,238,580,623],
+      [[258,857],[273,608],[286,566],[290,383],[294,362],[336,314],[399,275],[478,248],[543,240],[611,244],[683,267],[751,305],[799,347],[818,365],[834,857],[740,857],[739,802],[756,623],[746,589],[713,530],[689,419],[670,276],[615,262],[545,255],[480,263],[438,278],[415,419],[386,528],[349,589],[342,624],[353,806],[354,857]])
+  });
+  const ROOM_V2_DEFAULTS = Object.freeze({
+    runes: { x: 23, foot: 84, width: 34 },
+    chair: { x: 30, foot: 94, width: 23 },
+    cushion: { x: 82, foot: 92, width: 28 },
+    moon: { x: 64, foot: 91, width: 24 },
+    books: { x: 23.3, foot: 58.7, width: 17, support: 'back-wall', z: 81 },
+    cupboard: { x: 76, foot: 73.5, width: 15 },
+    rug: { x: 53, foot: 97, width: 60, z: 3 },
+    tapestry: { x: 87.5, y: 34, width: 19, support: 'wall' },
+    mirror: { x: 10, y: 43.2, width: 8.5, support: 'wall' },
+    hearth: { x: 10, foot: 58.7, width: 19, support: 'back-wall' },
+    portrait: { x: 87.5, y: 20.7, width: 10.8, support: 'wall' },
+    broom: { x: 94, foot: 87, width: 13 },
+    trunk: { x: 14, foot: 97, width: 22 },
+    bird: { x: 19.4, foot: 37.1, width: 9.5, support: 'window' },
+    cat: { x: 52, foot: 97, width: 17 }
+  });
+  const ROOM_V2_SMALL_WIDTHS = Object.freeze({ candle: 8.7, quill: 8.2, bottles: 9,
+    tea: 13, atlas: 12.5, cauldron: 10.5, crystal: 7 });
+  const ROOM_V2_FLOOR_ZONES = Object.freeze({
+    runes: [.2,.27,.82,.86], chair: [.28,.36,.93,.97], cushion: [.79,.87,.90,.95],
+    moon: [.60,.67,.89,.94], cupboard: [.75,.78,.72,.755],
+    trunk: [.12,.18,.955,.976], cat: [.50,.54,.965,.976], broom: [.925,.95,.85,.9]
+  });
   const ART = ['furniture-atlas.webp', 'room-atlas.webp', 'curios-atlas.webp', 'companions-atlas.webp'];
   const SVG_START = '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">';
   const STAR = '<path d="m50 8 9 29 30 1-24 18 8 29-23-17-24 17 9-29-24-18 30-1Z"/>';
@@ -142,6 +182,9 @@
     let householdOpening = false;
     let householdAnimation = '';
     let householdAnimationTimer;
+    let householdCueTimers = [];
+    let householdAnimationDeadline = 0, householdAnimationRemaining = 0, householdPaused = false;
+    let householdUsesStoryAudio = false;
     let lastOutcomeSeen = null;
     let householdOutcomeInitialized = false;
     let pendingHouseholdOutcome = null;
@@ -176,8 +219,20 @@
     }
 
     const motionArtUrl = artUrl('assets/shop/special-motion-atlas.webp');
-    let householdArt = '', householdExtraArt = '', householdSpriteArt = '', householdWerewolfArt = '', householdArtStarted = false;
-    const householdProbes = [], householdArtGeneration = [0, 0, 0, 0], householdArtTimers = [null, null, null, null];
+    const householdArtEntries = [
+      ['assets/shop/household-care-atlas-v1.webp', 'household-care-ready', '--hh-care-art'],
+      ['assets/shop/household-tools-atlas-v1.webp', 'household-extra-ready', '--hh-extra-art'],
+      ['assets/story/enchant-actors-atlas-v1.webp', 'household-sprite-ready', '--hh-sprite-art'],
+      ['assets/shop/household-werewolf-v1.webp', 'household-werewolf-ready', '--hh-werewolf-art'],
+      ['assets/shop/cottage-room-v2.webp', 'cottage-v2-ready', '--cottage-room-art'],
+      ['assets/shop/cottage-room-dressed-v2.webp', 'cottage-dressings-ready', '--cottage-dressed-art'],
+      ['assets/shop/cottage-werewolf-full-v2.webp', 'cottage-werewolf-full-ready', '--cottage-werewolf-art']
+    ];
+    let householdArtStarted = false, householdArtSources = [], careEffects = null;
+    const householdProbes = [], householdArtGeneration = householdArtEntries.map(() => 0), householdArtTimers = householdArtEntries.map(() => null);
+    const roomV2Ready = () => cottage.classList.contains('cottage-v2-ready');
+    const roomSignature = () => JSON.stringify([state.owned, state.roomPositions, state.displayPlaces,
+      state.household?.pets, roomV2Ready(), cottage.classList.contains('cottage-dressings-ready')]);
 
     cottage.classList.add('magic-shop-enabled');
     cottage.dataset.shopReady = 'false';
@@ -188,27 +243,37 @@
       if (destroyed || (householdArtStarted && !retryOnly)) return;
       if (!householdArtStarted) {
         householdArtStarted = true;
-        householdArt = artUrl('assets/shop/household-care-atlas-v1.webp');
-        householdExtraArt = artUrl('assets/shop/household-tools-atlas-v1.webp');
-        householdSpriteArt = artUrl('assets/story/enchant-actors-atlas-v1.webp');
-        householdWerewolfArt = artUrl('assets/shop/household-werewolf-v1.webp');
+        householdArtSources = householdArtEntries.map(([source]) => artUrl(source));
       }
-      [[householdArt, 'household-care-ready', '--hh-care-art'], [householdExtraArt, 'household-extra-ready', '--hh-extra-art'], [householdSpriteArt, 'household-sprite-ready', '--hh-sprite-art'], [householdWerewolfArt, 'household-werewolf-ready', '--hh-werewolf-art']].forEach(([original, name, variable], index) => {
+      householdArtEntries.forEach(([, name, variable], index) => {
+        const original = householdArtSources[index];
         if (retryOnly && !householdArtFailed.has(index)) return;
         clearTimeout(householdArtTimers[index]);
         const token = ++householdArtGeneration[index], image = doc.createElement('img');
         householdProbes[index] = image;
         const live = () => !destroyed && token === householdArtGeneration[index];
-        image.addEventListener('load', () => { if (live() && image.naturalWidth > 0) { clearTimeout(householdArtTimers[index]); householdArtTimers[index] = null; cottage.classList.add(name); householdArtFailed.delete(index); renderHousehold(); } });
-        image.addEventListener('error', () => { if (live()) { clearTimeout(householdArtTimers[index]); householdArtTimers[index] = null; cottage.classList.remove(name); householdArtFailed.add(index); renderHousehold(); } });
+        const fail = () => { if (live()) { clearTimeout(householdArtTimers[index]); householdArtTimers[index] = null; const hadLayout = roomV2Ready(); cottage.classList.remove(name); householdArtFailed.add(index); if (index >= 4 && hadLayout) { if (dragging) cancelRoomDrag(); renderedRoomSignature = null; renderRoom(); } else renderHousehold(); } };
+        image.addEventListener('load', () => {
+          if (!live()) return;
+          Promise.resolve(typeof image.decode === 'function' ? image.decode() : null).then(() => {
+            if (!live()) return;
+            if (!(image.naturalWidth > 0)) { fail(); return; }
+            clearTimeout(householdArtTimers[index]); householdArtTimers[index] = null;
+            cottage.classList.add(name); householdArtFailed.delete(index);
+            if (index >= 4) { if (dragging) cancelRoomDrag(); renderedRoomSignature = null; renderRoom(); } else renderHousehold();
+          }, fail);
+        });
+        image.addEventListener('error', fail);
         householdArtTimers[index] = setTimeout(() => {
-          if (!live() || image.naturalWidth > 0) return;
+          if (!live() || cottage.classList.contains(name)) return;
           // A hanging request may never emit error. Offer a fresh attempt,
           // while a late success from this live attempt can still recover.
           householdArtFailed.add(index); renderHousehold();
         }, 8000);
         const src = !retryOnly || /^(?:blob:|data:)/i.test(original) ? original : original + (original.includes('?') ? '&' : '?') + 'household_art_retry=' + Date.now() + '-' + token;
-        cottage.style.setProperty(variable, 'url("' + src.replace(/["\\\n\r]/g, '') + '")');
+        const cssSource = 'url("' + src.replace(/["\\\n\r]/g, '') + '")';
+        if (cottage.style.getPropertyValue(variable) !== cssSource) cottage.classList.remove(name);
+        cottage.style.setProperty(variable, cssSource);
         image.src = src;
       });
     }
@@ -225,18 +290,18 @@
           <section class="magic-panel magic-room-panel" data-shop-panel="room" aria-label="我的巫师房间">
             <div class="magic-room-toolbar"><span id="magicShopOwnedCount">已收藏 0 / ${items.length}</span>
               <div class="magic-room-toolbar-actions"><button id="magicHouseholdEntry" class="magic-button" type="button">小屋照料</button><button id="magicRoomArrange" class="magic-button" type="button" aria-pressed="false">布置房间</button><button id="magicShopEntry" class="magic-button magic-button-primary" type="button">去商店选购 <span aria-hidden="true">→</span></button></div></div>
-            <div class="magic-arrange-guidance" id="magicRoomArrangeGuidance" hidden><p id="magicRoomArrangeHint">家具可在地板上拖动，小摆件靠近桌面或窗台会自动放稳，并随家具移动。床品和窗帘会贴合原来的床窗。松手保存，空白处仍可上下滑动。</p><p id="magicRoomPositionStatus" role="status" aria-live="polite"></p><button type="button" class="magic-button magic-button-small" id="magicRoomPositionRetry" hidden>重试保存位置</button></div>
+            <div class="magic-arrange-guidance" id="magicRoomArrangeGuidance" hidden><p id="magicRoomArrangeHint">家具可在各自的布置区域内拖动，门前和伙伴身边会留出通道。小摆件靠近桌面或窗台会自动放稳，并随家具移动。床品和窗帘会贴合床铺与门窗。松手保存，空白处仍可上下滑动。</p><p id="magicRoomPositionStatus" role="status" aria-live="polite"></p><button type="button" class="magic-button magic-button-small" id="magicRoomPositionRetry" hidden>重试保存位置</button></div>
             <div class="hh-art-alert" id="magicHouseholdRoomArtAlert" hidden><span>照料画面暂未加载，账本与学习不受影响。</span><button type="button" id="magicHouseholdRoomArtRetry" class="magic-button magic-button-small">重载照料图片</button></div>
             <div class="magic-room-stage" id="magicRoomStage" aria-label="可点按藏品的巫师房间">
               <div class="magic-room-background" aria-hidden="true"></div>
               <div class="magic-room-objects" id="magicRoomObjects"></div>
-              <div class="magic-room-household" id="magicRoomHousehold" aria-hidden="true"><div class="hh-dust"></div><div class="hh-room-fragment hh-roof"></div><div class="hh-room-fragment hh-left-wall"></div><div class="hh-room-fragment hh-right-wall"></div><span class="hh-goblin hh-goblin-a"></span><span class="hh-goblin hh-goblin-b"></span><span class="hh-goblin hh-goblin-c"></span><span class="hh-wolf-window"><span class="hh-wolf"></span><span class="hh-window-shield"></span></span><span class="hh-ward-seal hh-ward-seal-window"></span><span class="hh-ward-seal hh-ward-seal-door"></span><div class="hh-claw-mark"></div><span class="hh-cleaning-broom"></span><span class="hh-fed-food"></span><div class="hh-sweep-vortex"></div><div class="hh-perfume-mist"></div><div class="hh-protective-light"></div><div class="hh-pet-affection"></div></div>
+              <div class="magic-room-household" id="magicRoomHousehold" aria-hidden="true"><div class="hh-dust"></div><div class="hh-room-fragment hh-roof"></div><div class="hh-room-fragment hh-left-wall"></div><div class="hh-room-fragment hh-right-wall"></div><span class="hh-goblin hh-goblin-a"></span><span class="hh-goblin hh-goblin-b"></span><span class="hh-goblin hh-goblin-c"></span><span class="hh-wolf-window"><span class="hh-wolf"></span><span class="hh-window-shield"></span></span><span class="hh-door-wood hh-door-centre"></span><span class="hh-door-wood hh-door-crossbar"></span><span class="hh-small-window-shield"></span><span class="hh-ward-seal hh-ward-seal-window"></span><span class="hh-ward-seal hh-ward-seal-door"></span><div class="hh-claw-mark"></div><span class="hh-cleaning-broom"></span><span class="hh-fed-food"></span><div class="hh-sweep-vortex"></div><div class="hh-perfume-mist"></div><div class="hh-protective-light"></div><div class="hh-pet-affection"></div></div>
               <div class="hh-foreground-magic" id="magicHouseholdForeground" aria-hidden="true"><span class="hh-perfume"></span></div>
               <div class="hh-ward-targets" id="magicWardTargets" aria-label="门窗防狼符" hidden><button type="button" data-ward-place="window" aria-label="给窗户贴防狼符">窗符</button><button type="button" data-ward-place="door" aria-label="给门口贴防狼符">门符</button></div>
               <div class="magic-room-empty" id="magicRoomEmpty"><strong>小屋等着你的第一件藏品</strong><span>攒下古银币，挑一件喜欢的奇物。<br>买下后点「布置房间」，就能拖动摆放。</span></div>
               <p class="magic-room-hint" id="magicRoomHint" hidden>点一下藏品，看看它的小魔法</p>
             </div>
-            <p class="magic-live-message" id="magicRoomMagicStatus" aria-live="polite">这里是你的房间，原来的床、木凳和窗户一直都在。</p>
+            <p class="magic-live-message" id="magicRoomMagicStatus" aria-live="polite">点一下藏品，看看它的小魔法。每件藏品都有默认位置，也可以亲手重新布置。</p>
             <div class="hh-room-note" id="magicHouseholdRoomNote" hidden></div>
             <div class="magic-collection">
               <button class="magic-collection-toggle" id="magicCollectionToggle" type="button" aria-expanded="false" aria-controls="magicCollectionBody">我的藏品 <span id="magicCollectionCount">0 件</span><span class="magic-chevron" aria-hidden="true">⌄</span></button>
@@ -355,8 +420,17 @@
       const supported = householdSupported(), summary = householdSummary();
       el('magicHouseholdEntry').hidden = !supported;
       el('magicShopHouseholdEntry').hidden = !supported;
-      el('magicHouseholdArtAlert').hidden = !supported || !householdArtFailed.size;
-      el('magicHouseholdRoomArtAlert').hidden = !supported || !householdArtFailed.size;
+      const v2 = view.HanziCottageCareEffectsV2 || global.HanziCottageCareEffectsV2;
+      if (supported && !careEffects && typeof v2?.create === 'function') careEffects = v2.create({
+        document: doc, cottage, resolveArt: artUrl, roomGeometry: ROOM_V2_GEOMETRY,
+        onCue(kind, cueOptions) { try { return view.HanziGameFeedback?.playHouseholdCue?.(kind, cueOptions) || 0; } catch (_) { return 0; } },
+        onArtStatus() { if (!destroyed) renderHousehold(); }
+      });
+      careEffects?.render?.({ summary, arranging, visible: Boolean(cottage.open && panel === 'room' && !doc.hidden),
+        today: typeof ledger.today === 'function' ? ledger.today() : undefined });
+      const failedArtCount = Array.from(householdArtFailed).filter(index => !(index === 3 && roomV2Ready() && cottage.classList.contains('cottage-werewolf-full-ready'))).length + (Number(careEffects?.getArtStatus?.()?.failedCount) || 0);
+      el('magicHouseholdArtAlert').hidden = !failedArtCount;
+      el('magicHouseholdRoomArtAlert').hidden = !failedArtCount;
       const stage = el('magicRoomStage'), overlay = el('magicRoomHousehold');
       const event = summary?.event, copy = householdEventCopy(summary);
       stage.classList.toggle('hh-is-dusty', Boolean(summary?.dust));
@@ -411,20 +485,69 @@
       el('magicHouseholdBackup').disabled = householdBusy || !healthy() || typeof ledger.exportBackup !== 'function';
     }
 
+    function finishHouseholdEffect() {
+      householdAnimation = ''; householdAnimationDeadline = 0; householdAnimationRemaining = 0;
+      if (!destroyed) renderHousehold();
+    }
+
+    function clearHouseholdCueTimers() {
+      householdCueTimers.forEach(job => clearTimeout(job.timer)); householdCueTimers = [];
+    }
+
+    function queueHouseholdCue(delay, callback) {
+      const job = { remaining: delay, due: Date.now() + delay, callback, timer: null };
+      job.timer = setTimeout(() => { householdCueTimers = householdCueTimers.filter(other => other !== job); if (!householdPaused) callback(); }, delay);
+      householdCueTimers.push(job);
+    }
+
+    function pauseHouseholdEffects() {
+      if (destroyed || householdPaused) return;
+      householdPaused = true; cottage.classList.add('cottage-effects-paused'); careEffects?.pause?.();
+      clearTimeout(householdAnimationTimer);
+      householdAnimationRemaining = Math.max(0, householdAnimationDeadline - Date.now());
+      householdCueTimers.forEach(job => { clearTimeout(job.timer); job.remaining = Math.max(0, job.due - Date.now()); });
+      try { if (householdUsesStoryAudio) view.HanziGameFeedback?.stopStoryAudio?.(); else view.HanziGameFeedback?.stopHouseholdAudio?.(); } catch (_) {}
+    }
+
+    function resumeHouseholdEffects() {
+      if (destroyed || !householdPaused || !cottage.open || doc.hidden || panel !== 'room') return;
+      householdPaused = false; cottage.classList.remove('cottage-effects-paused'); careEffects?.resume?.();
+      if (householdAnimation) { householdAnimationDeadline = Date.now() + householdAnimationRemaining; householdAnimationTimer = setTimeout(finishHouseholdEffect, householdAnimationRemaining); }
+      const jobs = householdCueTimers; householdCueTimers = []; jobs.forEach(job => queueHouseholdCue(job.remaining, job.callback));
+    }
+
     function playHouseholdEffect(effect, message) {
-      if (destroyed || !effect || !cottage.open || doc.hidden) return;
+      // A completed save may update the summary while the review is paused;
+      // it must not restart movement or sound behind the frozen frame.
+      if (destroyed || householdPaused || !effect || !cottage.open || doc.hidden) return;
+      if (householdUsesStoryAudio) { try { view.HanziGameFeedback?.stopStoryAudio?.(); } catch (_) {} }
+      householdUsesStoryAudio = false;
+      careEffects?.stop?.();
+      clearHouseholdCueTimers(); householdPaused = false; cottage.classList.remove('cottage-effects-paused');
       householdAnimation = effect;
       clearTimeout(householdAnimationTimer);
       renderHousehold();
       if (message) el('magicRoomMagicStatus').textContent = message;
       const sound = ({ clean: 'unfold', goblin: 'tiptoe', temper: 'awaken', 'wolf-ward': 'unlock', 'wolf-blocked': 'portal', repair: 'kneel', mirror: 'jewel', portrait: 'delight', 'feed-cat': 'delight', 'feed-bird': 'fairy' })[effect];
-      try { view.HanziGameFeedback?.unlock?.(); if (sound) view.HanziGameFeedback?.playStoryCue?.(sound, 1); } catch (_) {}
+      const v2 = view.HanziCottageCareEffectsV2 || global.HanziCottageCareEffectsV2;
+      const staged = Boolean(roomV2Ready() && careEffects?.getArtStatus?.()?.ready && careEffects?.play &&
+        (effect !== 'feed-cat' || careEffects?.getArtStatus?.()?.catReady));
+      try {
+        view.HanziGameFeedback?.unlock?.();
+        if (staged && !['wolf-ward', 'wolf-blocked'].includes(effect)) careEffects.play(effect);
+        if (sound && (!staged || ['wolf-ward', 'wolf-blocked', 'feed-bird'].includes(effect))) {
+          view.HanziGameFeedback?.playStoryCue?.(sound, 1); householdUsesStoryAudio = true;
+        }
+        if (effect === 'wolf-blocked') [2300, 4500].forEach(delay => queueHouseholdCue(delay, () => {
+          if (!destroyed && cottage.open && !doc.hidden && householdAnimation === effect) view.HanziGameFeedback?.playHouseholdCue?.('ward-hit');
+        }));
+      } catch (_) {}
       if (effect === 'feed-cat' || effect === 'feed-bird') {
         const target = el('magicRoomObjects').querySelector('[data-item-id="' + (effect === 'feed-cat' ? 'wizard-cat' : 'golden-bird') + '"]');
         if (target) {
           const r = target.getBoundingClientRect(), box = el('magicRoomStage').getBoundingClientRect();
           if (box.width && box.height) { el('magicRoomHousehold').style.setProperty('--hh-pet-x', ((r.left + r.width / 2 - box.left) / box.width * 100) + '%'); el('magicRoomHousehold').style.setProperty('--hh-pet-y', ((r.top + r.height / 2 - box.top) / box.height * 100) + '%'); }
-          playMagic(target, byId.get(effect === 'feed-cat' ? 'wizard-cat' : 'golden-bird'));
+          if (!staged || effect === 'feed-bird') playMagic(target, byId.get(effect === 'feed-cat' ? 'wizard-cat' : 'golden-bird'));
         }
       }
       if (effect === 'goblin' && ownedIds().has('wizard-cat')) {
@@ -432,7 +555,10 @@
         if (cat) playMagic(cat, byId.get('wizard-cat'));
         el('magicRoomMagicStatus').textContent = (message || '地精正在离开。') + ' 巫师猫也赶来帮你盯住了这群捣蛋鬼。';
       }
-      householdAnimationTimer = setTimeout(() => { householdAnimation = ''; if (!destroyed) renderHousehold(); }, effect === 'wolf-blocked' ? 10400 : 5200);
+      const duration = effect === 'wolf-blocked' ? 10400 : staged ? Number(v2?.durations?.[effect]) ||
+        ({ clean: 8400, goblin: 8200, temper: 10000, 'feed-cat': 11200, 'feed-bird': 8000, mirror: 6200, portrait: 6600, repair: 6500 })[effect] || 5200 : 5200;
+      householdAnimationRemaining = duration + (staged ? 100 : 0); householdAnimationDeadline = Date.now() + householdAnimationRemaining;
+      householdAnimationTimer = setTimeout(finishHouseholdEffect, householdAnimationRemaining);
     }
 
     async function refreshHousehold() {
@@ -458,6 +584,7 @@
 
     async function householdAction(action, id, target) {
       if (destroyed || householdBusy || !healthy()) return;
+      try { view.HanziGameFeedback?.unlock?.(); void view.HanziGameFeedback?.preloadHouseholdAudio?.(); } catch (_) {}
       const item = householdSupplies().find(candidate => candidate.id === id);
       if (!item) return;
       householdBusy = true; householdNotice = null; renderHousehold();
@@ -510,6 +637,7 @@
 
     function retryHouseholdArt() {
       loadHouseholdArt(true);
+      careEffects?.retryArt?.();
     }
 
     function artStyle(item) {
@@ -591,6 +719,7 @@
 
     function chooseDisplayDefaults() {
       if (displayIsAuthoritative) return;
+      if (roomV2Ready()) { Object.keys(displayed).forEach(key => { delete displayed[key]; }); return; }
       const owned = items.filter(item => owns(item) && smallItem(item) && !state.roomPositions?.[item.id]);
       PLACES.forEach(place => { if (displayed[place.id] && !owns(byId.get(displayed[place.id]) || {})) delete displayed[place.id]; });
       const shown = new Set(Object.values(displayed));
@@ -602,6 +731,7 @@
     }
 
     function roomArt(item) {
+      if (roomV2Ready() && (item._effect === 'bedding' || item._effect === 'curtains')) return ROOM_V2_FIT_ART[item.id];
       return options.roomFitArt?.[item.id] || item.roomArt || ROOM_FIT_ART[item.id];
     }
 
@@ -611,7 +741,7 @@
       const src = artUrl(art.src).replace(/["\\\n\r]/g, '');
       const registered = art.fullFrame ? ';--room-fit-size:' + (10000 / art.width) + '% ' + (10000 / art.height) + '%;--room-fit-position:' +
         (art.x / (100 - art.width) * 100) + '% ' + (art.y / (100 - art.height) * 100) + '%' : '';
-      const restore = art.restore ? '<span class="magic-room-bed-post-restore" style="--shop-art:url(&quot;' + escapeHtml(artUrl('assets/herbalist/cottage.webp')) + '&quot;)' + registered + ';clip-path:' + art.restore + '" aria-hidden="true"></span>' : '';
+      const restore = art.restore ? '<span class="magic-room-bed-post-restore" style="--shop-art:url(&quot;' + escapeHtml(artUrl(roomV2Ready() ? 'assets/shop/cottage-room-v2.webp' : 'assets/herbalist/cottage.webp')) + '&quot;)' + registered + ';clip-path:' + art.restore + '" aria-hidden="true"></span>' : '';
       return '<span class="magic-item-art magic-room-fit-art" style="--shop-art:url(&quot;' + escapeHtml(src) + '&quot;)' + registered + '" aria-hidden="true"></span>' + magicMarkup(item._effect) + restore;
     }
 
@@ -633,6 +763,12 @@
     function basePlacement(item) {
       const art = roomArt(item);
       if (art) return [art.x + art.width / 2, art.y + art.height / 2, art.width, item._effect === 'bedding' ? 53 : 38, art.height];
+      if (roomV2Ready()) {
+        const p = ROOM_V2_DEFAULTS[item._effect] || { x: 20, foot: 82, width: ROOM_V2_SMALL_WIDTHS[item._effect] || 12 };
+        const height = p.width * .75, contact = CONTACTS[item._index] || [.5, .95, .6];
+        const y = Number.isFinite(p.y) ? p.y : p.foot - (contact[1] - .5) * height;
+        return [p.x, y, p.width, p.z || Math.round(p.foot || y), height];
+      }
       const initial = [...(POSITIONS[item._index] || ({ bird: [18, 33.569, 11, 43], cat: [67, 84, 20, 91],
         portrait: [81, 27, 16, 39], broom: [88, 64, 14, 73], trunk: [23, 78, 22, 85] })[item._effect] || [50, 68, 12, 75])];
       // These defaults leave a visible gap when both back-wall furnishings are
@@ -652,6 +788,14 @@
         return { id: placeId, support: id, name, x: p[0] / 100 + (x - .5) * p[2] / 100,
           y: p[1] / 100 + (y - .5) * p[4] / 100, z: p[3] + 2 };
       };
+      if (roomV2Ready()) {
+        if (placeId === 'window') return { id: placeId, support: 'window', name: '左窗台', x: .112, y: .371, z: 43 };
+        if (placeId === 'crate') return owns(desk) ? surface(desk, .7, .29, 'oak-desk', '书桌右侧') :
+          { id: placeId, support: 'floor', name: '左侧地板', x: .17, y: .83, z: 84 };
+        if (owns(cabinet)) return surface(cabinet, .5, .15, 'brass-bedside-cabinet', '床头柜面');
+        if (owns(desk)) return surface(desk, .35, .33, 'oak-desk', '书桌左侧');
+        return { id: placeId, support: 'floor', name: '右侧地板', x: .79, y: .75, z: 76 };
+      }
       if (placeId === 'window') return { id: placeId, support: 'window', name: '窗台', x: .263, y: .371, z: 43 };
       if (placeId === 'crate') return owns(desk) ? surface(desk, .53, .265, 'oak-desk', '书桌左侧') :
         { id: placeId, support: 'stool', name: '原木凳面', x: .076, y: .469, z: 56 };
@@ -662,11 +806,77 @@
 
     function supportedPlacement(item, surface) {
       const widths = [10, 11, 13, 16, 17, 14, 13];
-      const width = widths[item._index - 12] || 12;
+      const width = roomV2Ready() ? ROOM_V2_SMALL_WIDTHS[item._effect] || 12 : widths[item._index - 12] || 12;
       const contact = CONTACTS[item._index] || [.5, .95, .6];
       const height = width * .75;
       return [surface.x * 100 - (contact[0] - .5) * width, surface.y * 100 - (contact[1] - .5) * height,
         width, surface.z, height, surface.support];
+    }
+
+    function defaultSmallSurface(item) {
+      const surface = (id, x, y, name) => {
+        const supportItem = byId.get(id);
+        if (!supportItem || !owns(supportItem)) return null;
+        const p = roomPlacement(supportItem);
+        return { support: id, name, x: p[0] / 100 + (x - .5) * p[2] / 100,
+          y: p[1] / 100 + (y - .5) * p[4] / 100, z: p[3] + 2 };
+      };
+      const floor = (x, y) => ({ support: 'floor', name: '地板', x, y, z: Math.round(y * 100) + 1 });
+      switch (item._effect) {
+        case 'candle': return { support: 'window', name: '左窗台', x: .112, y: .371, z: 44 };
+        case 'quill': return surface('oak-desk', .7, .29, '书桌右侧') || floor(.14, .83);
+        case 'atlas': return surface('oak-desk', .35, .33, '书桌左侧') || floor(.27, .855);
+        case 'bottles': return surface('brass-bedside-cabinet', .5, .15, '床头柜面') || floor(.13, .67);
+        case 'tea': return surface('moon-tea-table', .48, .28, '月相茶桌') || floor(.76, .84);
+        case 'crystal': return surface('whisper-bookshelf', .55, .43, '书架中层') || floor(.79, .74);
+        case 'cauldron': return floor(.10, .632);
+        default: return floor(.2, .82);
+      }
+    }
+
+    function roomPlacementV2(item, initial, saved) {
+      if (item._effect === 'bedding' || item._effect === 'curtains') return [...initial, item._effect === 'bedding' ? 'bed' : 'door'];
+      if (!saved && smallItem(item)) return supportedPlacement(item, defaultSmallSurface(item));
+      const p = ROOM_V2_DEFAULTS[item._effect] || {};
+      const point = saved || { x: initial[0] / 100, y: initial[1] / 100 };
+      const floor = FLOOR_EFFECTS.has(item._effect) || smallItem(item);
+      const scale = floor ? Math.max(.88, Math.min(1.14, 1 + (point.y - initial[1] / 100) * .65)) : 1;
+      const width = initial[2] * scale, height = initial[4] * scale;
+      const contact = CONTACTS[item._index] || [.5, .95, .6];
+      let x = point.x, y = point.y, support = p.support || (floor ? 'floor' : 'wall');
+      if (!saved) return [initial[0], initial[1], width, initial[3], height, support];
+      if (item._effect === 'hearth' || item._effect === 'books') {
+        // Project old saved wall coordinates into the side of the new room.
+        // Never migrate or silently replace those original ledger coordinates.
+        const limits = item._effect === 'hearth' ? [.095,.105] : [.223,.243];
+        x = Math.max(limits[0], Math.min(limits[1], x));
+        const foot = .587;
+        y = foot - (contact[1] - .5) * height / 100;
+        support = 'back-wall';
+      } else if (floor) {
+        const zone = ROOM_V2_FLOOR_ZONES[item._effect];
+        let foot = Math.max(zone?.[2] || .61, Math.min(zone?.[3] || .972, y + (contact[1] - .5) * height / 100));
+        if (zone) x = Math.max(zone[0], Math.min(zone[1], x));
+        // A saved piece may sit further forward, but cannot obstruct the glass
+        // or the first stretch of the central door approach.
+        if (foot < .79 && x + width * .004 > .32 && x - width * .004 < .73) {
+          x = x < .52 ? .31 - width * .004 : .74 + width * .004;
+        }
+        y = foot - (contact[1] - .5) * height / 100;
+      } else if (item._effect === 'bird') {
+        x = Math.max(.095, Math.min(.212, x));
+        y = .371 - (contact[1] - .5) * height / 100;
+        support = 'window';
+      } else {
+        // Wall art belongs to a side panel. The central arch is glass.
+        const zone = ({ mirror: [.085,.12,.395,.468], tapestry: [.845,.91,.267,.415], portrait: [.845,.91,.174,.25] })[item._effect];
+        x = Math.max(zone?.[0] || .815, Math.min(zone?.[1] || .935, x));
+        const limits = zone ? [zone[2], zone[3]] : [.174, .423];
+        y = Math.max(limits[0] + height / 200, Math.min(limits[1] - height / 200, y));
+      }
+      x = Math.max(width / 200, Math.min(1 - width / 200, x));
+      const foot = y + (contact[1] - .5) * height / 100;
+      return [x * 100, y * 100, width, item._effect === 'rug' ? 3 : p.z || Math.round(foot * 100), height, support];
     }
 
     function roomPlacement(item, requested) {
@@ -675,6 +885,7 @@
       const saved = requested || (dragging?.item.id === item.id ? dragging.position : state.roomPositions?.[item.id]);
       if (saved?.placeId && smallItem(item)) return supportedPlacement(item, placeSurface(saved.placeId));
       if (!saved && place) return supportedPlacement(item, placeSurface(place.id));
+      if (roomV2Ready()) return roomPlacementV2(item, initial, saved);
       // An architectural dressing remains registered to its original bed/window.
       // Existing saved coordinates are deliberately left unchanged in the ledger.
       if (item._effect === 'bedding' || item._effect === 'curtains') return [...initial, item._effect === 'bedding' ? 'bed' : 'window'];
@@ -830,7 +1041,7 @@
         updateRoomButton(button, item, roomPlacement(item, point));
         // Keep mounted objects on their moving tabletop without replacing the
         // captured node or persisting a second, potentially conflicting write.
-        if (item.id === 'oak-desk' || item.id === 'brass-bedside-cabinet') cottage.querySelectorAll('.magic-room-item').forEach(child => {
+        if (['oak-desk', 'brass-bedside-cabinet', 'whisper-bookshelf', 'moon-tea-table'].includes(item.id)) cottage.querySelectorAll('.magic-room-item').forEach(child => {
           const childItem = byId.get(child.dataset.itemId);
           if (child !== button && smallItem(childItem) && !state.roomPositions?.[childItem.id]) updateRoomButton(child, childItem, roomPlacement(childItem));
         });
@@ -869,12 +1080,14 @@
 
     function renderRoom() {
       if (dragging) return;
+      el('magicRoomStage').classList.toggle('cottage-v2-ready', roomV2Ready());
       chooseDisplayDefaults();
       const owned = items.filter(owns);
-      const room = owned.filter(item => !smallItem(item) || state.roomPositions?.[item.id]).map(item => {
+      const visibleItems = owned.filter(item => !roomV2Ready() || !['bedding', 'curtains'].includes(item._effect) || cottage.classList.contains('cottage-dressings-ready'));
+      const room = visibleItems.filter(item => roomV2Ready() || !smallItem(item) || state.roomPositions?.[item.id]).map(item => {
         return roomButton(item, roomPlacement(item));
       });
-      PLACES.forEach(place => {
+      if (!roomV2Ready()) PLACES.forEach(place => {
         const item = byId.get(displayed[place.id]);
         if (item && owns(item) && !state.roomPositions?.[item.id]) room.push(roomButton(item, roomPlacement(item), place.id));
       });
@@ -892,7 +1105,7 @@
         el('magicRoomInspector').scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
       }));
       renderInspector();
-      renderedRoomSignature = JSON.stringify([state.owned, state.roomPositions, state.displayPlaces, state.household?.pets]);
+      renderedRoomSignature = roomSignature();
       renderHousehold();
     }
 
@@ -1029,6 +1242,7 @@
       if (buying && next !== panel) return;
       if (next !== panel) householdViewEpoch++;
       if (next !== 'room' && householdAnimation) cancelHouseholdEffect();
+      if (next !== 'room') { careEffects?.stop?.(); try { view.HanziGameFeedback?.stopHouseholdAudio?.(); } catch (_) {} }
       if (next !== 'room' && arranging) setArranging(false);
       panel = next;
       cottage.dataset.shopPanel = next;
@@ -1038,6 +1252,7 @@
       if (next === 'room') renderRoom();
       if (next === 'shop') renderStore();
       if (next === 'care') renderHousehold();
+      if (next !== 'room' && next !== 'care') renderHousehold();
       if (next === 'care') {
         el('herbCottageName').textContent = '小屋照料';
         el('magicShopEyebrow').textContent = '喂养伙伴 · 打理魔法小屋';
@@ -1060,10 +1275,12 @@
     }
 
     function openRoom() {
-      if (householdSupported()) loadHouseholdArt();
+      loadHouseholdArt(Boolean(householdArtStarted && householdArtFailed.size));
+      try { view.HanziGameFeedback?.unlock?.(); void view.HanziGameFeedback?.preloadHouseholdAudio?.(); } catch (_) {}
       refresh();
       showPanel('room', '#magicShopEntry');
       if (!cottage.open && typeof cottage.showModal === 'function') cottage.showModal();
+      renderHousehold();
       if (cottage.open) void refreshHousehold();
     }
 
@@ -1077,7 +1294,7 @@
       if (destroyed) return;
       takeSnapshot(snapshot);
       syncHeader();
-      const afterRoom = JSON.stringify([state.owned, state.roomPositions, state.displayPlaces, state.household?.pets]);
+      const afterRoom = roomSignature();
       // Reading an unchanged ledger must not replace a pet the child just
       // tapped, discard an in-progress magic animation, or reset a drag target.
       if (renderedRoomSignature !== afterRoom) renderRoom();
@@ -1160,15 +1377,19 @@
     }));
     cottage.addEventListener('cancel', onCancel);
     function cancelHouseholdEffect() {
-      if (householdAnimation) { try { view.HanziGameFeedback?.stopStoryAudio?.(); } catch (_) {} }
-      clearTimeout(householdAnimationTimer); householdAnimation = ''; pendingHouseholdOutcome = null; renderHousehold();
+      careEffects?.stop?.();
+      clearHouseholdCueTimers(); householdPaused = false; cottage.classList.remove('cottage-effects-paused');
+      try { if (householdUsesStoryAudio) view.HanziGameFeedback?.stopStoryAudio?.(); else if (typeof view.HanziGameFeedback?.stopHouseholdAudio === 'function') view.HanziGameFeedback.stopHouseholdAudio(); else if (householdAnimation) view.HanziGameFeedback?.stopStoryAudio?.(); } catch (_) {}
+      householdUsesStoryAudio = false;
+      clearTimeout(householdAnimationTimer); householdAnimation = ''; householdAnimationDeadline = 0; householdAnimationRemaining = 0; pendingHouseholdOutcome = null; renderHousehold();
     }
     const onRoomClose = () => {
       householdViewEpoch++;
       setArranging(false);
       cancelHouseholdEffect();
     };
-    const onHouseholdVisibility = () => { if (doc.hidden) { householdViewEpoch++; cancelHouseholdEffect(); } };
+    const onHouseholdVisibility = () => { if (doc.hidden) { householdViewEpoch++; cancelHouseholdEffect(); } else if (cottage.open) renderHousehold(); };
+    const onHouseholdOnline = () => { if (!destroyed && cottage.open) { loadHouseholdArt(true); careEffects?.retryArt?.(); } };
     const onRoomResize = () => { if (dragging) cancelRoomDrag(); };
     const onRoomTouchMove = event => {
       // The main writing page blocks document-wide touchmove. A native scroll
@@ -1179,6 +1400,7 @@
     doc.addEventListener('visibilitychange', onHouseholdVisibility);
     cottage.addEventListener('touchmove', onRoomTouchMove, { passive: true });
     view.addEventListener?.('resize', onRoomResize);
+    view.addEventListener?.('online', onHouseholdOnline);
     takeSnapshot();
     refresh();
     showPanel('room');
@@ -1198,10 +1420,13 @@
     });
 
     return {
-      openRoom, openShop, openCare, refresh,
+      openRoom, openShop, openCare, refresh, pauseHouseholdEffects, resumeHouseholdEffects,
       getPanel: () => panel,
       destroy() {
         destroyed = true;
+        careEffects?.destroy?.(); careEffects = null;
+        clearHouseholdCueTimers(); cottage.classList.remove('cottage-effects-paused');
+        try { view.HanziGameFeedback?.stopHouseholdAudio?.(); } catch (_) {}
         if (householdAnimation) { try { view.HanziGameFeedback?.stopStoryAudio?.(); } catch (_) {} }
         householdAnimation = ''; pendingHouseholdOutcome = null;
         clearTimeout(householdAnimationTimer);
@@ -1215,6 +1440,7 @@
         doc.removeEventListener('visibilitychange', onHouseholdVisibility);
         cottage.removeEventListener('touchmove', onRoomTouchMove);
         view.removeEventListener?.('resize', onRoomResize);
+        view.removeEventListener?.('online', onHouseholdOnline);
         artBlobUrls.forEach(url => { try { objectUrls.revokeObjectURL(url); } catch (_) {} });
         artBlobUrls.clear();
       }

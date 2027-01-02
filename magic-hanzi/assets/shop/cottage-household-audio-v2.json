@@ -1,0 +1,341 @@
+{
+  "schemaVersion": 1,
+  "title": "小屋整体重做：有限原创音效",
+  "generator": "Sound / AudioGen",
+  "content": "Original non-musical finite sound effects; no background music.",
+  "subjectiveListeningVerified": false,
+  "reviewLimit": "This agent environment explicitly reports audio input unsupported. Decoding, duration, peaks, RMS, clipping, exact local paths and cancellation tests are checked; cat eating/purring and perfume timbre require in-scene listening review.",
+  "privateContinuations": "Stored only in private task work directory; not shipped.",
+  "sources": [
+    {
+      "id": "cat-hungry",
+      "title": "猫咪轻声讨食",
+      "file": "猫咪轻声讨食.wav",
+      "seconds": 1.8,
+      "channels": 2,
+      "sampleRate": 48000,
+      "bits": 16,
+      "sha256": "c4eb448b986565515ceb0dc8ce3b0e6f6ecddd418679165d32345432243f3abf",
+      "description": "A close, clean recording of one healthy adult domestic cat gently asking for food: two short soft questioning meows, first at about 0.15 seconds and second at about 0.9 seconds, natural feline voice and a little breath, warm and affectionate rather than distressed. Quiet indoor listening perspective. No human speech, no music, no melody, no other animals, no background ambience. Finite game sound effect with a clean natural ending.",
+      "levels": {
+        "peakDbFS": -11.93,
+        "rmsDbFS": -30.02,
+        "clippedSamples": 0
+      }
+    },
+    {
+      "id": "cat-meal",
+      "title": "猫咪进食与满足呼噜",
+      "file": "猫咪进食与满足呼噜.wav",
+      "seconds": 3.2,
+      "channels": 2,
+      "sampleRate": 48000,
+      "bits": 16,
+      "sha256": "6d673f0fc9ae10108135ef25b08db8bfd0bb1a6f7208bbe3fd5e9f6bb8876368",
+      "description": "A clean close-up foley sound of a healthy adult domestic cat eating a little dry kibble from a ceramic bowl: three delicate crunchy bites in the first 1.7 seconds, one small natural lick around 1.9 seconds, then a soft contented purr from about 2.1 seconds to the end. Warm, pleasant, realistic, small indoor room perspective. No human speech, no meow, no music, no melody, no background ambience, no metallic ringing. Finite game interaction with a natural quiet ending.",
+      "levels": {
+        "peakDbFS": -22.51,
+        "rmsDbFS": -61.67,
+        "clippedSamples": 0
+      }
+    },
+    {
+      "id": "sweep",
+      "title": "魔法扫帚卷走灰尘",
+      "file": "魔法扫帚卷走灰尘.wav",
+      "seconds": 2.6,
+      "channels": 2,
+      "sampleRate": 48000,
+      "bits": 16,
+      "sha256": "f6e669f83e2e3c012dd1790e5ce1339d9517d0129d6e930bd621a847c1b661c8",
+      "description": "Close indoor foley of a soft natural straw broom sweeping a dusty wooden floor in three graceful strokes, left to right then back and a final gathering swish. Fine dry grit and dust rustle, a tiny light dustpan tap at the end, satisfying airy release. Gentle and tactile, never harsh. No music, no melody, no speech, no people or animals, no room ambience. Short finite game sound effect with a clean ending.",
+      "levels": {
+        "peakDbFS": -19.85,
+        "rmsDbFS": -52.04,
+        "clippedSamples": 0
+      }
+    },
+    {
+      "id": "sprites",
+      "title": "小精灵翻书撕靠垫",
+      "file": "小精灵翻书撕靠垫.wav",
+      "seconds": 2.6,
+      "channels": 2,
+      "sampleRate": 48000,
+      "bits": 16,
+      "sha256": "31e108735cd74df1722062546caab3587a01708c28fcde39241213a4fdb379a5",
+      "description": "Original playful tiny magical pest foley in a cozy room: a brief very small impish squeak or wordless chuckle, quickly fluttering wings, soft paper pages scattering, and a small cloth cushion ripping open with a puff of cotton. Mischievous and lively rather than scary or malicious, small-scale actions close to the listener. No intelligible words, no human dialogue, no music or melody, no background ambience. Finite game sound effect; finish naturally.",
+      "levels": {
+        "peakDbFS": -9.81,
+        "rmsDbFS": -41.07,
+        "clippedSamples": 0
+      }
+    },
+    {
+      "id": "wood",
+      "title": "木屋闹脾气与梁柱轻撞",
+      "file": "木屋闹脾气与梁柱轻撞.wav",
+      "seconds": 2.8,
+      "channels": 2,
+      "sampleRate": 48000,
+      "bits": 16,
+      "sha256": "74acf6140bd0ebfebbd9275a275c716fa4c3f998c58171e10bbcc318882a18ee",
+      "description": "An enchanted old timber cottage is mildly grumpy: three expressive deep wooden joint creaks and springy low thunks as oak beams lift slightly out of their joints then settle against supports. Fine rattling brass latch and a very subtle wooden groan, physical, close and tactile. No smashing, no building collapse, no alarm, no speech, no animals, no music, no pitched musical phrase, no background ambience. Finite sound effect with a natural decaying finish.",
+      "levels": {
+        "peakDbFS": -6.74,
+        "rmsDbFS": -37.48,
+        "clippedSamples": 0
+      }
+    },
+    {
+      "id": "perfume",
+      "title": "安抚香水细雾与复位",
+      "file": "安抚香水细雾与复位.wav",
+      "seconds": 2.5,
+      "channels": 2,
+      "sampleRate": 48000,
+      "bits": 16,
+      "sha256": "8fb11b8cb7356ad53a1eecb4ee95c97fa742d7486bb74852ec49e79bb4de3dc5",
+      "description": "A close antique perfume atomizer gives two delicate real airy sprays with a small rubber bulb squeeze and faint glass touch. After the second spray, a very short soft airy magical shimmer and one quiet wooden click of a beam settling back into place. Elegant, detailed, restrained, cozy dark fairy-tale foley. No melody, no music, no bells playing notes, no speech, no room ambience. Finite game sound effect with a clean gentle tail.",
+      "levels": {
+        "peakDbFS": -15.85,
+        "rmsDbFS": -55.63,
+        "clippedSamples": 0
+      }
+    },
+    {
+      "id": "ward",
+      "title": "狼爪触到玻璃门结界",
+      "file": "狼爪触到玻璃门结界.wav",
+      "seconds": 1.8,
+      "channels": 2,
+      "sampleRate": 48000,
+      "bits": 16,
+      "sha256": "9daaf2fc23a6181c75f0bd4c7062dbfd13c7e96fedf169b5e850b75bc299355c",
+      "description": "One powerful furry clawed hand gently but firmly hits an invisible magical barrier just outside a closed glass door: a low cushioned thud at about 0.3 seconds, a brief soft electrical air ripple and tiny harmless frame rattle, then recoil and decay. Tense fairy-tale game foley, not violent or painful. Absolutely no broken glass, no shattering, no growling dialogue, no speech, no music or melody, no ambience. One finite contact sound.",
+      "levels": {
+        "peakDbFS": -6.57,
+        "rmsDbFS": -31.49,
+        "clippedSamples": 0
+      }
+    },
+    {
+      "id": "cat-meal-replacement",
+      "title": "猫咪进食与满足呼噜定稿",
+      "file": "猫咪进食与满足呼噜定稿.wav",
+      "seconds": 3.2,
+      "channels": 2,
+      "sampleRate": 48000,
+      "bits": 16,
+      "sha256": "2c57d1f92c2db5725f055934cb9bb90240bbfaa9c6935860a707e033a82fcc39",
+      "description": "Clearly audible dry close-up cat feeding Foley. First half: a healthy pet cat makes several distinct small crunchy chewing sounds while eating kibble. Second half: audible soft resonant happy cat purring and one wet lip lick. Continuous recognizable tactile action rather than a whisper or barely audible ticks. Moderate recording level with normal headroom; no hiss, room ambience or long silent stretches. One single cat, no speech, meows, music, melody or instruments. Total 3.2 seconds; clean natural ending.",
+      "levels": {
+        "peakDbFS": -21.97,
+        "rmsDbFS": -55.9,
+        "clippedSamples": 0
+      }
+    },
+    {
+      "id": "perfume-replacement",
+      "title": "安抚香水细雾与复位定稿",
+      "file": "安抚香水细雾与复位定稿.wav",
+      "seconds": 2.5,
+      "channels": 2,
+      "sampleRate": 48000,
+      "bits": 16,
+      "sha256": "5ff5967a6e65631d78ed26303b0584fa8cf699e4a7b4762292e94cef786adb2e",
+      "description": "A clearly audible close antique perfume spray bottle: two full rich airy atomizer spray bursts, one around 0.3 seconds and another around 1.1 seconds. Each has a short rubber bulb squeeze and fine mist hiss with natural decay. Afterward one gentle soft wooden click as a magical cottage beam settles back. Detailed real Foley at a normal close recording level, no whisper-level ticks and no long silence. No human or animal voices, music, melody, pitched bells, background ambience or shattering. Total 2.5 seconds with clean short tail.",
+      "levels": {
+        "peakDbFS": -20.46,
+        "rmsDbFS": -55.56,
+        "clippedSamples": 0
+      }
+    }
+  ],
+  "exports": [
+    {
+      "cue": "cat-hungry",
+      "title": "猫咪轻声讨食",
+      "file": "cottage-cat-hungry-v2.wav",
+      "seconds": 1.8,
+      "sampleRate": 48000,
+      "channels": 1,
+      "bits": 16,
+      "bytes": 172844,
+      "sha256": "d509ddb06a1ef7173704072c681716953dddaf4241d2de7f815b2537125f996b",
+      "sourceId": "cat-hungry",
+      "sourceSha256": "c4eb448b986565515ceb0dc8ce3b0e6f6ecddd418679165d32345432243f3abf",
+      "trimStartSeconds": 0,
+      "gainDb": 9.89,
+      "fadeInSeconds": 0.008,
+      "fadeOutSeconds": 0.025,
+      "levels": {
+        "peakDbFS": -3.0,
+        "rmsDbFS": -20.38,
+        "clippedSamples": 0
+      },
+      "review": "Measured only; audio input unavailable in this session. Real listening review required for timbre and semantic detail."
+    },
+    {
+      "cue": "cat-eat",
+      "title": "猫咪低头进食",
+      "file": "cottage-cat-eat-v2.wav",
+      "seconds": 2.05,
+      "sampleRate": 48000,
+      "channels": 1,
+      "bits": 16,
+      "bytes": 196844,
+      "sha256": "5e28498a3a146e361bc021d742c7f50f5e52537828310aa499446fed23615cbd",
+      "sourceId": "cat-meal-replacement",
+      "sourceSha256": "2c57d1f92c2db5725f055934cb9bb90240bbfaa9c6935860a707e033a82fcc39",
+      "trimStartSeconds": 0,
+      "gainDb": 18.99,
+      "fadeInSeconds": 0.008,
+      "fadeOutSeconds": 0.025,
+      "levels": {
+        "peakDbFS": -3.0,
+        "rmsDbFS": -35.97,
+        "clippedSamples": 0
+      },
+      "review": "Measured only; audio input unavailable in this session. Real listening review required for timbre and semantic detail."
+    },
+    {
+      "cue": "cat-content",
+      "title": "猫咪舔嘴与满足呼噜",
+      "file": "cottage-cat-content-v2.wav",
+      "seconds": 1.35,
+      "sampleRate": 48000,
+      "channels": 1,
+      "bits": 16,
+      "bytes": 129644,
+      "sha256": "8d009b6ec0c6d14b89037a838e70e552146121d9318530b5859cec878dfa84d8",
+      "sourceId": "cat-meal-replacement",
+      "sourceSha256": "2c57d1f92c2db5725f055934cb9bb90240bbfaa9c6935860a707e033a82fcc39",
+      "trimStartSeconds": 1.85,
+      "gainDb": 29.54,
+      "fadeInSeconds": 0.008,
+      "fadeOutSeconds": 0.025,
+      "levels": {
+        "peakDbFS": -3.0,
+        "rmsDbFS": -29.28,
+        "clippedSamples": 0
+      },
+      "review": "Measured only; audio input unavailable in this session. Real listening review required for timbre and semantic detail."
+    },
+    {
+      "cue": "sweep",
+      "title": "扫帚卷灰",
+      "file": "cottage-sweep-v2.wav",
+      "seconds": 2.6,
+      "sampleRate": 48000,
+      "channels": 1,
+      "bits": 16,
+      "bytes": 249644,
+      "sha256": "25cf3bc092704843150786e4f2129b7000e5f29d1eabb3be8e0cd6a460ad1159",
+      "sourceId": "sweep",
+      "sourceSha256": "f6e669f83e2e3c012dd1790e5ce1339d9517d0129d6e930bd621a847c1b661c8",
+      "trimStartSeconds": 0,
+      "gainDb": 22.28,
+      "fadeInSeconds": 0.008,
+      "fadeOutSeconds": 0.025,
+      "levels": {
+        "peakDbFS": -3.0,
+        "rmsDbFS": -31.01,
+        "clippedSamples": 0
+      },
+      "review": "Measured only; audio input unavailable in this session. Real listening review required for timbre and semantic detail."
+    },
+    {
+      "cue": "sprites-mischief",
+      "title": "精灵撕靠垫翻纸",
+      "file": "cottage-sprites-mischief-v2.wav",
+      "seconds": 2.6,
+      "sampleRate": 48000,
+      "channels": 1,
+      "bits": 16,
+      "bytes": 249644,
+      "sha256": "1670efb91c24c309cebfe9948ae2441ed2283ccdaa7544726f914097eb5283bd",
+      "sourceId": "sprites",
+      "sourceSha256": "31e108735cd74df1722062546caab3587a01708c28fcde39241213a4fdb379a5",
+      "trimStartSeconds": 0,
+      "gainDb": 6.81,
+      "fadeInSeconds": 0.008,
+      "fadeOutSeconds": 0.025,
+      "levels": {
+        "peakDbFS": -3.0,
+        "rmsDbFS": -34.26,
+        "clippedSamples": 0
+      },
+      "review": "Measured only; audio input unavailable in this session. Real listening review required for timbre and semantic detail."
+    },
+    {
+      "cue": "wood-grumble",
+      "title": "木屋闹脾气",
+      "file": "cottage-wood-grumble-v2.wav",
+      "seconds": 2.8,
+      "sampleRate": 48000,
+      "channels": 1,
+      "bits": 16,
+      "bytes": 268844,
+      "sha256": "2e4983a4896302044f7eae01c33ca17b16efa6b8666f0b654a909ef11654ff3c",
+      "sourceId": "wood",
+      "sourceSha256": "74acf6140bd0ebfebbd9275a275c716fa4c3f998c58171e10bbcc318882a18ee",
+      "trimStartSeconds": 0,
+      "gainDb": 3.75,
+      "fadeInSeconds": 0.008,
+      "fadeOutSeconds": 0.025,
+      "levels": {
+        "peakDbFS": -3.0,
+        "rmsDbFS": -33.74,
+        "clippedSamples": 0
+      },
+      "review": "Measured only; audio input unavailable in this session. Real listening review required for timbre and semantic detail."
+    },
+    {
+      "cue": "perfume-spray",
+      "title": "香水喷雾安抚",
+      "file": "cottage-perfume-spray-v2.wav",
+      "seconds": 2.5,
+      "sampleRate": 48000,
+      "channels": 1,
+      "bits": 16,
+      "bytes": 240044,
+      "sha256": "841c07c95cb6996cdc7787d616d3a3ee7e7731de7fd3b2d6db3f744993bf23f7",
+      "sourceId": "perfume",
+      "sourceSha256": "8fb11b8cb7356ad53a1eecb4ee95c97fa742d7486bb74852ec49e79bb4de3dc5",
+      "trimStartSeconds": 0,
+      "gainDb": 16.52,
+      "fadeInSeconds": 0.008,
+      "fadeOutSeconds": 0.025,
+      "levels": {
+        "peakDbFS": -3.0,
+        "rmsDbFS": -40.78,
+        "clippedSamples": 0
+      },
+      "review": "Measured only; audio input unavailable in this session. Real listening review required for timbre and semantic detail."
+    },
+    {
+      "cue": "ward-hit",
+      "title": "狼爪结界闷响",
+      "file": "cottage-ward-hit-v2.wav",
+      "seconds": 1.8,
+      "sampleRate": 48000,
+      "channels": 1,
+      "bits": 16,
+      "bytes": 172844,
+      "sha256": "eda0e530cde05167d7e12ace8eb90f07cb871fda5e781f6353ccb9a8ce906e0b",
+      "sourceId": "ward",
+      "sourceSha256": "9daaf2fc23a6181c75f0bd4c7062dbfd13c7e96fedf169b5e850b75bc299355c",
+      "trimStartSeconds": 0,
+      "gainDb": 4.76,
+      "fadeInSeconds": 0.008,
+      "fadeOutSeconds": 0.025,
+      "levels": {
+        "peakDbFS": -3.0,
+        "rmsDbFS": -27.18,
+        "clippedSamples": 0
+      },
+      "review": "Measured only; audio input unavailable in this session. Real listening review required for timbre and semantic detail."
+    }
+  ]
+}

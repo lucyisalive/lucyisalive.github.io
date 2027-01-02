@@ -15,6 +15,7 @@ const INSTRUCTIONS = '打开说明.md';
 const GAME_URL = 'https://lucyisalive.github.io/magic-hanzi/';
 const CODE_FILES = new Set([
   'game-feedback.js', 'magic-shop-catalog.js', 'magic-household.js', 'magic-shop.js',
+  'cottage-care-effects-v2.js', 'cottage-care-effects-v2.css',
   'household-effects-preview.js', 'magic-shop.css', 'household-effects-preview.css'
 ]);
 const EXPLICIT_ART = [
@@ -23,9 +24,14 @@ const EXPLICIT_ART = [
   'assets/shop/special-motion-atlas.webp', 'assets/shop/room-bedding-fitted.webp',
   'assets/shop/room-curtains-fitted.webp', 'assets/shop/household-care-atlas-v1.webp',
   'assets/shop/household-tools-atlas-v1.webp', 'assets/shop/household-werewolf-v1.webp',
-  'assets/story/enchant-actors-atlas-v1.webp', 'assets/herbalist/cottage.webp'
+  'assets/story/enchant-actors-atlas-v1.webp', 'assets/herbalist/cottage.webp',
+  'assets/shop/cottage-room-v2.webp', 'assets/shop/cottage-room-dressed-v2.webp',
+  'assets/shop/cottage-care-props-v2.webp', 'assets/shop/cottage-cat-poses-v2.webp',
+  'assets/shop/cottage-werewolf-full-v2.webp', 'assets/shop/cottage-household-audio-v2.json'
 ];
 const ASSET_EXTENSION = /\.(?:webp|png|jpe?g|gif|avif|svg|wav|mp3|ogg|woff2?|ttf)$/i;
+const META_FILES = new Set(['assets/shop/cottage-household-audio-v2.json']);
+const approvedAsset = file => file.startsWith('assets/') && (ASSET_EXTENSION.test(file) || META_FILES.has(file));
 const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 
 function localReference(owner, value, allowEmbedded = true) {
@@ -39,7 +45,7 @@ function localReference(owner, value, allowEmbedded = true) {
   if (!decoded || decoded.includes('\\') || decoded.includes('\0')) throw new Error('Invalid dependency path: ' + raw);
   const result = path.posix.normalize(path.posix.join(path.posix.dirname(owner), decoded));
   if (result === '..' || result.startsWith('../') || result.split('/').some(part => part.startsWith('.'))) throw new Error('Dependency escapes its public source: ' + raw);
-  if (!CODE_FILES.has(result) && !(result.startsWith('assets/') && ASSET_EXTENSION.test(result))) {
+  if (!CODE_FILES.has(result) && !approvedAsset(result)) {
     throw new Error('Not an approved visual preview dependency: ' + result);
   }
   return result;
@@ -83,7 +89,7 @@ function collectDependencies() {
   while (queue.length) {
     const file = queue.shift();
     if (files.has(file)) continue;
-    if (file !== SOURCE_ENTRY && !CODE_FILES.has(file) && !(file.startsWith('assets/') && ASSET_EXTENSION.test(file))) throw new Error('Unexpected package file: ' + file);
+    if (file !== SOURCE_ENTRY && !CODE_FILES.has(file) && !approvedAsset(file)) throw new Error('Unexpected package file: ' + file);
     const bytes = fs.readFileSync(sourceFile(file));
     const dependencies = /\.(?:html|js|css)$/i.test(file) ? references(file, bytes.toString('utf8')) : [];
     files.set(file, { bytes, dependencies });
@@ -116,6 +122,11 @@ function buildPreview(outputDirectory) {
   if (within && !within.startsWith('..') && !within.startsWith('work' + path.sep)) throw new Error('Project-local packages belong under work/');
   if (fs.existsSync(destination) && fs.readdirSync(destination).length) throw new Error('Choose an empty output directory; existing files will not be overwritten');
   const dependencies = collectDependencies();
+  // A double-clicked file:// page cannot fetch WAV files in Safari/Chrome.
+  // Embed only the eight fixed cottage recordings, keeping the original files
+  // as exact package dependencies too. Playback still uses the shared engine.
+  const embeddedAudio = Object.fromEntries([...dependencies].filter(([file]) => /^assets\/shop\/cottage-[a-z-]+-v2\.wav$/.test(file)).map(([file, record]) => [file, 'data:audio/wav;base64,' + record.bytes.toString('base64')]));
+  assert.equal(Object.keys(embeddedAudio).length, 8, 'All eight finite cottage cues must be embedded for file playback');
   const files = [];
   fs.mkdirSync(destination, { recursive: true });
   for (const [source, record] of dependencies) {
@@ -124,9 +135,11 @@ function buildPreview(outputDirectory) {
     const transformations = [];
     if (source === SOURCE_ENTRY) {
       // Only this explicit navigation changes; all visual code/art stays exact.
-      const html = bytes.toString('utf8').replace(/(<a\b[^>]*\bhref=)(["'])\.\/?\2/gi, (_, prefix, quote) => prefix + quote + GAME_URL + quote);
+      const html = bytes.toString('utf8').replace(/(<a\b[^>]*\bhref=)(["'])\.\/?\2/gi, (_, prefix, quote) => prefix + quote + GAME_URL + quote)
+        .replace(/(?=<script\s+src="game-feedback\.js)/, '<script>window.HanziHouseholdPreviewAudio=Object.freeze(' + JSON.stringify(embeddedAudio) + ');</script>\n');
       bytes = Buffer.from(html);
       if (!bytes.equals(record.bytes)) transformations.push('Return-to-game navigation points to the official game URL instead of a local directory');
+      transformations.push('Eight exact cottage WAVs embedded as data URLs for offline file playback in the shared audio engine');
     }
     const target = path.join(destination, file);
     fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -134,10 +147,10 @@ function buildPreview(outputDirectory) {
     files.push({ file, source, bytes: bytes.length, sha256: hash(bytes), sourceSHA256: hash(record.bytes), dependencies: record.dependencies.map(name => name === SOURCE_ENTRY ? OUTPUT_ENTRY : name), transformations });
   }
   files.sort((a, b) => a.file.localeCompare(b.file, 'en'));
-  const manifest = { format: 'hanzi-household-effects-offline-directory', createdAt: new Date().toISOString(), entry: OUTPUT_ENTRY, independentPreview: true, persistentWalletIncluded: false, learningAndCloudCodeIncluded: false, dependenciesCopiedByteForByte: true, totalBytes: files.reduce((sum, file) => sum + file.bytes, 0), files };
+  const manifest = { format: 'hanzi-household-effects-offline-directory', version:'2027.01.02.2', createdAt: new Date().toISOString(), entry: OUTPUT_ENTRY, independentPreview: true, persistentWalletIncluded: false, learningAndCloudCodeIncluded: false, dependenciesCopiedByteForByte: true, embeddedCottageAudioFiles:Object.keys(embeddedAudio), totalBytes: files.reduce((sum, file) => sum + file.bytes, 0), files };
   verifyPackage(destination, manifest);
   fs.writeFileSync(path.join(destination, MANIFEST), JSON.stringify(manifest, null, 2) + '\n');
-  fs.writeFileSync(path.join(destination, INSTRUCTIONS), '# 小屋效果离线演示\n\n双击“小屋效果演示.html”，用浏览器打开。请保留整个文件夹，HTML、脚本、样式和图片需要放在一起。\n\n所有画面和声音依赖都已放在文件夹内，断网也可演示。点击“播放完整经过”启用本页声音；演示不读取或保存孩子的余额、学习或云端记录。\n\n“返回孩子的游戏”会打开正式网址，需要联网：\n' + GAME_URL + '\n\n需要转移到另一台电脑时，可在访达（Finder）中右键此文件夹，选择“压缩”，把完整压缩包一起转移。\n\n“演示文件清单.json”记录每个依赖的路径、大小和SHA256校验值；原JS、CSS、美术与音频逐字节复制，只有本页返回游戏的导航地址按离线交付调整。\n');
+  fs.writeFileSync(path.join(destination, INSTRUCTIONS), '# 小屋效果离线演示\n\n双击“小屋效果演示.html”，用浏览器打开。请保留整个文件夹，HTML、脚本、样式和图片需要放在一起。\n\n所有画面和声音依赖都已放在文件夹内，断网也可演示。点击“播放完整经过”启用本页声音；演示不读取或保存孩子的余额、学习或云端记录。9项演示等待完整动作结束；可暂停后从当前阶段继续。\n\n“返回孩子的游戏”会打开正式网址，需要联网：\n' + GAME_URL + '\n\n需要转移到另一台电脑时，可在访达（Finder）中右键此文件夹，选择“压缩”，把完整压缩包一起转移。\n\n“演示文件清单.json”记录每个依赖的路径、大小和SHA256校验值；原JS、CSS、美术与音频逐字节复制。离线HTML调整返回导航，并内嵌8份与WAV原件逐字节一致的音效数据，便于直接双击播放。\n');
   return { destination, manifest, verified: true };
 }
 

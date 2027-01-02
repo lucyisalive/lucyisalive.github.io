@@ -12,7 +12,7 @@ assert.equal(CSS_FILE, 'game-feedback.css', 'Keep the existing singular CSS expo
 assert.deepEqual(CSS_FILES, [CSS_FILE, 'mountain-journey.css', 'herbalist-room.css', 'observatory.css',
   'giant-kitchen.css', 'bridge-train.css', 'tomb-mermaid.css',
   'dune-story.css', 'library-story.css', 'ice-armor-story.css',
-  'bean-train-story.css', 'rose-bagua-story.css', 'goose-story.css', 'clockbird-story.css', 'elves-story.css', 'wild-garden-story.css', 'tomb-pirate-story.css', 'seed-planet-story.css', 'enchantment-room-story.css', 'castle-secrets-story.css', 'sky-summons-story.css', 'magic-shop.css']);
+  'bean-train-story.css', 'rose-bagua-story.css', 'goose-story.css', 'clockbird-story.css', 'elves-story.css', 'wild-garden-story.css', 'tomb-pirate-story.css', 'seed-planet-story.css', 'enchantment-room-story.css', 'castle-secrets-story.css', 'sky-summons-story.css', 'magic-shop.css', 'cottage-care-effects-v2.css']);
 for (const file of CSS_FILES) assets[file] = '.sample { color: red; }';
 // Include closing tags inside JS and CSS strings, where packaging must escape
 // the HTML terminator without changing the string value used by the program.
@@ -173,6 +173,12 @@ if (!process.argv.includes('--unit')) {
   assert.equal(offlineBuilder.split("'assets/story/fairy-found-v1.wav'").length-1,1);
 
   for (const image of new Set([...mountainImages, ...roomImages, ...observatoryImages, ...storyImages, ...scriptImages])) {
+    if (image.startsWith('data:image/svg+xml,')) {
+      const svg = decodeURIComponent(image.slice('data:image/svg+xml,'.length));
+      assert.ok(/^<svg\s/.test(svg) && svg.endsWith('</svg>'), 'Inline dust is a complete SVG texture');
+      assert.ok(!/<(?:script|image|foreignObject|iframe)\b|\b(?:href|src|on\w+)\s*=|url\(\s*[^#]/i.test(svg), 'Inline texture cannot load resources or execute code');
+      continue;
+    }
     const url = new URL(image, 'https://lucyisalive.github.io/');
     assert.equal(url.origin, 'https://lucyisalive.github.io', 'Scenery must stay on the game origin');
     const file = fs.readFileSync(path.join(root, image));
