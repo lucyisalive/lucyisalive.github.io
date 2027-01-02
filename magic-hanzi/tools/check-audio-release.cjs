@@ -28,6 +28,7 @@ const checks = [
   ['tests/household-ledger.cjs'],
   ['tests/household-reward-journal.cjs'],
   ['tests/magic-household-ui.cjs'],
+  ['tests/household-effects-preview.cjs'],
   ['tests/magic-shop-room-input.cjs', '--browser-required'],
 ];
 

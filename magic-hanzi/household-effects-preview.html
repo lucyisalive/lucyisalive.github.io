@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>汉字魔法门 · 小屋效果放映室</title>
+<link rel="stylesheet" href="magic-shop.css?v=2027.01.02.1">
+<link rel="stylesheet" href="household-effects-preview.css?v=2027.01.02.1">
+</head>
+<body data-scenario="wolf-protected" data-phase="loading" data-playing="false" data-paused="false">
+<main class="preview-layout">
+  <aside class="preview-controls" aria-label="小屋效果演示控制">
+    <p class="preview-eyebrow">汉字魔法门 · 家长放映室</p>
+    <h1>小屋里的<br>那些小魔法</h1>
+    <p class="preview-isolation">独立演示 · 不扣孩子的银币<br>不改变学习、小屋或同步记录</p>
+    <label class="preview-select">选择效果
+      <select id="previewScenario">
+        <option value="wolf-protected">狼人来访 · 防狼咒守住小屋</option>
+        <option value="dust">积灰 · 魔法打扫</option>
+        <option value="goblin">捣蛋小精灵 · 清理符</option>
+        <option value="temper">小屋闹脾气 · 安抚香水</option>
+        <option value="wolf-unprotected">门窗抓痕 · 修补咒</option>
+        <option value="mirror">魔镜暗影 · 净影盐</option>
+        <option value="portrait">画像褪色 · 补色油</option>
+        <option value="cat">喂巫师猫 · 伙伴成长</option>
+        <option value="bird">喂金羽小鸟 · 伙伴成长</option>
+      </select>
+    </label>
+    <div id="previewGrowthControl" hidden>
+      <label class="preview-select">看哪一次照料
+        <select id="previewGrowth">
+          <option value="0">初次喂食</option>
+          <option value="5">第5次 · 开始回应</option>
+          <option value="15">第15次 · 主动靠近</option>
+          <option value="30">第30次 · 星夜伙伴</option>
+        </select>
+      </label>
+    </div>
+    <p id="previewDescription" class="preview-description"></p>
+    <p id="previewCost" class="preview-cost"></p>
+    <div class="preview-actions">
+      <button type="button" id="previewPlay" class="preview-primary">播放完整经过</button>
+      <button type="button" id="previewBefore">看施法前</button>
+      <button type="button" id="previewAfter">看处理后</button>
+      <button type="button" id="previewReplay">重播本项</button>
+      <button type="button" id="previewPause" disabled>暂停</button>
+      <button type="button" id="previewTour">全部连看</button>
+      <button type="button" id="previewZoom" aria-pressed="false">放大效果区域</button>
+      <button type="button" id="previewSound" aria-pressed="false">声音：开启</button>
+    </div>
+    <p id="previewStatus" class="preview-status" role="status" aria-live="polite">正在准备小屋画面……</p>
+    <p class="preview-hint">打开就能看到已贴防狼咒的状态。点“播放完整经过”，看贴符、狼人试探结界和退走。</p>
+    <a href="./" class="preview-return">返回孩子的游戏 →</a>
+  </aside>
+  <section class="preview-screen" aria-label="小屋效果画面">
+    <div class="preview-screen-heading"><span id="previewTitle">防狼咒已启动</span><span id="previewPhaseBadge">准备画面</span></div>
+    <div id="previewLoadAlert" class="preview-load-alert" role="status" hidden><p id="previewLoadCopy"></p><button id="previewReloadArt" type="button">重新加载演示</button></div>
+    <div class="preview-room-window" id="previewRoomWindow">
+      <dialog open class="herb-cottage" id="previewCottage" aria-label="独立演示中的巫师小屋"></dialog>
+    </div>
+    <p id="previewCaption" class="preview-caption">狼人仍在窗外活动；门窗上的符咒会把它挡在屋外。</p>
+  </section>
+</main>
+<script src="game-feedback.js?v=2027.01.02.1"></script>
+<script src="magic-shop-catalog.js?v=2027.01.02.1"></script>
+<script src="magic-household.js?v=2027.01.02.1"></script>
+<script src="magic-shop.js?v=2027.01.02.1"></script>
+<script src="household-effects-preview.js?v=2027.01.02.1"></script>
+</body>
+</html>

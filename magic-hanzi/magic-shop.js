@@ -155,7 +155,8 @@
     const objectUrls = view.URL || global.URL;
 
     function artUrl(source) {
-      const src = String(source);
+      const original = String(source);
+      const src = typeof options.resolveArt === 'function' ? String(options.resolveArt(original)) : original;
       const comma = src.indexOf(',');
       const header = comma < 0 ? '' : src.slice(0, comma);
       if (!/^data:image\/[^,]+;base64$/i.test(header)) return src;
@@ -229,7 +230,7 @@
             <div class="magic-room-stage" id="magicRoomStage" aria-label="可点按藏品的巫师房间">
               <div class="magic-room-background" aria-hidden="true"></div>
               <div class="magic-room-objects" id="magicRoomObjects"></div>
-              <div class="magic-room-household" id="magicRoomHousehold" aria-hidden="true"><div class="hh-dust"></div><div class="hh-room-fragment hh-roof"></div><div class="hh-room-fragment hh-left-wall"></div><div class="hh-room-fragment hh-right-wall"></div><span class="hh-goblin hh-goblin-a"></span><span class="hh-goblin hh-goblin-b"></span><span class="hh-goblin hh-goblin-c"></span><span class="hh-wolf-window"><span class="hh-wolf"></span></span><div class="hh-claw-mark"></div><span class="hh-cleaning-broom"></span><span class="hh-fed-food"></span><div class="hh-sweep-vortex"></div><div class="hh-perfume-mist"></div><div class="hh-protective-light"></div><div class="hh-pet-affection"></div></div>
+              <div class="magic-room-household" id="magicRoomHousehold" aria-hidden="true"><div class="hh-dust"></div><div class="hh-room-fragment hh-roof"></div><div class="hh-room-fragment hh-left-wall"></div><div class="hh-room-fragment hh-right-wall"></div><span class="hh-goblin hh-goblin-a"></span><span class="hh-goblin hh-goblin-b"></span><span class="hh-goblin hh-goblin-c"></span><span class="hh-wolf-window"><span class="hh-wolf"></span><span class="hh-window-shield"></span></span><span class="hh-ward-seal hh-ward-seal-window"></span><span class="hh-ward-seal hh-ward-seal-door"></span><div class="hh-claw-mark"></div><span class="hh-cleaning-broom"></span><span class="hh-fed-food"></span><div class="hh-sweep-vortex"></div><div class="hh-perfume-mist"></div><div class="hh-protective-light"></div><div class="hh-pet-affection"></div></div>
               <div class="hh-foreground-magic" id="magicHouseholdForeground" aria-hidden="true"><span class="hh-perfume"></span></div>
               <div class="hh-ward-targets" id="magicWardTargets" aria-label="门窗防狼符" hidden><button type="button" data-ward-place="window" aria-label="给窗户贴防狼符">窗符</button><button type="button" data-ward-place="door" aria-label="给门口贴防狼符">门符</button></div>
               <div class="magic-room-empty" id="magicRoomEmpty"><strong>小屋等着你的第一件藏品</strong><span>攒下古银币，挑一件喜欢的奇物。<br>买下后点「布置房间」，就能拖动摆放。</span></div>
@@ -331,7 +332,7 @@
       const event = summary?.event;
       if (!event) return { title: '小屋安宁', detail: '这一轮没有待处理的小麻烦。离线不会累积几周的账。' };
       const protectedDoor = Boolean(event.ward?.door), protectedWindow = Boolean(event.ward?.window);
-      if (event.kind === 'wolf') return event.phase === 'repair' ? { title: '门窗留下了抓痕', detail: '狼人已离开，35 枚的修补咒能还原门窗。本次不会再收防护费。' } : { title: '月影中的来访预告', detail: '再过一个实际练习日，狼人就会来访。防狼咒一套25枚，包含门和全部窗户。' + (protectedDoor || protectedWindow ? '这套符咒已经启动，来访时会守护整间小屋。' : '买入后请亲手贴在门窗上。') };
+      if (event.kind === 'wolf') return event.phase === 'repair' ? { title: '门窗留下了抓痕', detail: '狼人已离开，35 枚的修补咒能还原门窗。本次不会再收防护费。' } : { title: '月影中的来访预告', detail: '再过一个实际练习日，狼人就会来访。防狼咒一套25枚，包含门和全部窗户。' + (protectedDoor || protectedWindow ? '符咒已经启动。狼人仍会在窗外活动，但结界会挡住它，门窗不会受伤。' : '买入后请亲手贴在门窗上。') };
       return ({ goblin: { title: '捣蛋小精灵把小屋弄乱了', detail: '用精灵清理符20枚，请这些乱飞的小捣蛋鬼离开。家具会回到你原先摆放的位置。' }, temper: { title: '房子正在闹脾气', detail: '安抚香水20枚一瓶。洒下香气，屋顶和墙面就会重新拼好。' }, mirror: { title: '铜镜里的影子不肯离开', detail: '用镜面盐10枚擦亮铜镜，让影子回到镜中。' }, portrait: { title: '画像的颜色偷偷跑了', detail: '用补色油15枚，帮老巫师找回原来的颜色。' } })[event.kind] || { title: '小屋有一点魔法动静', detail: '挑选对应的物资，就能把小屋恢复原样。' };
     }
 
@@ -366,6 +367,12 @@
       overlay.className = 'magic-room-household' + (householdAnimation ? ' hh-animation-' + householdAnimation : '');
       el('magicHouseholdForeground').className = 'hh-foreground-magic' + (householdAnimation ? ' hh-animation-' + householdAnimation : '');
       const wolfWarning = event?.kind === 'wolf' && event.phase === 'warning';
+      // The visual ward follows the committed event, never a separate timer or
+      // storage field. A whole-house set stays visible while the visitor waits.
+      const warded = Boolean(wolfWarning && (event.ward?.door || event.ward?.window)) || householdAnimation === 'wolf-blocked';
+      stage.dataset.warded = overlay.dataset.warded = String(warded);
+      overlay.dataset.wardDoor = String(Boolean(wolfWarning && event.ward?.door) || householdAnimation === 'wolf-blocked');
+      overlay.dataset.wardWindow = String(Boolean(wolfWarning && event.ward?.window) || householdAnimation === 'wolf-blocked');
       el('magicWardTargets').hidden = !wolfWarning || arranging;
       el('magicWardTargets').querySelectorAll('[data-ward-place]').forEach(button => {
         const placed = Boolean(event?.ward?.[button.dataset.wardPlace]);
@@ -405,7 +412,7 @@
     }
 
     function playHouseholdEffect(effect, message) {
-      if (destroyed || !effect || !cottage.open) return;
+      if (destroyed || !effect || !cottage.open || doc.hidden) return;
       householdAnimation = effect;
       clearTimeout(householdAnimationTimer);
       renderHousehold();
@@ -425,7 +432,7 @@
         if (cat) playMagic(cat, byId.get('wizard-cat'));
         el('magicRoomMagicStatus').textContent = (message || '地精正在离开。') + ' 巫师猫也赶来帮你盯住了这群捣蛋鬼。';
       }
-      householdAnimationTimer = setTimeout(() => { householdAnimation = ''; if (!destroyed) renderHousehold(); }, 5200);
+      householdAnimationTimer = setTimeout(() => { householdAnimation = ''; if (!destroyed) renderHousehold(); }, effect === 'wolf-blocked' ? 10400 : 5200);
     }
 
     async function refreshHousehold() {
@@ -440,7 +447,7 @@
         takeSnapshot();
         if (result && !result.ok) householdNotice = { message: householdReason(result.reason), error: true };
         refresh();
-        if (cottage.open && householdViewEpoch === requestedView && pendingHouseholdOutcome) { const effect = pendingHouseholdOutcome; pendingHouseholdOutcome = null; showPanel('room'); playHouseholdEffect(effect, '狼人靠近了！门窗符文连成银色结界，把它挡回月影。'); }
+        if (cottage.open && householdViewEpoch === requestedView && pendingHouseholdOutcome) { const effect = pendingHouseholdOutcome; pendingHouseholdOutcome = null; if (!doc.hidden) { showPanel('room'); playHouseholdEffect(effect, '狼人正在窗外试探。门窗符文守住了小屋，它进不来，也留不下抓痕。'); } }
       } catch (_) {
         if (destroyed) return;
         householdOpening = false;
@@ -1021,6 +1028,7 @@
     function showPanel(next, focusSelector) {
       if (buying && next !== panel) return;
       if (next !== panel) householdViewEpoch++;
+      if (next !== 'room' && householdAnimation) cancelHouseholdEffect();
       if (next !== 'room' && arranging) setArranging(false);
       panel = next;
       cottage.dataset.shopPanel = next;
@@ -1151,12 +1159,16 @@
       renderStore();
     }));
     cottage.addEventListener('cancel', onCancel);
+    function cancelHouseholdEffect() {
+      if (householdAnimation) { try { view.HanziGameFeedback?.stopStoryAudio?.(); } catch (_) {} }
+      clearTimeout(householdAnimationTimer); householdAnimation = ''; pendingHouseholdOutcome = null; renderHousehold();
+    }
     const onRoomClose = () => {
       householdViewEpoch++;
       setArranging(false);
-      if (householdAnimation) { try { view.HanziGameFeedback?.stopStoryAudio?.(); } catch (_) {} }
-      clearTimeout(householdAnimationTimer); householdAnimation = ''; renderHousehold();
+      cancelHouseholdEffect();
     };
+    const onHouseholdVisibility = () => { if (doc.hidden) { householdViewEpoch++; cancelHouseholdEffect(); } };
     const onRoomResize = () => { if (dragging) cancelRoomDrag(); };
     const onRoomTouchMove = event => {
       // The main writing page blocks document-wide touchmove. A native scroll
@@ -1164,6 +1176,7 @@
       if (event.target?.closest?.('.magic-house-content')) event.stopPropagation();
     };
     cottage.addEventListener('close', onRoomClose);
+    doc.addEventListener('visibilitychange', onHouseholdVisibility);
     cottage.addEventListener('touchmove', onRoomTouchMove, { passive: true });
     view.addEventListener?.('resize', onRoomResize);
     takeSnapshot();
@@ -1189,6 +1202,8 @@
       getPanel: () => panel,
       destroy() {
         destroyed = true;
+        if (householdAnimation) { try { view.HanziGameFeedback?.stopStoryAudio?.(); } catch (_) {} }
+        householdAnimation = ''; pendingHouseholdOutcome = null;
         clearTimeout(householdAnimationTimer);
         householdArtTimers.forEach(timer => clearTimeout(timer));
         householdProbes.forEach(image => { image.removeAttribute('src'); });
@@ -1197,6 +1212,7 @@
         if (typeof unsubscribe === 'function') unsubscribe();
         cottage.removeEventListener('cancel', onCancel);
         cottage.removeEventListener('close', onRoomClose);
+        doc.removeEventListener('visibilitychange', onHouseholdVisibility);
         cottage.removeEventListener('touchmove', onRoomTouchMove);
         view.removeEventListener?.('resize', onRoomResize);
         artBlobUrls.forEach(url => { try { objectUrls.revokeObjectURL(url); } catch (_) {} });

@@ -3,7 +3,7 @@
 <html lang="zh">
 <head>
 <meta charset="UTF-8">
-<meta name="game-version" content="2027.01.01.6">
+<meta name="game-version" content="2027.01.02.1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>魔法闯关汉字游戏</title>
 <style data-source="game-feedback.css">
@@ -5672,8 +5672,16 @@ body[data-herb-mode="playing"].herb-writing .seed-grain-action { display: none !
 [data-household-event="goblin"] .magic-room-item:nth-child(2n) { rotate: 5deg; translate: 1% 0; }
 .hh-wolf-window { position:absolute;left:13%;top:19%;width:19%;height:19%;overflow:hidden;clip-path:polygon(0 100%,0 28%,5% 13%,17% 4%,35% 0,60% 0,81% 8%,94% 22%,100% 37%,100% 100%); }
 .hh-wolf { left:-8%;top:0;width:116%;height:108%;background-image:var(--hh-werewolf-art);background-size:contain;background-position:50% 50%;transform-origin:50% 85%;filter:brightness(.8) saturate(.72) drop-shadow(0 0 4px #9298b44d); }
-.household-werewolf-ready [data-event="wolf"][data-phase="warning"] .hh-wolf { opacity: .82; animation: hh-wolf-watch 6s ease-in-out infinite; }
-@keyframes hh-wolf-watch { 0%,100%{translate:-6% 5%;opacity:.66} 50%{translate:2% 0;opacity:.95} }
+.hh-window-shield { position:absolute;inset:0;z-index:2;opacity:0;border:1px solid #cde7ef8c;border-radius:47% 47% 3% 3%;background:radial-gradient(ellipse at 83% 79%,#d6f1ff35,transparent 33%),radial-gradient(ellipse at 20% 33%,#c7dce51e,transparent 51%);box-shadow:inset 0 0 14px #c3eaff66; }
+.hh-ward-seal { position:absolute;z-index:3;width:6%;aspect-ratio:1;background:var(--hh-extra-art) 0 0/300% 100% no-repeat;opacity:0;filter:drop-shadow(0 0 5px #c2e3f49c); }
+.hh-ward-seal-window { left:28%;top:33%;rotate:-7deg; }
+.hh-ward-seal-door { left:43%;top:83%;width:7%;rotate:4deg; }
+[data-warded="true"] .hh-window-shield { opacity:.64;animation:hh-ward-breathe 4s ease-in-out infinite; }
+[data-warded="true"] .hh-protective-light { opacity:.22; }
+.household-extra-ready [data-ward-door="true"] .hh-ward-seal-door,.household-extra-ready [data-ward-window="true"] .hh-ward-seal-window { opacity:.95; }
+@keyframes hh-ward-breathe { 0%,100%{opacity:.42;filter:brightness(.9)} 50%{opacity:.72;filter:brightness(1.15)} }
+.household-werewolf-ready [data-event="wolf"][data-phase="warning"] .hh-wolf { opacity: .98; animation: hh-wolf-watch 6s ease-in-out infinite; }
+@keyframes hh-wolf-watch { 0%,100%{translate:-6% 5%;opacity:.96} 50%{translate:2% 0;opacity:1} }
 [data-household-event="wolf"][data-household-phase="warning"] .magic-room-bird { animation: hh-bird-warning 2.7s ease-in-out infinite; }
 @keyframes hh-bird-warning { 0%,100%{rotate:0deg} 30%{rotate:-4deg} 45%{rotate:3deg} 60%{rotate:0deg} }
 .hh-claw-mark { position: absolute; left: 14%; top: 30%; width: 24%; height: 14%; opacity: 0; transform: rotate(-22deg); background: linear-gradient(90deg,transparent 8%,#1f142880 9% 12%,#d2b88066 13% 14%,transparent 16% 33%,#1f142880 34% 37%,#d2b88066 38% 39%,transparent 41% 59%,#1f142880 60% 63%,#d2b88066 64% 65%,transparent 67%); clip-path: polygon(0 10%,100% 0,88% 100%,10% 94%); }
@@ -5712,10 +5720,14 @@ body[data-herb-mode="playing"].herb-writing .seed-grain-action { display: none !
 @keyframes hh-perfume-spray { 0%{opacity:0;transform:translateY(35%) rotate(-12deg)} 15%,70%{opacity:1} 33%{transform:translateY(-15%) rotate(-20deg)} 42%{transform:translateY(-18%) rotate(12deg)} 100%{opacity:0;transform:translateY(30%)} }
 @keyframes hh-scent-rises { 0%{opacity:0;transform:translateY(20%) scale(.75)} 35%{opacity:1} 100%{opacity:0;transform:translateY(-14%) scale(1.2)} }
 @keyframes hh-architecture-settles { 0%{transform:translate(var(--hh-fly-x),var(--hh-fly-y)) rotate(var(--hh-fly-r))} 65%{transform:translate(0,.6%) rotate(-.3deg)} 82%{transform:translate(0,-.3%) rotate(.2deg)} 100%{transform:translate(0) rotate(0deg)} }
-.hh-animation-wolf-ward .hh-protective-light,.hh-animation-wolf-blocked .hh-protective-light { animation: hh-ward-shield 5s ease both; }
-.household-werewolf-ready .hh-animation-wolf-blocked .hh-wolf { animation: hh-wolf-retreat 4s ease both; }
+.hh-animation-wolf-ward .hh-protective-light { animation: hh-ward-shield 5s ease both; }
+.hh-animation-wolf-blocked .hh-protective-light { animation: hh-ward-block 10s ease both; }
+.hh-animation-wolf-blocked .hh-window-shield { animation:hh-window-block 10s ease both; }
+.household-werewolf-ready .hh-animation-wolf-blocked .hh-wolf { animation: hh-wolf-retreat 10s ease both; }
 @keyframes hh-ward-shield { 0%{opacity:0;scale:.92} 18%,64%{opacity:1;scale:1} 100%{opacity:0;scale:1.05} }
-@keyframes hh-wolf-retreat { 0%,20%{opacity:.85;translate:0 0;scale:1} 55%{opacity:.55;translate:-15% -8%;scale:.8} 100%{opacity:0;translate:-50% -18%;scale:.4} }
+@keyframes hh-ward-block { 0%{opacity:.16;scale:.98} 18%,40%,61%{opacity:.32;scale:1} 25%,47%,68%{opacity:.85;scale:1.015} 79%{opacity:.32;scale:1} 100%{opacity:0;scale:1.025} }
+@keyframes hh-window-block { 0%,11%{opacity:.35} 21%,43%,64%{opacity:.55;filter:brightness(1)} 25%,47%,68%{opacity:1;filter:brightness(1.8)} 29%,51%,72%,82%{opacity:.58;filter:brightness(1)} 100%{opacity:0;filter:brightness(1)} }
+@keyframes hh-wolf-retreat { 0%{opacity:0;translate:-32% 7%;scale:.82} 9%{opacity:.85;translate:-12% 3%;scale:.94} 18%{opacity:.92;translate:1% 0;scale:1} 24%{opacity:.94;translate:4% 2%;scale:1.02} 27%{opacity:.88;translate:-12% 3%;scale:.96} 35%{opacity:.92;translate:-8% 4%;scale:.97} 44%{opacity:.94;translate:3% 0;scale:1.01} 48%{opacity:.88;translate:-14% 4%;scale:.96} 58%{opacity:.92;translate:-7% 2%;scale:.98} 66%{opacity:.94;translate:4% 0;scale:1.02} 70%{opacity:.88;translate:-16% 6%;scale:.95} 78%{opacity:.9;translate:-11% 4%;scale:.95} 86%{opacity:.8;translate:-32% 1%;scale:.8} 100%{opacity:0;translate:-85% -7%;scale:.55} }
 .hh-animation-repair .hh-claw-mark { animation: hh-claws-vanish 3.5s ease both; }
 @keyframes hh-claws-vanish { 0%{opacity:1;filter:none} 50%{opacity:.6;filter:brightness(2)} 100%{opacity:0;filter:blur(3px)} }
 .hh-animation-mirror .hh-protective-light,.hh-animation-portrait .hh-perfume-mist { animation: hh-scent-rises 4s ease both; }
@@ -5745,6 +5757,7 @@ body[data-herb-mode="playing"].herb-writing .seed-grain-action { display: none !
 @media(prefers-reduced-motion:reduce) {
   .magic-room-household *,.magic-room-stage[data-household-event] .magic-room-item,.magic-room-stage[data-household-event] .magic-room-background { animation:none!important;transition:none!important; }
   .hh-animation-clean .hh-sweep-vortex,.hh-animation-temper .hh-perfume-mist,.hh-animation-wolf-ward .hh-protective-light,.hh-animation-wolf-blocked .hh-protective-light,.hh-animation-feed-cat .hh-pet-affection,.hh-animation-feed-bird .hh-pet-affection { opacity:.55; }
+  .household-werewolf-ready .hh-animation-wolf-blocked .hh-wolf { opacity:.85; }
   .hh-growth-stars > .hh-pet-growth-sky { opacity:.8; }
 }
 .magic-house-shell { height: 100%; min-height: 0; display: flex; flex-direction: column; overflow: hidden; touch-action: pan-y; }
@@ -6392,7 +6405,7 @@ body[data-herb-mode="playing"].herb-writing .seed-grain-action { display: none !
         </details>
       </div>
     </section>
-    <p class="hint-text" id="gameVersion">版本 2027.01.01.6</p>
+    <p class="hint-text" id="gameVersion">版本 2027.01.02.1</p>
   </div>
 </div>
 
@@ -17283,7 +17296,8 @@ function updateArmorBindings(chains,count,changed) {
     const objectUrls = view.URL || global.URL;
 
     function artUrl(source) {
-      const src = String(source);
+      const original = String(source);
+      const src = typeof options.resolveArt === 'function' ? String(options.resolveArt(original)) : original;
       const comma = src.indexOf(',');
       const header = comma < 0 ? '' : src.slice(0, comma);
       if (!/^data:image\/[^,]+;base64$/i.test(header)) return src;
@@ -17357,7 +17371,7 @@ function updateArmorBindings(chains,count,changed) {
             <div class="magic-room-stage" id="magicRoomStage" aria-label="可点按藏品的巫师房间">
               <div class="magic-room-background" aria-hidden="true"></div>
               <div class="magic-room-objects" id="magicRoomObjects"></div>
-              <div class="magic-room-household" id="magicRoomHousehold" aria-hidden="true"><div class="hh-dust"></div><div class="hh-room-fragment hh-roof"></div><div class="hh-room-fragment hh-left-wall"></div><div class="hh-room-fragment hh-right-wall"></div><span class="hh-goblin hh-goblin-a"></span><span class="hh-goblin hh-goblin-b"></span><span class="hh-goblin hh-goblin-c"></span><span class="hh-wolf-window"><span class="hh-wolf"></span></span><div class="hh-claw-mark"></div><span class="hh-cleaning-broom"></span><span class="hh-fed-food"></span><div class="hh-sweep-vortex"></div><div class="hh-perfume-mist"></div><div class="hh-protective-light"></div><div class="hh-pet-affection"></div></div>
+              <div class="magic-room-household" id="magicRoomHousehold" aria-hidden="true"><div class="hh-dust"></div><div class="hh-room-fragment hh-roof"></div><div class="hh-room-fragment hh-left-wall"></div><div class="hh-room-fragment hh-right-wall"></div><span class="hh-goblin hh-goblin-a"></span><span class="hh-goblin hh-goblin-b"></span><span class="hh-goblin hh-goblin-c"></span><span class="hh-wolf-window"><span class="hh-wolf"></span><span class="hh-window-shield"></span></span><span class="hh-ward-seal hh-ward-seal-window"></span><span class="hh-ward-seal hh-ward-seal-door"></span><div class="hh-claw-mark"></div><span class="hh-cleaning-broom"></span><span class="hh-fed-food"></span><div class="hh-sweep-vortex"></div><div class="hh-perfume-mist"></div><div class="hh-protective-light"></div><div class="hh-pet-affection"></div></div>
               <div class="hh-foreground-magic" id="magicHouseholdForeground" aria-hidden="true"><span class="hh-perfume"></span></div>
               <div class="hh-ward-targets" id="magicWardTargets" aria-label="门窗防狼符" hidden><button type="button" data-ward-place="window" aria-label="给窗户贴防狼符">窗符</button><button type="button" data-ward-place="door" aria-label="给门口贴防狼符">门符</button></div>
               <div class="magic-room-empty" id="magicRoomEmpty"><strong>小屋等着你的第一件藏品</strong><span>攒下古银币，挑一件喜欢的奇物。<br>买下后点「布置房间」，就能拖动摆放。</span></div>
@@ -17459,7 +17473,7 @@ function updateArmorBindings(chains,count,changed) {
       const event = summary?.event;
       if (!event) return { title: '小屋安宁', detail: '这一轮没有待处理的小麻烦。离线不会累积几周的账。' };
       const protectedDoor = Boolean(event.ward?.door), protectedWindow = Boolean(event.ward?.window);
-      if (event.kind === 'wolf') return event.phase === 'repair' ? { title: '门窗留下了抓痕', detail: '狼人已离开，35 枚的修补咒能还原门窗。本次不会再收防护费。' } : { title: '月影中的来访预告', detail: '再过一个实际练习日，狼人就会来访。防狼咒一套25枚，包含门和全部窗户。' + (protectedDoor || protectedWindow ? '这套符咒已经启动，来访时会守护整间小屋。' : '买入后请亲手贴在门窗上。') };
+      if (event.kind === 'wolf') return event.phase === 'repair' ? { title: '门窗留下了抓痕', detail: '狼人已离开，35 枚的修补咒能还原门窗。本次不会再收防护费。' } : { title: '月影中的来访预告', detail: '再过一个实际练习日，狼人就会来访。防狼咒一套25枚，包含门和全部窗户。' + (protectedDoor || protectedWindow ? '符咒已经启动。狼人仍会在窗外活动，但结界会挡住它，门窗不会受伤。' : '买入后请亲手贴在门窗上。') };
       return ({ goblin: { title: '捣蛋小精灵把小屋弄乱了', detail: '用精灵清理符20枚，请这些乱飞的小捣蛋鬼离开。家具会回到你原先摆放的位置。' }, temper: { title: '房子正在闹脾气', detail: '安抚香水20枚一瓶。洒下香气，屋顶和墙面就会重新拼好。' }, mirror: { title: '铜镜里的影子不肯离开', detail: '用镜面盐10枚擦亮铜镜，让影子回到镜中。' }, portrait: { title: '画像的颜色偷偷跑了', detail: '用补色油15枚，帮老巫师找回原来的颜色。' } })[event.kind] || { title: '小屋有一点魔法动静', detail: '挑选对应的物资，就能把小屋恢复原样。' };
     }
 
@@ -17494,6 +17508,12 @@ function updateArmorBindings(chains,count,changed) {
       overlay.className = 'magic-room-household' + (householdAnimation ? ' hh-animation-' + householdAnimation : '');
       el('magicHouseholdForeground').className = 'hh-foreground-magic' + (householdAnimation ? ' hh-animation-' + householdAnimation : '');
       const wolfWarning = event?.kind === 'wolf' && event.phase === 'warning';
+      // The visual ward follows the committed event, never a separate timer or
+      // storage field. A whole-house set stays visible while the visitor waits.
+      const warded = Boolean(wolfWarning && (event.ward?.door || event.ward?.window)) || householdAnimation === 'wolf-blocked';
+      stage.dataset.warded = overlay.dataset.warded = String(warded);
+      overlay.dataset.wardDoor = String(Boolean(wolfWarning && event.ward?.door) || householdAnimation === 'wolf-blocked');
+      overlay.dataset.wardWindow = String(Boolean(wolfWarning && event.ward?.window) || householdAnimation === 'wolf-blocked');
       el('magicWardTargets').hidden = !wolfWarning || arranging;
       el('magicWardTargets').querySelectorAll('[data-ward-place]').forEach(button => {
         const placed = Boolean(event?.ward?.[button.dataset.wardPlace]);
@@ -17533,7 +17553,7 @@ function updateArmorBindings(chains,count,changed) {
     }
 
     function playHouseholdEffect(effect, message) {
-      if (destroyed || !effect || !cottage.open) return;
+      if (destroyed || !effect || !cottage.open || doc.hidden) return;
       householdAnimation = effect;
       clearTimeout(householdAnimationTimer);
       renderHousehold();
@@ -17553,7 +17573,7 @@ function updateArmorBindings(chains,count,changed) {
         if (cat) playMagic(cat, byId.get('wizard-cat'));
         el('magicRoomMagicStatus').textContent = (message || '地精正在离开。') + ' 巫师猫也赶来帮你盯住了这群捣蛋鬼。';
       }
-      householdAnimationTimer = setTimeout(() => { householdAnimation = ''; if (!destroyed) renderHousehold(); }, 5200);
+      householdAnimationTimer = setTimeout(() => { householdAnimation = ''; if (!destroyed) renderHousehold(); }, effect === 'wolf-blocked' ? 10400 : 5200);
     }
 
     async function refreshHousehold() {
@@ -17568,7 +17588,7 @@ function updateArmorBindings(chains,count,changed) {
         takeSnapshot();
         if (result && !result.ok) householdNotice = { message: householdReason(result.reason), error: true };
         refresh();
-        if (cottage.open && householdViewEpoch === requestedView && pendingHouseholdOutcome) { const effect = pendingHouseholdOutcome; pendingHouseholdOutcome = null; showPanel('room'); playHouseholdEffect(effect, '狼人靠近了！门窗符文连成银色结界，把它挡回月影。'); }
+        if (cottage.open && householdViewEpoch === requestedView && pendingHouseholdOutcome) { const effect = pendingHouseholdOutcome; pendingHouseholdOutcome = null; if (!doc.hidden) { showPanel('room'); playHouseholdEffect(effect, '狼人正在窗外试探。门窗符文守住了小屋，它进不来，也留不下抓痕。'); } }
       } catch (_) {
         if (destroyed) return;
         householdOpening = false;
@@ -18149,6 +18169,7 @@ function updateArmorBindings(chains,count,changed) {
     function showPanel(next, focusSelector) {
       if (buying && next !== panel) return;
       if (next !== panel) householdViewEpoch++;
+      if (next !== 'room' && householdAnimation) cancelHouseholdEffect();
       if (next !== 'room' && arranging) setArranging(false);
       panel = next;
       cottage.dataset.shopPanel = next;
@@ -18279,12 +18300,16 @@ function updateArmorBindings(chains,count,changed) {
       renderStore();
     }));
     cottage.addEventListener('cancel', onCancel);
+    function cancelHouseholdEffect() {
+      if (householdAnimation) { try { view.HanziGameFeedback?.stopStoryAudio?.(); } catch (_) {} }
+      clearTimeout(householdAnimationTimer); householdAnimation = ''; pendingHouseholdOutcome = null; renderHousehold();
+    }
     const onRoomClose = () => {
       householdViewEpoch++;
       setArranging(false);
-      if (householdAnimation) { try { view.HanziGameFeedback?.stopStoryAudio?.(); } catch (_) {} }
-      clearTimeout(householdAnimationTimer); householdAnimation = ''; renderHousehold();
+      cancelHouseholdEffect();
     };
+    const onHouseholdVisibility = () => { if (doc.hidden) { householdViewEpoch++; cancelHouseholdEffect(); } };
     const onRoomResize = () => { if (dragging) cancelRoomDrag(); };
     const onRoomTouchMove = event => {
       // The main writing page blocks document-wide touchmove. A native scroll
@@ -18292,6 +18317,7 @@ function updateArmorBindings(chains,count,changed) {
       if (event.target?.closest?.('.magic-house-content')) event.stopPropagation();
     };
     cottage.addEventListener('close', onRoomClose);
+    doc.addEventListener('visibilitychange', onHouseholdVisibility);
     cottage.addEventListener('touchmove', onRoomTouchMove, { passive: true });
     view.addEventListener?.('resize', onRoomResize);
     takeSnapshot();
@@ -18317,6 +18343,8 @@ function updateArmorBindings(chains,count,changed) {
       getPanel: () => panel,
       destroy() {
         destroyed = true;
+        if (householdAnimation) { try { view.HanziGameFeedback?.stopStoryAudio?.(); } catch (_) {} }
+        householdAnimation = ''; pendingHouseholdOutcome = null;
         clearTimeout(householdAnimationTimer);
         householdArtTimers.forEach(timer => clearTimeout(timer));
         householdProbes.forEach(image => { image.removeAttribute('src'); });
@@ -18325,6 +18353,7 @@ function updateArmorBindings(chains,count,changed) {
         if (typeof unsubscribe === 'function') unsubscribe();
         cottage.removeEventListener('cancel', onCancel);
         cottage.removeEventListener('close', onRoomClose);
+        doc.removeEventListener('visibilitychange', onHouseholdVisibility);
         cottage.removeEventListener('touchmove', onRoomTouchMove);
         view.removeEventListener?.('resize', onRoomResize);
         artBlobUrls.forEach(url => { try { objectUrls.revokeObjectURL(url); } catch (_) {} });
@@ -19679,7 +19708,7 @@ function defaultBank(){
 const BANK_VERSION = 5;
 const ROUND_GOAL = 20;
 let activeRoundGoal = ROUND_GOAL;
-const GAME_VERSION = '2027.01.01.6';
+const GAME_VERSION = '2027.01.02.1';
 
 let state = {
   bank: defaultBank(),

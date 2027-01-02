@@ -1,0 +1,61 @@
+:root { color-scheme: dark; --paper:#efdec0; --muted:#bdaf95; --gold:#d8b676; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; background:#0c1515; color:var(--paper); }
+* { box-sizing:border-box; }
+body { margin:0; min-width:320px; background:radial-gradient(ellipse at 65% 12%,#46332c55,transparent 70%),#0c1515; }
+button,select { font:inherit; }
+button { min-height:46px; border:1px solid #9b835a; border-radius:8px; padding:10px 14px; color:var(--paper); background:linear-gradient(#363642,#232833); cursor:pointer; touch-action:manipulation; }
+button:focus-visible,select:focus-visible,a:focus-visible { outline:3px solid #f4d894; outline-offset:3px; }
+button:hover { filter:brightness(1.12); }
+button:disabled { opacity:.5; cursor:default; }
+[hidden] { display:none!important; }
+.preview-layout { display:grid; grid-template-columns:minmax(280px,340px) minmax(0,700px); gap:28px; max-width:1120px; margin:auto; padding:24px; align-items:start; }
+.preview-controls { position:sticky; top:22px; max-height:calc(100dvh - 44px); overflow:auto; padding:22px; border:1px solid #a98c5659; border-radius:16px; background:linear-gradient(150deg,#293033,#141e23); scrollbar-width:thin; }
+.preview-eyebrow { margin:0 0 12px; font-size:12px; letter-spacing:.15em; color:var(--gold); }
+h1 { margin:0 0 20px; font-family:"Songti SC","STSong",serif; font-weight:650; font-size:36px; line-height:1.2; letter-spacing:.04em; }
+.preview-isolation { margin:0 0 24px; padding:10px 12px; font-size:12px; line-height:1.7; color:#bfcdb4; border-left:2px solid #8da47b; background:#15251d70; }
+.preview-select { display:block; margin:0 0 17px; font-size:13px; color:var(--muted); }
+.preview-select select { display:block; width:100%; min-height:46px; margin-top:8px; padding:8px 10px; color:var(--paper); background:#1c222b; border:1px solid #ae925e88; border-radius:7px; }
+.preview-description { margin:16px 0 10px; color:#dfd0b7; font-size:14px; line-height:1.8; min-height:72px; }
+.preview-cost { margin:0 0 18px; color:var(--gold); font-size:12px; line-height:1.65; }
+.preview-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+.preview-primary { grid-column:1/-1; color:#fff0d2; border-color:#ceae6b; background:linear-gradient(#705a3a,#4c392b); font-weight:700; }
+.preview-status { min-height:58px; margin:18px 0 12px; padding:12px; color:#cbd8c3; font-size:13px; line-height:1.7; background:#10201d; border:1px solid #83976d55; border-radius:8px; }
+.preview-hint { color:#a9a58f; font-size:11px; line-height:1.8; margin:0 0 16px; }
+.preview-return { display:inline-flex; align-items:center; min-height:44px; color:var(--gold); text-decoration:none; font-size:13px; }
+.preview-screen { min-width:0; width:100%; border:1px solid #9d835e5c; border-radius:16px; overflow:hidden; background:#171d22; box-shadow:0 20px 70px #0005; }
+.preview-screen-heading { display:flex; justify-content:space-between; gap:12px; align-items:center; padding:15px 18px; color:var(--gold); font-size:15px; }
+#previewPhaseBadge { flex-shrink:0; font-size:11px; color:#c7c9bb; padding:6px 8px; border:1px solid #7f896e6e; border-radius:20px; }
+.preview-room-window { width:100%; aspect-ratio:1086/1448; overflow:hidden; position:relative; isolation:isolate; background:#3a2d24; }
+.preview-room-window.is-focused .magic-room-stage { transform-origin:0 0; transform:translate(50%,50%) scale(var(--preview-zoom,2.3)) translate(calc(-1*var(--preview-focus-x,23%)),calc(-1*var(--preview-focus-y,28%))); }
+.preview-caption { min-height:72px; margin:0; padding:15px 18px; font-size:14px; line-height:1.8; color:#dfcfb0; background:#20242d; border-top:1px solid #a4865652; }
+.preview-load-alert { margin:0 12px 12px; padding:12px; background:#4a3625; border:1px solid #c99a5e; border-radius:8px; font-size:13px; line-height:1.7; }
+.preview-load-alert p { margin:0 0 8px; }
+.preview-load-alert button { min-height:44px; }
+#previewCottage.herb-cottage.magic-shop-enabled { display:block; position:relative; inset:auto; margin:0; padding:0; width:100%; height:auto; max-width:none; max-height:none; border:0; border-radius:0; box-shadow:none; overflow:visible; }
+#previewCottage .magic-house-shell { height:auto; overflow:visible; }
+#previewCottage .magic-house-content { overflow:visible; padding:0; }
+#previewCottage .magic-room-stage { width:100%; max-width:none; margin:0; box-shadow:none; }
+#previewCottage .magic-room-background,#previewCottage .hh-room-fragment { background-image:var(--preview-cottage-art,url("assets/herbalist/cottage.webp")); }
+#previewCottage .magic-house-header,#previewCottage .magic-room-toolbar,#previewCottage .magic-house-footer,#previewCottage .magic-collection,#previewCottage .magic-room-hint,#previewCottage .magic-room-empty,#previewCottage .magic-room-panel>.magic-live-message,#previewCottage .hh-room-note,#previewCottage .magic-arrange-guidance { display:none!important; }
+#previewCottage .magic-room-objects { pointer-events:none; }
+#previewCottage .hh-ward-targets { pointer-events:none; }
+#previewCottage .hh-ward-targets button { pointer-events:none; }
+#previewCottage .hh-art-alert { position:absolute; left:6px; right:6px; top:6px; z-index:100; margin:0; }
+#previewCottage.is-paused *,#previewCottage.is-paused *::before,#previewCottage.is-paused *::after { animation-play-state:paused!important; }
+@media(min-width:1200px) { .preview-layout { grid-template-columns:340px minmax(0,610px); max-width:1050px; } }
+@media(min-width:741px) {
+  .preview-screen { width:min(100%,calc((100dvh - 200px)*.75)); min-width:280px; justify-self:center; }
+}
+@media(max-width:740px) {
+  .preview-layout { display:flex; flex-direction:column; gap:16px; padding:12px; }
+  .preview-controls { position:static; width:100%; max-height:none; padding:18px; }
+  h1 { font-size:28px; margin:0 0 12px; }
+  h1 br { display:none; }
+  .preview-isolation { margin-bottom:14px; font-size:11px; }
+  .preview-select { margin-bottom:12px; }
+  .preview-description { min-height:0; margin-top:8px; }
+  .preview-hint { margin-bottom:4px; }
+  .preview-screen { max-width:620px; align-self:center; }
+  .preview-actions { grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+  .preview-actions button { font-size:12px; padding:9px 6px; }
+  .preview-primary { grid-column:1/-1; }
+}

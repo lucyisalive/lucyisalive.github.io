@@ -7,7 +7,7 @@ const SPRITE_ATLAS='/assets/story/enchant-actors-atlas-v1.webp';
 const WEREWOLF_ART='/assets/shop/household-werewolf-v1.webp';
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));let checks=0,artFail=true,failOnlyPath=null,holdArt=false,holdArtPath=SPRITE_ATLAS,requests=[],heldArt=[];
 const fixture='<!doctype html><html><head><script>if(location.search.includes("art-hung")){const originalSetTimeout=window.setTimeout;window.setTimeout=(fn,ms,...args)=>originalSetTimeout(fn,ms===8000?120:ms,...args)}</script><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/magic-shop.css"><style>*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;touch-action:none;background:#171e1b}dialog{margin:auto}</style></head><body><dialog class="herb-cottage"><button id="herbCottageExit">继续探险</button></dialog>'+['magic-household','magic-shop-catalog','magic-shop-ledger','magic-shop'].map(name=>'<script src="/'+name+'.js"></script>').join('')+`<script>
-window.testNow=Date.parse('2027-01-01T08:00:00Z');window.soundCalls=[];window.HanziGameFeedback={unlock(){},playStoryCue(kind){soundCalls.push(kind)},stopStoryAudio(){}};
+window.testNow=Date.parse('2027-01-01T08:00:00Z');window.soundCalls=[];window.stoppedSoundCalls=[];window.HanziGameFeedback={unlock(){},playStoryCue(kind){soundCalls.push(kind)},stopStoryAudio(){stoppedSoundCalls.push(true)}};
 document.addEventListener('touchmove',event=>event.preventDefault(),{passive:false});
 function onTap(el,fn){let last=-Infinity;function fire(event){if(el.disabled||Date.now()-last<400)return;last=Date.now();fn(event)}el.addEventListener('pointerup',fire);el.addEventListener('click',fire)}
 window.fixtureReady=(async()=>{localStorage.setItem('hanzi-herbalist-wallet-v1','10000');window.fixtureLedger=HanziMagicShopLedger.create({window,now:()=>testNow});await fixtureLedger.ready();for(const item of HanziMagicShopCatalog.items)await fixtureLedger.purchase(item.id);await fixtureLedger.setRoomPosition('wizard-cat',{x:.67,y:.83});window.cottage=document.querySelector('dialog');document.getElementById('herbCottageExit').onclick=()=>cottage.close();window.testLedger={...fixtureLedger,useSupply:(...args)=>window.delayUse?new Promise(resolve=>{window.releasePending=()=>fixtureLedger.useSupply(...args).then(resolve)}):fixtureLedger.useSupply(...args)};window.shop=HanziMagicShop.create({document,cottage,ledger:testLedger,catalog:HanziMagicShopCatalog,onTap});return true})();
@@ -60,6 +60,7 @@ function check(value,label){assert.ok(value,label);checks++;}
   check(await evaluate('fixtureLedger.snapshot().household.stock["cat-food"]===0&&fixtureLedger.snapshot().household.pets.cat.careDays.length===1'),'Feeding consumes one serving and records one real practice day');
   check(await evaluate('document.querySelector("#magicRoomHousehold").classList.contains("hh-animation-feed-cat")'),'Committed feeding has an actual room animation');
   await evaluate('shop.openCare()');check(await evaluate('document.querySelector("[data-supply-use=cat-food]").disabled'),'Same-day feeding is disabled after completion');
+  check(await evaluate('!document.querySelector("#magicRoomHousehold").className.includes("hh-animation-")&&stoppedSoundCalls.length>0'),'Leaving the room cancels the active visual and its shared effect sound');
   await buy('bird-food');await evaluate('window.delayUse=true');await tap('[data-supply-use=bird-food]');
   await until(()=>evaluate('typeof releasePending==="function"'),'delayed authorized use');
   const beforeLateCues=await evaluate('soundCalls.length');
@@ -93,10 +94,23 @@ function check(value,label){assert.ok(value,label);checks++;}
   await send('Emulation.setDeviceMetricsOverride',{width:820,height:1180,deviceScaleFactor:1,mobile:true});
   await buy('wolf-ward');await use('wolf-ward','door');await use('wolf-ward','window');
   check(await evaluate('fixtureLedger.snapshot().household.stock["wolf-ward"]===1&&fixtureLedger.snapshot().household.event.ward.door&&fixtureLedger.snapshot().household.event.ward.window'),'Two portals reserve a single whole-house set');
-  await evaluate('practice("wolf-warning-day");day("2027-01-23");practice("wolf-arrival-day");shop.openRoom()');
+  await pause(5400);
+  check(await evaluate('(()=>{const o=document.querySelector("#magicRoomHousehold"),w=document.querySelector(".hh-wolf"),s=getComputedStyle(w);return o.dataset.warded==="true"&&o.dataset.wardDoor==="true"&&o.dataset.wardWindow==="true"&&!o.className.includes("hh-animation-")&&Number(s.opacity)>.3&&s.animationName==="hh-wolf-watch";})()'),'After the casting flash ends, the armed ward leaves the werewolf visibly active outside');
+  check(await evaluate('Number(getComputedStyle(document.querySelector(".hh-window-shield")).opacity)>.2&&Array.from(document.querySelectorAll(".hh-ward-seal"),e=>Number(getComputedStyle(e).opacity)).every(v=>v>.5)&&getComputedStyle(document.querySelector(".hh-claw-mark")).opacity==="0"'),'Committed door and window seals remain visible with a protective barrier and no damage');
+  const guardedMotion=await evaluate('getComputedStyle(document.querySelector(".hh-wolf")).translate');await pause(280);
+  check(await evaluate('getComputedStyle(document.querySelector(".hh-wolf")).translate')!==guardedMotion,'Armed protection does not freeze the visitor into a static image');
+  await evaluate('(async()=>{await practice("wolf-warning-day");await day("2027-01-23");await practice("wolf-arrival-day");shop.openRoom();})()');
   await until(()=>evaluate('document.querySelector("#magicRoomHousehold").classList.contains("hh-animation-wolf-blocked")'),'visible protected wolf arrival');
-  check(await evaluate('getComputedStyle(document.querySelector(".hh-wolf")).animationName==="hh-wolf-retreat"'),'Saved defense visibly retreats the new werewolf through the same window');
+  check(await evaluate('getComputedStyle(document.querySelector(".hh-wolf")).animationName==="hh-wolf-retreat"&&getComputedStyle(document.querySelector(".hh-wolf")).animationDuration==="10s"'),'Saved defense gives the werewolf a full ten-second window-side encounter');
   check(await evaluate('fixtureLedger.snapshot().household.stock["wolf-ward"]===0&&fixtureLedger.snapshot().household.event===null'),'A defended visit consumes exactly one set with no repair charge');
+  await pause(6200);
+  check(await evaluate('document.querySelector("#magicRoomHousehold").classList.contains("hh-animation-wolf-blocked")&&Number(getComputedStyle(document.querySelector(".hh-wolf")).opacity)>.2&&Number(getComputedStyle(document.querySelector(".hh-window-shield")).opacity)>.2'),'The window-side attempts are still visible after the old five-second cutoff');
+  check(await evaluate('getComputedStyle(document.querySelector(".hh-claw-mark")).opacity==="0"&&JSON.stringify(fixtureLedger.snapshot().roomPositions)')===originalPositions,'A protected visit leaves no claw marks or furniture changes');
+  const beforeHiddenCues=await evaluate('soundCalls.length'),beforeHiddenStops=await evaluate('stoppedSoundCalls.length');
+  await evaluate('Object.defineProperty(document,"hidden",{configurable:true,get:()=>true});document.dispatchEvent(new Event("visibilitychange"))');
+  check(await evaluate('!document.querySelector("#magicRoomHousehold").className.includes("hh-animation-")&&stoppedSoundCalls.length')===beforeHiddenStops+1,'Hiding the page cancels the long encounter and its shared sound');
+  await evaluate('delete document.hidden;document.dispatchEvent(new Event("visibilitychange"));shop.openRoom()');await pause(200);
+  check(await evaluate('!document.querySelector("#magicRoomHousehold").className.includes("hh-animation-")&&soundCalls.length')===beforeHiddenCues,'Returning to the room never replays the canceled defended visit');
   // Earn actual care days in the synthetic ledger; never label a fixture as a
   // child response. New levels must change real visual behavior, not only text.
   for(const [care,expected,animation] of [[5,1,'hh-pet-familiar'],[15,2,'hh-pet-approach'],[30,3,'hh-pet-approach']]){
