@@ -78,6 +78,7 @@ async function run() {
     await until(() => evaluate('window.fixtureReady ? Promise.resolve(fixtureReady).then(()=>document.querySelector("dialog").dataset.shopReady==="true") : false'), 'shop initialized');
     await until(()=>evaluate('document.querySelector("dialog").classList.contains("cottage-v4-ready")'),'V4 wall room and four core sprites decoded');
     check(await evaluate('!document.querySelector(".magic-old-crate,.magic-wall-shelf")'), 'Unowned crate and shelf placeholders are absent');
+    check(await evaluate('!document.querySelector(".magic-room-lamp,.magic-room-accessory-lamp")'),'An unpurchased lamp is absent even before the desk is bought');
     const originalBalance = await evaluate('fixtureLedger.snapshot().balance');
     const originalPurchases = await evaluate('JSON.stringify(fixtureLedger.snapshot().owned)');
     await tap('#magicShopEntry');
@@ -90,8 +91,20 @@ async function run() {
     await swipe(gap.x, gap.y, gap.to);
     check(await evaluate('document.querySelector(".magic-house-content").scrollTop>' + (gap.scroll + 30)), 'Swiping from the empty gap between product rows also scrolls');
     await scrollStore(true);
-    check(await evaluate('(()=>{const e=document.querySelector(".magic-house-content");return e.scrollTop+e.clientHeight>=e.scrollHeight-5})()'), 'Actual touch swipes reach the bottom of all 24 products');
+    check(await evaluate('(()=>{const e=document.querySelector(".magic-house-content");return e.scrollTop+e.clientHeight>=e.scrollHeight-5})()'), 'Actual touch swipes reach the bottom of all 25 products');
     await screenshot('房间拖放_商店触控到底');
+    await tap('.magic-product[data-item-id="brass-floor-lamp"]');
+    check(await evaluate('fixtureShop.getPanel()==="detail"&&document.querySelector(".magic-detail-price").textContent.includes("60")'),'The independently sold lamp has a real 60-coin purchase detail');
+    await scrollStore(true);
+    check(await evaluate('(()=>{const n=document.querySelector(".magic-detail-art .magic-lamp-portrait"),s=getComputedStyle(n),r=n.getBoundingClientRect();return s.backgroundImage.includes("cottage-wall-props-v4.webp")&&r.height>r.width*2&&r.width>20;})()'),'The lamp purchase portrait uses the correct tall painted asset');
+    await screenshot('付费台灯_60枚商品详情');
+    await evaluate('window.firstLampPurchaseButton=document.getElementById("magicShopPurchase")');
+    await tap('#magicShopPurchase');
+    await until(()=>evaluate('fixtureLedger.snapshot().owned.filter(x=>x.itemId==="brass-floor-lamp").length===1'),'lamp purchase committed once');
+    check(await evaluate('fixtureLedger.snapshot().balance==='+(originalBalance-60)),'Buying the lamp deducts exactly 60 coins once');
+    const duplicateLamp=await evaluate('(async()=>{const before=fixtureLedger.snapshot().balance;firstLampPurchaseButton.click();const outcomes=await Promise.all([fixtureLedger.purchase("brass-floor-lamp"),fixtureLedger.purchase("brass-floor-lamp")]);return{before,after:fixtureLedger.snapshot().balance,count:fixtureLedger.snapshot().owned.filter(x=>x.itemId==="brass-floor-lamp").length,reasons:outcomes.map(x=>x.reason)};})()');
+    check(duplicateLamp.before===duplicateLamp.after&&duplicateLamp.count===1&&duplicateLamp.reasons.every(x=>x==="already-owned"),'Repeated UI and ledger purchases never charge for the same lamp twice',duplicateLamp);
+    await tap('#magicShopKeepShopping');await scrollStore(true);
     await tap('.magic-product[data-item-id="wizard-cat"]');
     check(await evaluate('fixtureShop.getPanel()==="detail"'), 'Bottom product is reachable by touch');
     await scrollStore(true);
@@ -99,6 +112,9 @@ async function run() {
     await until(() => evaluate('fixtureShop.getPanel()==="shop"'), 'cancel returns to shop');
     check(true, 'Touch cancellation stays in the store after the compatibility click');
     await scrollStore(false); await tap('#magicShopBackRoom');
+    check(await evaluate('document.querySelector(".magic-room-lamp[data-item-id=brass-floor-lamp]")&&!document.querySelector(".magic-room-runes,.magic-room-accessory-lamp")'),'The bought lamp is visible before any desk is owned');
+    const lampDefault=await evaluate('(()=>{const n=document.querySelector(".magic-room-lamp");return{x:Number(n.dataset.roomX),y:Number(n.dataset.roomY),foot:Number(n.dataset.roomContactY)}})()');
+    check(lampDefault.x>=.09&&lampDefault.x<=.11&&lampDefault.foot>.81&&lampDefault.foot<.85,'The bought lamp defaults to the left wall without needing a desk',lampDefault);
     await tap('#magicRoomArrange');
     await screenshot('房间拖放_布置模式');
     const stage = await rect('#magicRoomStage');
@@ -112,12 +128,13 @@ async function run() {
     await evaluate(`(async()=>{const f=document.createElement('iframe');f.style.display='none';f.src='/peer';document.body.append(f);await new Promise(r=>f.onload=r);f.contentWindow.eval(${JSON.stringify(peerSource)});window.peerLedger=f.contentWindow.HanziMagicShopLedger.create({window:f.contentWindow});await peerLedger.ready();await peerLedger.credit(3,'drag:remote:reward');await peerLedger.purchase('oak-desk');})()`);
     await pause(100);
     check(await evaluate('dragOriginalNode===document.querySelector(".magic-room-item[data-item-id=little-fireplace]")&&dragOriginalNode.classList.contains("is-dragging")'), 'A remote purchase and reward preserve the current drag capture node');
+    check(await evaluate('(()=>{const n=document.querySelector(".magic-room-lamp");return Math.abs(Number(n.dataset.roomX)-'+lampDefault.x+')<.0001&&Math.abs(Number(n.dataset.roomY)-'+lampDefault.y+')<.0001;})()'),'Buying a desk does not take over or move the independent lamp');
     await touch('touchEnd');
     await until(() => evaluate('Boolean(fixtureLedger.snapshot().roomPositions["little-fireplace"])&&document.querySelector(".magic-room-item[data-item-id=little-fireplace]").dataset.roomSupport==="back-wall"'), 'touch position committed against the wall');
     check(await evaluate('(()=>{const p=fixtureLedger.snapshot().roomPositions["little-fireplace"];return Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1})()'), 'Wall fitting commits valid normalized coordinates');
     check(await evaluate('Math.abs(document.querySelector(".magic-house-content").scrollTop-' + scrollBeforeDrag + ')<2'), 'Dragging an object does not scroll the room');
     check(await evaluate('!document.querySelector(".magic-room-item[data-item-id=little-fireplace]").classList.contains("is-playing")'), 'Finishing a drag does not trigger its magic');
-    check(await evaluate('fixtureLedger.snapshot().balance===' + (originalBalance + 3 - 60) + '&&fixtureLedger.snapshot().owned.length===5'), 'Position write preserves the concurrent reward and purchase');
+    check(await evaluate('fixtureLedger.snapshot().balance===' + (originalBalance + 3 - 120) + '&&fixtureLedger.snapshot().owned.length===6'), 'Position write preserves the concurrent reward and purchase');
     // Mouse drag of a small object through actual input events.
     source = await rect('.magic-room-item[data-item-id="brass-candlestick"]');
     const mouseRevision = await evaluate('fixtureLedger.snapshot().revision');
@@ -151,12 +168,25 @@ async function run() {
     await tap('#magicRoomArrange');
     source=await rect('.magic-room-item[data-item-id=oak-desk]');
     const deskStage=await rect('#magicRoomStage');
+    check(await evaluate('document.querySelector(".magic-room-runes").contains(document.elementFromPoint('+source.cx+','+source.cy+'))'),'Transparent parts of the independent lamp leave the real desk center reachable');
     const deskTarget={x:source.cx,y:deskStage.y+deskStage.height*.99};
     await touch('touchStart',source.cx,source.cy);
     for(let n=1;n<=12;n++){await touch('touchMove',source.cx,source.cy+(deskTarget.y-source.cy)*n/12);await pause(18);}
     await touch('touchEnd');
     await until(()=>evaluate('Number(document.querySelector(".magic-room-runes").dataset.roomContactY)>.938&&Number(document.querySelector(".magic-room-runes").dataset.roomContactY)<=.941&&Boolean(fixtureLedger.snapshot().roomPositions["oak-desk"])'),'desk reaches its foremost supported position and saves');
-    check(await evaluate('(()=>{const stage=document.getElementById("magicRoomStage").getBoundingClientRect(),lamp=document.querySelector(".magic-room-accessory-lamp").getBoundingClientRect(),desk=document.querySelector(".magic-room-runes").getBoundingClientRect();return lamp.left>=stage.left-1&&lamp.right<=stage.right+1&&lamp.bottom<=stage.bottom+1&&lamp.top<desk.top-stage.height*.07;})()'),'At desk foot 94%, the full tall lamp stays within the room and above the desktop');
+    check(await evaluate('(()=>{const stage=document.getElementById("magicRoomStage").getBoundingClientRect(),lamp=document.querySelector(".magic-room-lamp").getBoundingClientRect(),n=document.querySelector(".magic-room-lamp");return lamp.left>=stage.left-1&&lamp.right<=stage.right+1&&lamp.bottom<=stage.bottom+1&&Math.abs(Number(n.dataset.roomY)-'+lampDefault.y+')<.0001;})()'),'Moving the desk to foot 94% leaves the full independently positioned lamp unchanged');
+    const deskBeforeLamp=await evaluate('JSON.stringify(fixtureLedger.snapshot().roomPositions["oak-desk"])');
+    source=await rect('.magic-room-item[data-item-id=brass-floor-lamp]');
+    const lampStage=await rect('#magicRoomStage'),lampGrip={x:source.x+source.width*.25,y:source.y+source.height*.55},lampTarget={x:source.x+source.width*.25+lampStage.width*.015,y:source.y+source.height*.55+lampStage.height*.10};
+    check(await evaluate('document.querySelector(".magic-room-lamp").contains(document.elementFromPoint('+lampGrip.x+','+lampGrip.y+'))'),'The painted lamp shaft remains a reachable touch target');
+    await touch('touchStart',lampGrip.x,lampGrip.y);
+    for(let n=1;n<=12;n++){await touch('touchMove',lampGrip.x+(lampTarget.x-lampGrip.x)*n/12,lampGrip.y+(lampTarget.y-lampGrip.y)*n/12);await pause(18);}
+    await touch('touchEnd');
+    await until(()=>evaluate('Boolean(fixtureLedger.snapshot().roomPositions["brass-floor-lamp"])'),'independently dragged lamp position saved');
+    const lampAfterDrag=await rect('.magic-room-lamp');
+    check(lampAfterDrag.cy-source.cy>lampStage.height*.065,'A real touch gesture moves the independent lamp visibly along the left wall');
+    check(await evaluate('JSON.stringify(fixtureLedger.snapshot().roomPositions["oak-desk"])==='+JSON.stringify(deskBeforeLamp)),'Dragging the lamp leaves the separate desk position intact');
+    check(lampAfterDrag.x>=lampStage.x-1&&lampAfterDrag.x+lampAfterDrag.width<=lampStage.x+lampStage.width+1&&lampAfterDrag.y+lampAfterDrag.height<=lampStage.y+lampStage.height+1,'The complete independently moved lamp remains inside the room',lampAfterDrag);
     await screenshot('房间拖放_桌猫最前边界');
     // A canceled pointer returns without writing.
     const saved = await evaluate('JSON.stringify({positions:fixtureLedger.snapshot().roomPositions,places:fixtureLedger.snapshot().displayPlaces})');
@@ -172,7 +202,7 @@ async function run() {
     await evaluate('IDBDatabase.prototype.transaction=originalTransaction');
     await tap('#magicRoomPositionRetry');
     await until(() => evaluate('!document.getElementById("magicRoomPositionStatus").classList.contains("is-error")'), 'position retry succeeds');
-    check(await evaluate('fixtureLedger.snapshot().balance===' + (originalBalance + 3 - 60)), 'Position retry never spends or creates coins');
+    check(await evaluate('fixtureLedger.snapshot().balance===' + (originalBalance + 3 - 120)), 'Position retry never spends or creates coins');
     const blank = await rect('#magicRoomStage');
     const beforeBlank = await evaluate('document.querySelector(".magic-house-content").scrollTop');
     await swipe(blank.x + blank.width * .93, blank.y + blank.height * .42, blank.y + blank.height * .15);
@@ -181,14 +211,17 @@ async function run() {
     await tap('#magicRoomArrange');
     await tap('.magic-room-item[data-item-id="little-fireplace"]');
     check(await evaluate('document.querySelector(".magic-room-item[data-item-id=little-fireplace]").classList.contains("is-playing")'), 'After finishing arrangement, a touch tap still plays magic');
+    const renderedLampPlacement=await evaluate('(()=>{const n=document.querySelector(".magic-room-lamp");return{x:Number(n.dataset.roomX),y:Number(n.dataset.roomY)}})()');
     const renderedDeskPlacement=await evaluate('(()=>{const n=document.querySelector(".magic-room-runes");return{x:Number(n.dataset.roomX),y:Number(n.dataset.roomY)}})()');
     const renderedPetPlacement=await evaluate('(()=>{const n=document.querySelector(".magic-room-cat");return{x:Number(n.dataset.roomX),y:Number(n.dataset.roomY)}})()');
     const renderedPlacement = await evaluate('(()=>{const e=document.querySelector(".magic-room-item[data-item-id=little-fireplace]"),r=e.getBoundingClientRect(),s=document.getElementById("magicRoomStage").getBoundingClientRect();return{x:(r.x+r.width/2-s.x)/s.width,y:(r.y+r.height/2-s.y)/s.height}})()');
     const persisted = await evaluate('JSON.stringify({positions:fixtureLedger.snapshot().roomPositions,places:fixtureLedger.snapshot().displayPlaces})');
     await send('Page.reload'); await until(() => evaluate('window.fixtureReady ? Promise.resolve(fixtureReady).then(()=>document.querySelector("dialog").dataset.shopReady==="true") : false'), 'reload'); await until(()=>evaluate('document.querySelector("dialog").classList.contains("cottage-v4-ready")'),'V4 room after reload');
     check(await evaluate('JSON.stringify({positions:fixtureLedger.snapshot().roomPositions,places:fixtureLedger.snapshot().displayPlaces})===' + JSON.stringify(persisted)), 'Refresh preserves freely arranged positions');
+    const restoredLampPlacement=await evaluate('(()=>{const n=document.querySelector(".magic-room-lamp");return{x:Number(n.dataset.roomX),y:Number(n.dataset.roomY)}})()');
+    check(Math.abs(restoredLampPlacement.x-renderedLampPlacement.x)<.003&&Math.abs(restoredLampPlacement.y-renderedLampPlacement.y)<.003,'Reopening restores the separately saved lamp to its actual dragged place',{renderedLampPlacement,restoredLampPlacement});
     const restoredDeskPlacement=await evaluate('(()=>{const n=document.querySelector(".magic-room-runes");return{x:Number(n.dataset.roomX),y:Number(n.dataset.roomY)}})()');
-    check(Math.abs(restoredDeskPlacement.x-renderedDeskPlacement.x)<.003&&Math.abs(restoredDeskPlacement.y-renderedDeskPlacement.y)<.003,'Reopening restores the visibly moved wall desk and its lamp to the same actual place',{renderedDeskPlacement,restoredDeskPlacement});
+    check(Math.abs(restoredDeskPlacement.x-renderedDeskPlacement.x)<.003&&Math.abs(restoredDeskPlacement.y-renderedDeskPlacement.y)<.003,'Reopening restores the visibly moved wall desk to the same actual place',{renderedDeskPlacement,restoredDeskPlacement});
     const restoredPetPlacement=await evaluate('(()=>{const n=document.querySelector(".magic-room-cat");return{x:Number(n.dataset.roomX),y:Number(n.dataset.roomY)}})()');
     check(Math.abs(restoredPetPlacement.x-renderedPetPlacement.x)<.003&&Math.abs(restoredPetPlacement.y-renderedPetPlacement.y)<.003,'Reopening restores the visibly moved pet to the same actual place',{renderedPetPlacement,restoredPetPlacement});
     for (const [name, width, height] of [['iPad竖屏', 820, 1180], ['iPad横屏', 1180, 820], ['手机', 390, 844]]) {

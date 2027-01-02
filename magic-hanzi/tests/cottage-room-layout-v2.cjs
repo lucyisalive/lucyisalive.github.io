@@ -14,7 +14,7 @@ const output = process.env.SHOP_ROOM_TEST_OUTPUT || path.join(ROOT,'work/cottage
 const checks = [];
 const chrome = [process.env.CHROME_BIN, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(file => file && fs.existsSync(file));
 const fixture = `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/magic-shop.css"><link rel="stylesheet" href="/cottage-care-effects-v2.css"><style>*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:#171e1b;color:#eee;font-family:Arial,sans-serif}body{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px 10px}dialog{margin:auto}button{font:inherit}</style></head><body><dialog class="herb-cottage"><h2 id="herbCottageName">巫师房间</h2><button id="herbCottageExit">继续探险</button></dialog><script src="/magic-shop-catalog.js"></script><script src="/magic-household.js"></script><script src="/cottage-care-effects-v2.js"></script><script src="/magic-shop.js"></script><script>
-window.fixtureReady=(async()=>{const day='2027-01-02',h=HanziMagicHousehold.make(day);h.practiceDays=[day];window.fixtureState={balance:2000,owned:HanziMagicShopCatalog.items.map(i=>i.id),roomPositions:{},displayPlaces:{},household:h,ready:true,error:null};window.fixtureWrites=0;window.fixtureLedger={snapshot:()=>JSON.parse(JSON.stringify(fixtureState)),today:()=>day,ready:async()=>JSON.parse(JSON.stringify(fixtureState)),subscribe:()=>()=>{},refreshHousehold:async()=>({ok:true}),buySupply:async()=>({ok:false}),useSupply:async()=>({ok:false}),setRoomPosition:async()=>{fixtureWrites++;return {ok:false}},setDisplayPlace:async()=>{fixtureWrites++;return {ok:false}}};const cottage=document.querySelector('dialog');document.getElementById('herbCottageExit').onclick=()=>cottage.close();window.fixtureShop=HanziMagicShop.create({document,cottage,ledger:fixtureLedger,catalog:HanziMagicShopCatalog});return true})()</script></body></html>`;
+window.fixtureReady=(async()=>{const day='2027-01-02',h=HanziMagicHousehold.make(day);h.practiceDays=[day];window.fixtureState={balance:2000,owned:HanziMagicShopCatalog.items.filter(i=>i.id!=='brass-floor-lamp').map(i=>i.id),roomPositions:{},displayPlaces:{},household:h,ready:true,error:null};window.fixtureWrites=0;window.fixtureLedger={snapshot:()=>JSON.parse(JSON.stringify(fixtureState)),today:()=>day,ready:async()=>JSON.parse(JSON.stringify(fixtureState)),subscribe:()=>()=>{},refreshHousehold:async()=>({ok:true}),buySupply:async()=>({ok:false}),useSupply:async()=>({ok:false}),setRoomPosition:async()=>{fixtureWrites++;return {ok:false}},setDisplayPlace:async()=>{fixtureWrites++;return {ok:false}}};const cottage=document.querySelector('dialog');document.getElementById('herbCottageExit').onclick=()=>cottage.close();window.fixtureShop=HanziMagicShop.create({document,cottage,ledger:fixtureLedger,catalog:HanziMagicShopCatalog});return true})()</script></body></html>`;
 
 function check(value, name, detail) { assert.ok(value, name + (detail ? ': ' + JSON.stringify(detail) : '')); checks.push({ name, detail }); console.log('PASS', name); }
 async function until(action, name, timeout = 10000, interval = 35) { const stop = Date.now() + timeout; let last; while (Date.now() < stop) { last = await action(); if (last) return last; await pause(interval); } throw Error('Timeout: ' + name + ' ' + JSON.stringify(last)); }
@@ -27,8 +27,9 @@ async function run() {
   const server = http.createServer(async (req, res) => {
     const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); requested.push(req.url);
     // This is the retained V3 regression. Explicitly fail the V4 atomic set so
-    // its assertions continue to exercise the supported complete fallback.
-    if (/\/cottage-wall-(room|furniture|props|desk)-v4\.webp$/.test(pathname)) {res.writeHead(503);res.end();return;}
+    // its assertions keep exercising the original 24-item supported fallback.
+    // Let the props probe succeed so the new paid lamp can also work in V3.
+    if (/\/cottage-wall-(room|furniture|desk)-v4\.webp$/.test(pathname)) {res.writeHead(503);res.end();return;}
     if (pathname.endsWith('/cottage-room-v2.webp') && failRoom) {res.writeHead(503);res.end();return;}
     if (pathname.endsWith('/cottage-chair-back-v3.webp') && failChair) {res.writeHead(503);res.end();return;}
     if (pathname === '/') { res.setHeader('Content-Type', 'text/html;charset=utf-8'); res.end(fixture); return; }
@@ -148,6 +149,14 @@ async function run() {
     await until(()=>evaluate('document.querySelector("dialog").classList.contains("cottage-chair-back-ready")'),'rear-chair retry recovered');
     check(await evaluate('getComputedStyle(document.querySelector(".magic-room-chair .magic-item-art")).backgroundImage.includes("cottage-chair-back-v3.webp")'),'Retry switches only the chair to its successfully decoded rear view');
     check(await evaluate('fixtureWrites===0&&Object.keys(fixtureState.roomPositions).length===0&&fixtureState.balance===2000'),'Chair failure and retry never write coordinates or spend coins');
+    await evaluate('fixtureState.owned=["oak-desk"];fixtureShop.refresh()');
+    check(await evaluate('!document.querySelector(".magic-room-lamp,.magic-room-accessory-lamp")'),'The original desk alone does not receive a free lamp in V3 fallback');
+    await evaluate('fixtureState.owned=["brass-floor-lamp"];fixtureState.roomPositions={};fixtureShop.refresh()');
+    await until(()=>evaluate('document.querySelector("dialog").classList.contains("cottage-wall-props-ready")&&document.querySelector(".magic-room-lamp")'),'independent lamp pixels available in V3 fallback');
+    check(await evaluate('(()=>{const n=document.querySelector(".magic-room-lamp"),art=n.querySelector(".magic-item-art");return document.querySelectorAll(".magic-room-item").length===1&&!document.querySelector(".magic-room-runes")&&getComputedStyle(art).backgroundImage.includes("cottage-wall-props-v4.webp")&&Math.abs(Number(n.dataset.roomX)-.098)<.002&&n.dataset.roomSupport==="floor"&&!document.querySelector("dialog").classList.contains("cottage-v4-ready");})()'),'A purchased lamp works without a desk at its left-wall V3 default position');
+    await screenshot('小屋V3回退_仅拥有付费台灯');
+    await evaluate('fixtureState.owned=HanziMagicShopCatalog.items.map(i=>i.id);fixtureShop.refresh()');
+    check(await evaluate('document.querySelectorAll(".magic-room-item").length===25&&document.querySelectorAll(".magic-room-lamp").length===1&&fixtureWrites===0&&fixtureState.balance===2000'),'All original 24 objects and the paid lamp survive complete V3 fallback without migration writes');
     check(errors.length===0,'No browser exceptions',errors);
     if(output)await fsp.writeFile(path.join(output,'room-layout-v2-report.json'),JSON.stringify({passed:true,checks,placements,composition,requested},null,2));
   } finally {

@@ -3,7 +3,7 @@
 <html lang="zh">
 <head>
 <meta charset="UTF-8">
-<meta name="game-version" content="2027.01.02.4">
+<meta name="game-version" content="2027.01.02.5">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>魔法闯关汉字游戏</title>
 <style data-source="game-feedback.css">
@@ -5594,7 +5594,7 @@ body[data-herb-mode="playing"].herb-writing .seed-grain-action { display: none !
 .magic-shop-enabled button:focus-visible { outline: 3px solid #fce0a1; outline-offset: 3px; }
 .magic-shop-enabled button:disabled { cursor: default; opacity: .7; }
 
-/* Supplies form their own shelf: the twenty-four permanent objects keep their
+/* Supplies form their own shelf: permanent objects keep their
    original catalogue, prices and freely arranged room coordinates. */
 .magic-household-panel { padding: 0 18px 22px; background: radial-gradient(ellipse at 15% 15%,#42334066,transparent 65%),#20212b; }
 .hh-panel-intro { padding: 8px 0 5px; }
@@ -5872,7 +5872,6 @@ body[data-herb-mode="playing"].herb-writing .seed-grain-action { display: none !
 .magic-room-item .magic-room-sprite-art,
 .magic-room-accessory .magic-room-sprite-art { background-image:var(--room-sprite-art);background-size:var(--room-sprite-size);background-position:var(--room-sprite-position);background-repeat:no-repeat; }
 .magic-room-item .magic-room-art-pending { background-image:none;visibility:hidden; }
-.magic-room-accessory-lamp { filter:drop-shadow(1px 2px 1px #26160b55); }
 .magic-room-accessory-cat-bed-front { clip-path:inset(55% 0 0); }
 .cottage-v4-ready .magic-room-item[data-room-support="window"] .magic-room-contact-shadow { display:none; }
 .cottage-v4-ready .magic-room-curtains { z-index:58; }
@@ -5883,6 +5882,9 @@ body[data-herb-mode="playing"].herb-writing .seed-grain-action { display: none !
 .magic-room-item { position: absolute; left: calc(var(--room-x)*1%); top: calc(var(--room-y)*1%); width: calc(var(--room-w)*1%); height: calc(var(--room-h)*1%); min-height: 0; z-index: var(--room-z, 30); transform: translate(-50%, -50%); padding: 0; border: 0; border-radius: 20%; color: #ffe7ad; background: transparent; pointer-events: none; }
 /* The touch target can be generous without enlarging the painted furniture. */
 .magic-room-hit-area { position: absolute; left: var(--hit-x,50%); top: var(--hit-y,50%); transform: translate(-50%,-50%); width: max(var(--hit-w,100%),44px); height: max(var(--hit-h,100%),44px); border-radius: 18%; pointer-events: auto; }
+/* A floor lamp has a large transparent gap beside its narrow stem. That gap
+   must pass touches through to the writing desk and the hanging broom. */
+.magic-room-lamp .magic-room-hit-area { left:0;top:0;transform:none;width:100%;height:100%;border-radius:0;clip-path:polygon(0 95%,10% 91%,18% 88%,18% 22%,20% 13%,28% 5%,41% 0,55% 0,66% 4%,71% 10%,77% 11%,80% 16%,94% 25%,100% 27%,100% 29%,32% 29%,33% 25%,43% 15%,51% 12%,57% 11%,57% 8%,51% 6%,43% 7%,35% 12%,31% 22%,32% 88%,53% 91%,61% 96%,61% 100%,0 100%); }
 .magic-room-contact-shadow { position: absolute; left: var(--contact-x,50%); top: var(--contact-y,95%); width: var(--contact-w,70%); height: 4%; border-radius: 50%; transform: translate(-50%,-45%); background: #22140670; filter: blur(1.6px); pointer-events: none; }
 .magic-room-item[data-room-support="wall"] .magic-room-contact-shadow,
 .magic-room-item[data-room-support="bed"] .magic-room-contact-shadow,
@@ -5951,6 +5953,15 @@ body[data-herb-mode="playing"].herb-writing .seed-grain-action { display: none !
 .magic-product-art { position: relative; width: 100%; aspect-ratio: 1; background: radial-gradient(ellipse at 50% 75%, #80633c42, transparent 68%); }
 .magic-product-art::before { content: ''; position: absolute; bottom: 8%; left: 8%; right: 8%; height: 6%; border-radius: 50%; background: #080b0e63; filter: blur(5px); }
 .magic-item-art { position: absolute; inset: 0; display: block; background-image: var(--shop-art); background-size: 200% 300%; background-repeat: no-repeat; background-position: calc(var(--shop-col)*100%) calc(var(--shop-row)*50%); pointer-events: none; }
+.magic-item-art.magic-lamp-portrait { inset:7% auto auto 33.3%;width:33.4%;height:86%;background-image:var(--room-sprite-art);background-size:var(--room-sprite-size);background-position:var(--room-sprite-position); }
+.magic-collection-item .magic-item-art.magic-lamp-portrait { position:relative;inset:auto;width:22.5px;height:58px; }
+.magic-inspector-preview .magic-item-art.magic-lamp-portrait { left:31%;width:38%; }
+.magic-lamp-art-placeholder { display:flex;align-items:center;justify-content:center;padding:7px;border:1px dashed #bea16c80;border-radius:7px;color:#d6c39b;background:#3f342d50;font-size:11px;line-height:1.7;text-align:center; }
+.magic-lamp-art-alert { margin:8px 12px;flex:0 0 auto; }
+.magic-lamp-glow { position:absolute;left:10%;top:-5%;width:100%;height:40%;border-radius:50%;background:radial-gradient(ellipse,#ffe7a0aa,#f7c75b55 38%,transparent 73%);filter:blur(2px);opacity:0; }
+.magic-interactive-preview[data-effect="lamp"] .magic-lamp-glow { left:30%;top:2%;width:46%;height:40%; }
+.is-playing[data-effect="lamp"] .magic-lamp-glow { animation:magic-lamp-warm 3.8s ease-in-out both; }
+@keyframes magic-lamp-warm { 0%,100%{opacity:0;scale:.85} 24%,72%{opacity:.95;scale:1.15} }
 .magic-item-part { position: absolute; inset: 0; display: none; z-index: 5; background-image: var(--shop-art); background-size: 200% var(--shop-motion-sy,300%); background-repeat: no-repeat; background-position: calc(var(--shop-col)*100%) var(--shop-motion-y,calc(var(--shop-row)*50%)); pointer-events: none; }
 .is-playing > .magic-item-part { display: block; }
 .magic-product-copy { display: block; padding: 9px 10px 10px; width: 100%; border-top: 1px solid #cba06538; background: #181b24ab; }
@@ -6215,6 +6226,9 @@ body[data-herb-mode="playing"].herb-writing .seed-grain-action { display: none !
   .magic-shop-enabled .is-playing .magic-cauldron-moon, .magic-shop-enabled .is-playing .magic-star-rise { opacity: 1; transform: translateY(-100%); }
   .magic-shop-enabled .is-playing .magic-sparks i, .magic-shop-enabled .is-playing .magic-bubbles i { opacity: .7; }
 }
+/* Permanent curios and the separate dragon supplies remain reachable on a
+   narrow screen without squeezing their entrance labels out of the shelf. */
+.magic-store-intro{flex-wrap:wrap}
 
 </style>
 <style data-source="cottage-care-effects-v2.css">
@@ -6412,6 +6426,34 @@ body[data-herb-mode="playing"].herb-writing .seed-grain-action { display: none !
  .ccv2-active[data-ccv2-effect="feed-cat"] .ccv2-bowl-full{opacity:1;}
  .ccv2-cat-owner.ccv2-cat-feeding>.ccv2-cat-body{background-position:0 33.33333%;}
 }
+
+</style>
+<style data-source="magic-dragon-room.css">
+/* The dragon has its own outdoor care station; the furnished indoor plan stays
+   intact. All animals, eggs, hands and food are transparent raster artwork. */
+.magic-dragon-panel{padding:10px 18px 24px;background:radial-gradient(ellipse at 15% 4%,#42354488,transparent 70%),#20212b}
+.mdr-intro{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 10px}.magic-shop-enabled .mdr-intro p{font-size:12px;line-height:1.6;color:#c9baa3;margin:0;text-align:right}
+.mdr-current{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px;margin-bottom:24px;align-items:center}.mdr-current-copy{min-width:0}.mdr-current-copy h3{font:700 28px/1.4 var(--herb-serif,serif);color:#f3d7a5;margin:8px 0}.magic-shop-enabled .mdr-current-copy p{font-size:13px;line-height:1.8;color:#d7c5a7;margin:8px 0}.magic-shop-enabled .mdr-current-copy .mdr-progress{color:#bcd0b0;font-weight:700}.magic-shop-enabled .mdr-current-copy .mdr-fine{font-size:11px;color:#b7ab97}
+.mdr-panel-stage{position:relative;aspect-ratio:3/4;min-width:0;overflow:hidden;isolation:isolate;border:1px solid #a78d5a66;border-radius:10px;background:#24252c}.mdr-balcony-ready{background:var(--mdr-balcony-art) center/100% 100% no-repeat}.mdr-panel-stage>.mdr-dragon-art,.mdr-next-egg-image{position:absolute;left:12%;top:29%;width:76%;height:57%;z-index:3}.mdr-panel-stage[data-dragon-stage="hatchling"]>.mdr-dragon-art{left:24%;top:42%;width:52%;height:39%}.mdr-panel-stage[data-dragon-stage="juvenile"]>.mdr-dragon-art{left:19%;top:37%;width:62%;height:46.5%}.mdr-panel-stage[data-dragon-stage="growing"]>.mdr-dragon-art{left:12%;top:30%;width:76%;height:57%}.mdr-panel-stage[data-dragon-stage="egg"]>.mdr-dragon-art,.mdr-next-egg-image{left:29%;top:47%;width:42%;height:31.5%}
+.mdr-art{display:block;position:absolute;inset:0;background-image:var(--mdr-art);background-size:var(--mdr-art-size);background-position:var(--mdr-art-position);background-repeat:no-repeat;pointer-events:none;filter:drop-shadow(0 3px 2px #15101155)}.mdr-art-placeholder{display:flex;position:absolute;inset:0;align-items:center;justify-content:center;padding:6px;border:1px dashed #c0a97860;border-radius:7px;background:#3c33305c;color:#d9c59d;font-size:11px;line-height:1.7;text-align:center;pointer-events:none}.mdr-next-egg-image>.mdr-art{inset:0}
+.mdr-name-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:15px 0}.mdr-name-row label{font-size:12px;color:#d8c49f}.mdr-name-row input{flex:1;min-width:100px;width:100%;max-width:175px;color:#f0ddb9;background:#171d25;border:1px solid #a18c5e99;border-radius:5px;min-height:40px;padding:8px;font:inherit}
+.mdr-supplies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.mdr-supply{border:1px solid #a78a515c;border-radius:9px;background:linear-gradient(135deg,#352c35,#19212a);padding:12px}.mdr-supply-image{position:relative;width:92px;height:92px;margin:auto}.mdr-supply h4{color:#efd8ae;font:700 17px/1.4 var(--herb-serif,serif);margin:8px 0}.magic-shop-enabled .mdr-supply p{font-size:12px;line-height:1.6;color:#cbbb9c;margin:5px 0 10px}.mdr-actions{display:flex;flex-wrap:wrap;gap:7px}.mdr-actions .magic-button{flex:1;white-space:normal}
+.mdr-memories{margin:24px 0 0;padding-top:20px;border-top:1px solid #aa8a5455}.mdr-memories h3{font:700 22px/1.5 var(--herb-serif,serif);color:#ebd1a2;margin:0 0 10px}.mdr-memories h3 small{font:12px/1.4 inherit;color:#b6b39e;margin-left:8px}.magic-shop-enabled .mdr-memories p{font-size:12px;line-height:1.8;color:#c7baa1}.mdr-memory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.mdr-memory{border:1px solid #ad915e66;border-radius:7px;padding:9px;background:#171e27;color:#ecd9b7;display:flex;align-items:center;flex-direction:column;gap:5px}.mdr-memory-art{position:relative;display:block;width:74px;aspect-ratio:1}.mdr-memory span:last-child{font-size:11px;line-height:1.7;color:#bfb5a1}.mdr-memory-detail{padding:12px;margin-top:12px;border:1px solid #b4966266;border-radius:7px;background:#2d2933;color:#ead6b1}
+.mdr-interior-layer,.mdr-exterior-layer,.mdr-release-layer{position:absolute;inset:0;pointer-events:none}.mdr-exterior-layer{z-index:1}.mdr-interior-layer{z-index:57}.mdr-release-layer{z-index:130;overflow:hidden}.mdr-outside-window{position:absolute;left:32.9%;top:20.25%;width:36.8%;height:35.3%;overflow:hidden;clip-path:polygon(0 100%,0 18%,2% 13%,8% 8%,19% 3%,34% .5%,50% 0,66% .5%,81% 3%,92% 8%,98% 13%,100% 18%,100% 100%)}.cottage-v4-ready .mdr-outside-window{left:47.6%;top:21.2%;width:27.1%;height:25.2%;clip-path:polygon(0 100%,0 23%,5% 15%,15% 8%,30% 2%,49% 0,67% 2%,83% 8%,94% 16%,100% 25%,100% 100%)}
+.mdr-room-dragon{position:absolute;left:8%;top:21%;width:84%;height:84%;padding:0;border:0;background:transparent;pointer-events:auto;cursor:pointer}.mdr-room-dragon[data-dragon-stage="egg"]{left:27%;top:65%;width:46%;height:36%}.mdr-room-dragon[data-dragon-stage="hatchling"]{left:24%;top:53%;width:52%;height:47%}.mdr-room-dragon[data-dragon-stage="juvenile"]{left:17%;top:40%;width:66%;height:61%}.mdr-room-dragon[data-dragon-stage="growing"]{left:8%;top:22%;width:84%;height:80%}.mdr-room-dragon>.mdr-art{filter:brightness(.77) saturate(.85) drop-shadow(0 3px 2px #10111a88)}
+.mdr-glass-stile,.mdr-glass-crossbar{position:absolute;inset:0;pointer-events:none;background:var(--cottage-room-art) center/100% 100% no-repeat;z-index:2}.mdr-glass-stile{clip-path:polygon(49.3% 20%,53.4% 20%,53.4% 58.5%,49.3% 58.5%)}.mdr-glass-crossbar{clip-path:polygon(32.85% 49.9%,69.8% 49.9%,69.8% 50.55%,32.85% 50.55%)}.cottage-v4-ready .mdr-glass-stile,.cottage-v4-ready .mdr-glass-crossbar{background-image:var(--cottage-wall-room-art)}.cottage-v4-ready .mdr-glass-stile{clip-path:polygon(59.8% 20.5%,63% 20.5%,63% 47.2%,59.8% 47.2%)}.cottage-v4-ready .mdr-glass-crossbar{clip-path:polygon(47.4% 41.7%,75.2% 41.7%,75.2% 42.55%,47.4% 42.55%)}
+.mdr-room-dragon,.mdr-room-dragon[data-dragon-stage]{top:auto;bottom:-2%;height:auto;aspect-ratio:1}.is-arranging .mdr-room-dragon{pointer-events:none}
+.mdr-room-art-alert{margin:8px 12px}.mdr-panel-release{position:absolute;inset:0;z-index:10;pointer-events:none;overflow:hidden}.mdr-egg-heat,.mdr-warmth{position:absolute;inset:40% 30% 13%;border-radius:50%;background:radial-gradient(ellipse,#e7793144,transparent 67%);pointer-events:none;mix-blend-mode:screen}.mdr-egg-heat{inset:25% 8% 2%;animation:mdr-breathe 3s ease-in-out infinite}
+[data-dragon-effect="dragon-warm"] .mdr-egg-art{animation:mdr-egg-rock 2.6s ease-in-out both}[data-dragon-effect="dragon-hatch"] .mdr-dragon-art{animation:mdr-hatch 4.4s ease both}[data-dragon-effect="dragon-grow"] .mdr-dragon-art,[data-dragon-effect="dragon-adult"] .mdr-dragon-art{animation:mdr-grow 4.2s ease both}[data-dragon-effect="dragon-feed"] .mdr-dragon-art{animation:mdr-chew 3.5s ease both}
+.mdr-feeding-piece{position:absolute;left:8%;top:75%;width:18%;height:13.5%;animation:mdr-food 3.5s ease both}.mdr-release-nuzzle{position:absolute;left:8%;top:37.1%;width:84%;height:63%;animation:mdr-nuzzle 8.2s ease both}.mdr-release-hand{position:absolute;left:62%;top:62.65%;width:40%;height:29.34%;transform-origin:62.6% 38.7%;rotate:-38deg;animation:mdr-hand 8.2s ease both}.mdr-flight{position:absolute;left:8%;top:37.1%;width:84%;height:63%;animation:mdr-flight-path 8.2s cubic-bezier(.3,.2,.55,1) both}.mdr-flight-up,.mdr-flight-down{position:absolute;inset:0}.mdr-flight-up{animation:mdr-wing-up .8s steps(1) infinite}.mdr-flight-down{animation:mdr-wing-down .8s steps(1) infinite}.mdr-release-scale{position:absolute;left:40%;top:72%;width:20%;height:15%;animation:mdr-scale 8.2s ease both}
+[data-dragon-effect="dragon-release"] .mdr-panel-stage>.mdr-dragon-art,[data-dragon-effect="dragon-release"] .mdr-next-egg-image{visibility:hidden}[data-dragon-effect="dragon-release"] #magicDragonBuyEgg{visibility:hidden}.mdr-paused *, .mdr-paused~*{animation-play-state:paused!important}
+@keyframes mdr-breathe{50%{opacity:.45;scale:.92}}@keyframes mdr-egg-rock{0%,100%{rotate:0}15%,40%,68%{rotate:-3deg}25%,53%,78%{rotate:3deg}}@keyframes mdr-hatch{0%{opacity:0;translate:0 15%;scale:.6}25%{opacity:1;scale:.82}48%{translate:0 -7%;scale:1.03}70%,100%{translate:0 0;scale:1}}@keyframes mdr-grow{0%{filter:brightness(.5);scale:.86}40%{filter:brightness(1.2);scale:1.03}100%{filter:none;scale:1}}@keyframes mdr-chew{0%,100%{rotate:0}25%,45%,65%{rotate:-1.5deg}35%,55%,75%{rotate:1.5deg}}@keyframes mdr-food{0%{opacity:0;translate:0 30%}12%{opacity:1}55%{translate:var(--mdr-food-dx) var(--mdr-food-dy);scale:.6;opacity:1}70%,100%{translate:var(--mdr-food-dx) var(--mdr-food-dy);scale:.05;opacity:0}}@keyframes mdr-nuzzle{0%{opacity:0;translate:0 8%}10%{opacity:1;translate:0 0}22%{rotate:3deg;translate:0 4%}30%{opacity:1;scale:.98}38%,100%{opacity:0;translate:0 -8%}}@keyframes mdr-hand{0%{opacity:0;translate:0 45%}9%,28%{opacity:1;translate:0 0}37%,100%{opacity:0;translate:0 45%}}@keyframes mdr-flight-path{0%,28%{opacity:0;translate:0 0;scale:.8}34%{opacity:1;translate:0 -3%;scale:.95}48%{translate:18% -17%;scale:.7;rotate:-4deg}62%{translate:-17% -32%;scale:.46;rotate:8deg}78%{translate:14% -58%;scale:.22;rotate:-6deg;opacity:1}94%,100%{translate:31% -78%;scale:.02;opacity:0}}@keyframes mdr-wing-up{0%,49%{opacity:1}50%,100%{opacity:0}}@keyframes mdr-wing-down{0%,49%{opacity:0}50%,100%{opacity:1}}@keyframes mdr-scale{0%,67%{opacity:0;translate:0 -80%;rotate:-20deg}79%{opacity:1;translate:0 0;rotate:10deg}90%,100%{opacity:1;translate:0 0;rotate:0deg}}
+@media(max-width:560px){.magic-dragon-panel{padding:10px 12px 20px}.mdr-current{grid-template-columns:1fr;gap:12px}.mdr-panel-stage{width:min(100%,320px);margin:auto}.mdr-current-copy h3{font-size:24px}.mdr-memory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mdr-supply{padding:10px}.mdr-supply-image{width:74px;height:74px}.mdr-supply h4{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.mdr-room-dragon *,.mdr-panel-stage *,.mdr-release-layer *{animation-duration:.8s!important;animation-iteration-count:1!important}.mdr-egg-heat{animation:none}.mdr-flight-up{animation:none;opacity:1}.mdr-flight-down{display:none}}
+.mdr-panel-stage>.mdr-warmth{opacity:0}.mdr-panel-stage[data-dragon-heat="true"]>.mdr-warmth{opacity:.8;animation:mdr-breathe 3s ease-in-out infinite}
+.mdr-hatch-egg,.mdr-hatch-bowl{position:absolute;left:29%;top:47%;width:42%;height:31.5%}.mdr-hatch-egg{animation:mdr-shell-open 4.4s ease both}.mdr-hatch-bowl{animation:mdr-empty-bowl 4.4s ease both}
+@keyframes mdr-shell-open{0%{opacity:1;rotate:0}12%{rotate:-3deg}23%{rotate:3deg}32%{rotate:-2deg;opacity:1}46%,100%{opacity:0;translate:0 7%;scale:1.04}}
+@keyframes mdr-empty-bowl{0%,24%{opacity:0}40%,90%{opacity:1}100%{opacity:0}}
 
 </style>
 </head>
@@ -6673,7 +6715,7 @@ body[data-herb-mode="playing"].herb-writing .seed-grain-action { display: none !
         </details>
       </div>
     </section>
-    <p class="hint-text" id="gameVersion">版本 2027.01.02.4</p>
+    <p class="hint-text" id="gameVersion">版本 2027.01.02.5</p>
   </div>
 </div>
 
@@ -16831,7 +16873,8 @@ function updateArmorBindings(chains,count,changed) {
 (function (root) {
   'use strict';
 
-  // The approved 2026-11-24 list. Art cells follow this order, six per atlas.
+  // Preserve the original 24 product IDs, prices and atlas order. New products
+  // append with explicit artwork instead of shifting a previously owned cell.
   const rows = [
     ['oak-desk', '橡木书桌', 60, '家具', '书桌', '厚实橡木桌面，桌沿刻着古老符纹。', '桌沿的古老符纹依次亮起，抽屉缝透出金光。'],
     ['star-chair', '星纹木椅', 30, '家具', '木椅', '椅背刻着一颗小星星的木椅。', '椅背星纹微亮，椅子自己轻轻拉开一点。'],
@@ -16857,6 +16900,7 @@ function updateArmorBindings(chains,count,changed) {
     ['star-travel-trunk', '星空旅行箱', 75, '奇物', '旅行箱', '一只收藏着夜空的古老旅行箱。', '打开箱盖，里面是一片有云缓缓飘过的夜空。'],
     ['golden-bird', '金羽小鸟', 300, '伙伴', '小鸟', '独立出售的金羽小伙伴，会停在窗边。', '窗边歪头、梳羽；点它会绕房间飞一圈。'],
     ['wizard-cat', '巫师猫', 1000, '伙伴', '猫咪', '独立出售的小屋伙伴，不需要购买其他家具。', '打盹、摇尾巴、伸懒腰，偶尔走到孩子眼前。'],
+    ['brass-floor-lamp', '黄铜落地灯', 60, '家具', '落地灯', '独立出售的黄铜落地灯，暖金灯罩为书写角添上柔光。', '轻点灯罩，暖金光缓缓亮起，几粒星尘在灯下浮动。'],
   ];
   // Literal paths let the offline builder embed the same artwork in one file.
   const atlases = ['assets/shop/furniture-atlas.webp', 'assets/shop/room-atlas.webp',
@@ -16864,7 +16908,9 @@ function updateArmorBindings(chains,count,changed) {
   const items = Object.freeze(rows.map((row, index) => Object.freeze({
     id: row[0], name: row[1], price: row[2], category: row[3], slot: row[4],
     description: row[5], effect: row[6], magic: row[6], artIndex: index,
-    art: Object.freeze({ src: atlases[Math.floor(index / 6)], col: index % 2, row: Math.floor(index % 6 / 2) }),
+    art: index === 24 ? Object.freeze({ src:'assets/shop/cottage-wall-props-v4.webp',
+      imageWidth:1254,imageHeight:1254,crop:Object.freeze([230,72,198,510]) }) :
+      Object.freeze({ src: atlases[Math.floor(index / 6)], col: index % 2, row: Math.floor(index % 6 / 2) }),
   })));
   const byId = Object.freeze(Object.fromEntries(items.map(item => [item.id, item])));
   root.HanziMagicShopCatalog = Object.freeze({ items, byId, get: id => Object.prototype.hasOwnProperty.call(byId, id) ? byId[id] : null });
@@ -17054,6 +17100,77 @@ function updateArmorBindings(chains,count,changed) {
 })(typeof window!=='undefined'?window:globalThis);
 
 </script>
+<script data-source="magic-dragon-policy.js">
+(function(root){
+ 'use strict';
+ // Pure optional cottage rules. Practice evidence and the atomic coin write
+ // belong to the caller; this module never opens storage, timers or a network.
+ const clone=x=>JSON.parse(JSON.stringify(x)),object=x=>x&&typeof x==='object'&&!Array.isArray(x),integer=x=>Number.isSafeInteger(x)&&x>=0;
+ const TYPES=Object.freeze([
+  Object.freeze({type:'ember',name:'余烬',color:'暗铜红',temperament:'好奇大胆',horns:'短鳍耳与小颈棘'}),
+  Object.freeze({type:'moon',name:'霜月',color:'月银蓝',temperament:'安静机敏',horns:'后掠鳍耳与银色颈棘'}),
+  Object.freeze({type:'moss',name:'苔芽',color:'古苔绿',temperament:'温厚顽皮',horns:'叶状鳍耳与苔色颈棘'})
+ ]),TYPE_BY_ID=Object.freeze(Object.fromEntries(TYPES.map(x=>[x.type,x])));
+ const SUPPLIES=Object.freeze([
+  ['hellfire-kindling','地狱火种',20,'egg','一份覆盖本轮三个孵化日；每天练习后主动添火，不因离线熄灭。'],
+  ['sulfur-truffle','硫磺松露',8,'hatchling','幼龙食物，一份计一个有效喂养日。'],
+  ['obsidian-grapes','黑曜石葡萄',8,'hatchling','幼龙食物，与硫磺松露任选一种。'],
+  ['moonlight-beetle','月光甲虫',10,'juvenile','少年龙食物，一份计一个有效喂养日。'],
+  ['lava-snail','熔岩蜗牛',10,'juvenile','少年龙食物，与月光甲虫任选一种。'],
+  ['storm-crystal','雷暴结晶',12,'growing','成长龙食物，一份计一个有效喂养日。'],
+  ['meteor-fragment','流星碎屑',12,'growing','成长龙食物，与雷暴结晶任选一种。']
+ ].map(([id,name,price,stage,description])=>Object.freeze({id,name,price,stage,description}))),SUPPLIES_BY_ID=Object.freeze(Object.fromEntries(SUPPLIES.map(x=>[x.id,x])));
+ function fail(reason){const e=new Error(reason);e.reason=reason;return e;}
+ function validDay(d){if(typeof d!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(d))return false;const n=Date.parse(d+'T00:00:00Z');return Number.isFinite(n)&&new Date(n).toISOString().slice(0,10)===d;}
+ function dayKey(at=Date.now()){const n=Number(at);if(!Number.isFinite(n))throw fail('invalid-day');return new Date(n+28800000).toISOString().slice(0,10);}
+ function safeName(value){if(typeof value!=='string')return null;const s=value.trim().replace(/\s+/g,' ');return s&&Array.from(s).length<=12&&/^[\p{L}\p{N}· _-]+$/u.test(s)?s:null;}
+ function make(){return{schema:1,roundCounter:0,current:null,stock:{},careDays:[],operations:[],memories:[],outcomeCounter:0,lastOutcome:null};}
+ function dates(a){return Array.isArray(a)&&a.every(validDay)&&new Set(a).size===a.length;}
+ function validate(value){
+  const bad=()=>{throw fail('corrupt-dragon');};
+  if(!object(value)||value.schema!==1||!integer(value.roundCounter)||!integer(value.outcomeCounter)||!object(value.stock)||!dates(value.careDays)||!Array.isArray(value.operations)||!Array.isArray(value.memories))bad();
+  if(Object.values(value.stock).some(n=>!integer(n)))bad();
+  const operationIds=new Set();value.operations.forEach(op=>{if(!object(op)||typeof op.id!=='string'||!op.id||operationIds.has(op.id)||typeof op.action!=='string'||typeof op.target!=='string')bad();operationIds.add(op.id);});
+  const ids=new Set();value.memories.forEach(m=>{if(!object(m)||typeof m.id!=='string'||!m.id||ids.has(m.id)||!Object.hasOwn(TYPE_BY_ID,m.type)||safeName(m.name)!==m.name||!validDay(m.purchasedDay)||!validDay(m.hatchedDay)||!validDay(m.adultDay)||!validDay(m.releasedDay)||m.purchasedDay>m.hatchedDay||m.hatchedDay>m.adultDay||m.adultDay>m.releasedDay||typeof m.scale!=='string')bad();ids.add(m.id);});
+  if(value.current!==null){const c=value.current;if(!object(c)||typeof c.id!=='string'||!c.id||ids.has(c.id)||!Object.hasOwn(TYPE_BY_ID,c.type)||safeName(c.name)!==c.name||!validDay(c.purchasedDay)||!dates(c.hatchDays)||!dates(c.feedDays)||c.hatchDays.length>3||c.feedDays.length>12||typeof c.fireReady!=='boolean'||(c.hatchDays.length>0&&!c.fireReady)||(c.feedDays.length>0&&c.hatchDays.length!==3))bad();
+   const all=[...c.hatchDays,...c.feedDays];if(new Set(all).size!==all.length||all.some((d,i)=>!value.careDays.includes(d)||d<c.purchasedDay||(i>0&&d<=all[i-1]))||c.feedDays.some(d=>d<=c.hatchDays[2])||(c.fireReady&&c.hatchDays.length===0))bad();}
+  if(value.lastOutcome!==null&&(!object(value.lastOutcome)||typeof value.lastOutcome.id!=='string'||typeof value.lastOutcome.effect!=='string'||!validDay(value.lastOutcome.day)))bad();
+  return clone(value);
+ }
+ const stateOf=value=>value==null?make():validate(value);
+ function stage(c){return c.hatchDays.length<3?'egg':c.feedDays.length<4?'hatchling':c.feedDays.length<8?'juvenile':c.feedDays.length<12?'growing':'adult';}
+ function duplicate(s,id,action,target){if(id===undefined||id===null)return null;if(typeof id!=='string'||!id||id.length>200)return{ok:false,reason:'invalid-operation'};const op=s.operations.find(x=>x.id===id);if(!op)return null;return op.action===action&&op.target===target?{ok:true,reason:'duplicate-operation',spent:0,used:0,effect:null}:{ok:false,reason:'operation-conflict'};}
+ function remember(s,id,action,target){if(id!==undefined&&id!==null)s.operations.push({id,action,target});}
+ function out(s,effect,today,dragonId){if(!integer(s.outcomeCounter+1))throw fail('dragon-overflow');s.outcomeCounter++;s.lastOutcome={id:'dragon-outcome:'+s.outcomeCounter,effect,day:today,dragonId};}
+ function result(value,reason){return{state:value,changed:false,result:{ok:false,reason}};}
+ function context(options){if(!validDay(options.today))throw fail('invalid-day');return options;}
+ function buyEgg(value,options={}){
+  const {today,balance=0,operationId,name}=context(options),s=stateOf(value),target=name===undefined?'':String(name),replay=duplicate(s,operationId,'egg',target);if(replay)return{state:value,changed:false,result:replay};
+  if(s.current)return result(value,'dragon-active');if(s.careDays.some(d=>d>today)||s.memories.some(m=>m.releasedDay>today))return result(value,'clock-rollback');if(!integer(balance)||balance<60)return result(value,'insufficient-balance');const type=TYPES[s.roundCounter%TYPES.length],chosen=name===undefined?type.name:safeName(name);if(!chosen)return result(value,'invalid-name');
+  if(!integer(s.roundCounter+1))throw fail('dragon-overflow');s.roundCounter++;s.current={id:'dragon:'+s.roundCounter,type:type.type,name:chosen,purchasedDay:today,hatchDays:[],feedDays:[],fireReady:false};remember(s,operationId,'egg',target);out(s,'dragon-egg',today,s.current.id);
+  return{state:s,changed:true,result:{ok:true,spent:60,used:0,effect:'dragon-egg',target:s.current.id}};
+ }
+ function buySupply(value,id,options={}){
+  const {today,balance=0,operationId}=context(options),item=Object.hasOwn(SUPPLIES_BY_ID,id)?SUPPLIES_BY_ID[id]:null;if(!item)return result(value,'invalid-supply');const s=stateOf(value),replay=duplicate(s,operationId,'buy',id);if(replay)return{state:value,changed:false,result:replay};if(!s.current)return result(value,'no-dragon');if(id==='hellfire-kindling'&&(s.current.fireReady||(s.stock[id]||0)>0))return result(value,'fire-already-ready');if(!integer(balance)||balance<item.price)return result(value,'insufficient-balance');if(!integer((s.stock[id]||0)+1))throw fail('dragon-overflow');s.stock[id]=(s.stock[id]||0)+1;remember(s,operationId,'buy',id);return{state:s,changed:true,result:{ok:true,spent:item.price,used:0,effect:null,bought:id}};
+ }
+ function useSupply(value,id,options={}){
+  const {today,practiceToday=false,operationId}=context(options),item=Object.hasOwn(SUPPLIES_BY_ID,id)?SUPPLIES_BY_ID[id]:null;if(!item)return result(value,'invalid-supply');const s=stateOf(value),replay=duplicate(s,operationId,'use',id);if(replay)return{state:value,changed:false,result:replay};const c=s.current;if(!c)return result(value,'no-dragon');if(!practiceToday)return result(value,'practice-required');if(s.careDays.includes(today))return result(value,'already-cared');const before=stage(c);if(before==='adult')return result(value,'already-grown');if(item.stage!==before)return result(value,'wrong-stage');if(today<c.purchasedDay||[...c.hatchDays,...c.feedDays].some(d=>d>today))return result(value,'clock-rollback');let used=0,effect;
+  if(before==='egg'){if(!c.fireReady){if(!(s.stock[id]>0))return result(value,'insufficient-stock');s.stock[id]--;used=1;c.fireReady=true;}c.hatchDays.push(today);effect=c.hatchDays.length===3?'dragon-hatch':'dragon-warm';}
+  else{if(!(s.stock[id]>0))return result(value,'insufficient-stock');s.stock[id]--;used=1;c.feedDays.push(today);const after=stage(c);effect=after==='adult'?'dragon-adult':after!==before?'dragon-grow':'dragon-feed';}
+  s.careDays.push(today);remember(s,operationId,'use',id);out(s,effect,today,c.id);return{state:s,changed:true,result:{ok:true,spent:0,used,effect,target:c.id}};
+ }
+ function release(value,options={}){
+  const {today,operationId}=context(options),s=stateOf(value),replay=duplicate(s,operationId,'release','');if(replay)return{state:value,changed:false,result:replay};const c=s.current;if(!c)return result(value,'no-dragon');if(stage(c)!=='adult')return result(value,'dragon-not-adult');if(today<c.feedDays[11])return result(value,'clock-rollback');const type=TYPE_BY_ID[c.type];s.memories.push({id:c.id,type:c.type,name:c.name,color:type.color,temperament:type.temperament,purchasedDay:c.purchasedDay,hatchedDay:c.hatchDays[2],adultDay:c.feedDays[11],releasedDay:today,scale:type.color+'鳞片'});s.current=null;remember(s,operationId,'release','');out(s,'dragon-release',today,c.id);return{state:s,changed:true,result:{ok:true,spent:0,used:0,effect:'dragon-release',target:c.id}};
+ }
+ function setName(value,name,options={}){const {today,operationId}=context(options),chosen=safeName(name);if(!chosen)return result(value,'invalid-name');const s=stateOf(value),replay=duplicate(s,operationId,'name',chosen);if(replay)return{state:value,changed:false,result:replay};if(!s.current)return result(value,'no-dragon');s.current.name=chosen;remember(s,operationId,'name',chosen);out(s,'dragon-name',today,s.current.id);return{state:s,changed:true,result:{ok:true,spent:0,used:0,effect:'dragon-name',target:s.current.id}};}
+ function summary(value,options={}){
+  const {today,practiceToday=false}=context(options),s=stateOf(value),c=s.current;let active=null;if(c){const type=TYPE_BY_ID[c.type],phase=stage(c),progress=phase==='egg'?c.hatchDays.length:phase==='adult'?4:c.feedDays.length%4;active={...clone(c),...type,name:c.name,stage:phase,hatchCount:c.hatchDays.length,feedCount:c.feedDays.length,stageProgress:progress,stageTarget:phase==='egg'?3:4,caredToday:s.careDays.includes(today),canCare:practiceToday&&!s.careDays.includes(today)&&phase!=='adult'&&today>=c.purchasedDay&&![...c.hatchDays,...c.feedDays].some(d=>d>today)};}
+  return{today,practiceToday:Boolean(practiceToday),active,nextEgg:{...TYPES[s.roundCounter%TYPES.length],price:60},stock:clone(s.stock),supplies:SUPPLIES.map(clone),memories:clone(s.memories),lastOutcome:clone(s.lastOutcome),minimumCost:200,minimumPracticeDays:15};
+ }
+ root.HanziMagicDragon=Object.freeze({TYPES,TYPE_BY_ID,SUPPLIES,SUPPLIES_BY_ID,dayKey,validDay,safeName,make,validate,summary,buyEgg,buySupply,useSupply,release,setName});
+})(typeof window!=='undefined'?window:globalThis);
+
+</script>
 <script data-source="magic-shop-ledger.js">
 (function (root) {
   'use strict';
@@ -17104,6 +17221,9 @@ function updateArmorBindings(chains,count,changed) {
     if (record.household !== undefined && record.household !== null && root.HanziMagicHousehold?.validate) {
       root.HanziMagicHousehold.validate(record.household);
     }
+    if (record.dragon !== undefined && record.dragon !== null && root.HanziMagicDragon?.validate) {
+      root.HanziMagicDragon.validate(record.dragon);
+    }
     return { ...clone(record), displayPlaces: clone(displayPlaces), roomPositions: clone(roomPositions) };
   }
 
@@ -17117,6 +17237,7 @@ function updateArmorBindings(chains,count,changed) {
     const win = options?.window || root;
     const catalog = win.HanziMagicShopCatalog || root.HanziMagicShopCatalog;
     const household = win.HanziMagicHousehold || root.HanziMagicHousehold;
+    const dragon = win.HanziMagicDragon || root.HanziMagicDragon;
     const houseNow = () => typeof options?.now === 'function' ? Number(options.now()) : Date.now();
     const houseDay = () => household?.dayKey(houseNow());
     const listeners = new Set();
@@ -17143,6 +17264,7 @@ function updateArmorBindings(chains,count,changed) {
         displayPlaces: record ? clone(record.displayPlaces || {}) : {},
         roomPositions: record ? clone(record.roomPositions || {}) : {},
         household: record?.household ? clone(record.household) : null,
+        dragon: record?.dragon ? clone(record.dragon) : null,
         revision: record ? record.revision : 0,
         storage: backend || null, ready: initialized && !error,
         error: error || null,
@@ -17413,6 +17535,42 @@ function updateArmorBindings(chains,count,changed) {
     const buySupply = (id, operationId) => supplyChange('buy', id, undefined, operationId);
     const useSupply = (id, target, operationId) => supplyChange('use', id, target, operationId);
 
+    // A practice date alone is insufficient: it must be bound to an actual
+    // saved credit event. Opening/refreshing a cottage does not create evidence;
+    // credit() already rejects moving an old reward's binding to a new day.
+    function dragonPracticeToday(next) {
+      return Boolean(next?.household?.practiceEvents?.some(entry =>
+        entry.day === houseDay() && next.events.includes(entry.eventId)));
+    }
+    function dragonSummary() {
+      if (!dragon) return null;
+      return dragon.summary(record?.dragon, { today: houseDay() || dragon.dayKey(houseNow()),
+        practiceToday: dragonPracticeToday(record) });
+    }
+    function dragonChange(action, id, operationId, name) {
+      if (!dragon) return Promise.resolve({ ok:false, reason:'dragon-unavailable', snapshot:snapshot() });
+      return enqueue(next => {
+        const options = { today:houseDay() || dragon.dayKey(houseNow()), balance:next.balance,
+          practiceToday:dragonPracticeToday(next), operationId };
+        const update = action === 'egg' ? dragon.buyEgg(next.dragon, { ...options, name }) :
+          action === 'buy' ? dragon.buySupply(next.dragon,id,options) :
+          action === 'use' ? dragon.useSupply(next.dragon,id,options) :
+          action === 'name' ? dragon.setName(next.dragon,name,options) : dragon.release(next.dragon,options);
+        if (!update.result.ok) return { changed:false, result:update.result };
+        if (update.changed) {
+          next.dragon = update.state;
+          if (update.result.spent) next.balance -= update.result.spent;
+          touch(next);
+        }
+        return { changed:update.changed, result:update.result };
+      });
+    }
+    const buyDragonEgg = (operationId,name) => dragonChange('egg',null,operationId,name);
+    const buyDragonSupply = (id,operationId) => dragonChange('buy',id,operationId);
+    const useDragonSupply = (id,operationId) => dragonChange('use',id,operationId);
+    const releaseDragon = operationId => dragonChange('release',null,operationId);
+    const setDragonName = (name,operationId) => dragonChange('name',null,operationId,name);
+
     function exportBackup() {
       const task = queue.then(async () => {
         await readyPromise;
@@ -17497,6 +17655,7 @@ function updateArmorBindings(chains,count,changed) {
     return Object.freeze({
       ready: () => readyPromise.then(() => snapshot()), retry, snapshot, credit, purchase, setDisplayPlace, setRoomPosition,
       refreshHousehold, buySupply, useSupply, exportBackup, today: houseDay,
+      dragonSummary, buyDragonEgg, buyDragonSupply, useDragonSupply, releaseDragon, setDragonName,
       subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
       dispose() {
         disposed = true;
@@ -17674,6 +17833,217 @@ function updateArmorBindings(chains,count,changed) {
 })(typeof window!=='undefined'?window:globalThis);
 
 </script>
+<script data-source="magic-dragon-room.js">
+(function (global) {
+  'use strict';
+  // Presentation only. All purchases, practice-day checks and progress writes
+  // are committed by the existing serialized ledger before an animation starts.
+  const TYPES = ['ember','moon','moss'];
+  const PATHS = {
+    supplies:'assets/shop/dragon-supplies-atlas-v1.webp',
+    hatching:'assets/shop/dragon-hatching-atlas-v1.webp',
+    release:'assets/shop/dragon-release-props-v1.webp',
+    balcony:'assets/shop/dragon-balcony-v1.webp',
+    ember:'assets/shop/dragon-ember-atlas-v1.webp',
+    moon:'assets/shop/dragon-moon-atlas-v1.webp',
+    moss:'assets/shop/dragon-moss-atlas-v1.webp'
+  };
+  const FOOD_FRAMES = {'hellfire-kindling':1,'sulfur-truffle':2,'obsidian-grapes':3,'moonlight-beetle':4,'lava-snail':5,'storm-crystal':6,'meteor-fragment':7};
+  const STAGES = {egg:'孵化中的龙蛋',hatchling:'幼龙',juvenile:'少年龙',growing:'接近成年',adult:'成年龙'};
+  const DURATIONS = {'dragon-egg':1800,'dragon-warm':2600,'dragon-hatch':4400,'dragon-feed':3500,'dragon-grow':4200,'dragon-adult':4800,'dragon-release':8200,'dragon-name':800};
+  const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+  function create(options) {
+    const doc=options?.document, cottage=options?.cottage, ledger=options?.ledger, host=options?.host;
+    const stage=cottage?.querySelector('#magicRoomStage');
+    if(!doc||!cottage||!ledger||!host||!stage)return {};
+    const view=doc.defaultView||global;
+    let destroyed=false,busy=false,opened=false,arranging=false,roomVisible=false,notice='',error=false,selectedMemory=null;
+    let draftName=null,draftFor=null;
+    let summary=null,signature='',effect='',effectActor=null,foodId='',effectTimer=null,effectDeadline=0,effectRemaining=0,paused=false,pauseRequested=false,sequence=0,viewEpoch=0;
+    const assets=new Map();
+    const inside=doc.createElement('div'),outside=doc.createElement('div'),release=doc.createElement('div');
+    inside.className='mdr-interior-layer';outside.className='mdr-exterior-layer';release.className='mdr-release-layer';
+    stage.append(outside,inside,release);
+    const roomAlert=doc.createElement('div');roomAlert.className='hh-art-alert mdr-room-art-alert';roomAlert.hidden=true;
+    roomAlert.innerHTML='<span>养龙图片暂未加载，成长和已购物资保留。</span><button type="button" class="magic-button magic-button-small" id="magicDragonRoomArtRetry">重载养龙图片</button>';
+    stage.insertAdjacentElement('afterend',roomAlert);
+    roomAlert.querySelector('button').addEventListener('click',()=>retryArt());
+    const read=()=>{try{return typeof ledger.dragonSummary==='function'?ledger.dragonSummary():null;}catch(_){return null;}};
+    const reduced=()=>Boolean(view.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+    const resolve=source=>typeof options.resolveArt==='function'?options.resolveArt(source):source;
+    const ready=key=>Boolean(assets.get(key)?.ready);
+    function load(key,retry=false){
+      if(destroyed||!PATHS[key])return;
+      let a=assets.get(key);
+      if(a&&(!retry||!a.failed))return;
+      if(!a){a={key,ready:false,failed:false,generation:0,timer:null,image:null,url:''};assets.set(key,a);}
+      clearTimeout(a.timer);const token=++a.generation,img=doc.createElement('img');a.image=img;a.failed=false;
+      const original=String(resolve(PATHS[key]));
+      a.url=retry&&!/^(?:blob:|data:)/i.test(original)?original+(original.includes('?')?'&':'?')+'dragon_art_retry='+Date.now()+'-'+token:original;
+      const live=()=>!destroyed&&a.generation===token;
+      const fail=()=>{if(!live())return;clearTimeout(a.timer);a.failed=true;a.ready=false;if(!effect){signature='';paint();}};
+      img.addEventListener('error',fail);
+      img.addEventListener('load',()=>{if(!live())return;Promise.resolve(typeof img.decode==='function'?img.decode():null).then(()=>{if(!live())return;if(!(img.naturalWidth>0)){fail();return;}clearTimeout(a.timer);a.failed=false;a.ready=true;if(!effect){signature='';paint();}},fail);});
+      a.timer=setTimeout(()=>{if(live()&&!a.ready){a.failed=true;if(!effect){signature='';paint();}}},8000);
+      img.src=a.url;
+    }
+    function ensureArt(){
+      if(!opened&&!roomVisible)return;
+      if(opened){load('supplies');load('hatching');load('balcony');}
+      else if(summary?.active?.stage==='egg')load('hatching');
+      const dragon=effectActor||summary?.active;
+      if(dragon)load(TYPES.includes(dragon.type)?dragon.type:'ember');
+      if(dragon?.stage==='adult'||effect==='dragon-release'||(opened&&summary?.memories?.length))load('release');
+    }
+    function art(key,frame,cols,rows,classes=''){
+      const a=assets.get(key);
+      if(!a?.ready)return '<span class="mdr-art-placeholder '+classes+'" aria-hidden="true">'+(a?.failed?'图片暂未加载':'图片加载中')+'</span>';
+      const col=frame%cols,row=Math.floor(frame/cols),hand=classes.includes('mdr-hand-cropped');
+      const size=hand?(1254/497*100)+'% '+(1254/486*100)+'%':cols*100+'% '+rows*100+'%';
+      const position=hand?(54/(1254-497)*100)+'% '+(113/(1254-486)*100)+'%':(cols===1?50:col/(cols-1)*100)+'% '+(rows===1?50:row/(rows-1)*100)+'%';
+      return '<span class="mdr-art '+classes+'" aria-hidden="true" style="--mdr-art:url(&quot;'+esc(a.url)+'&quot;);--mdr-art-size:'+size+';--mdr-art-position:'+position+'"></span>';
+    }
+    function actor(dragon,classes='',frameOverride){
+      if(!dragon)return '';
+      const type=TYPES.includes(dragon.type)?dragon.type:'ember',col=TYPES.indexOf(type);
+      if(dragon.stage==='egg'){
+        const row=Number(dragon.hatchCount)>=2?1:0;
+        return art('hatching',row*3+col,3,3,'mdr-dragon-art mdr-egg-art '+classes);
+      }
+      const frame=Number.isInteger(frameOverride)?frameOverride:({hatchling:effect==='dragon-feed'?1:0,juvenile:2,growing:3,adult:4})[dragon.stage]??0;
+      return art(type,frame,2,4,'mdr-dragon-art '+classes);
+    }
+    function reasonText(reason){return ({'dragon-active':'先陪这一只龙长大，主动放飞后再迎接下一颗蛋。','no-dragon':'先选购一颗龙蛋。','practice-required':'今天正式通过一个字后，才能记入今天的照看。','already-cared':'今天已经照看过了。明天正式练习后再来，不会再消耗一份。','insufficient-balance':'古银币还不够，先继续探险。','insufficient-stock':'先买好这份物资，再亲手使用。','wrong-stage':'这份食物适合另一个成长阶段，可以继续留在库存。','fire-already-ready':'本轮地狱火种已经点燃，不必再消耗一份。','dragon-not-adult':'等它成年后，再由你决定什么时候放飞。','invalid-name':'请给它取一个简短的名字。','dragon-unavailable':'养龙账本暂未打开，请稍后重新进入。','invalid-operation':'这次操作尚未确认，请重新查看账本。','operation-conflict':'账本内容刚有变化，请重新查看后再操作。'})[reason]||'这次尚未确认保存成功。请保留当前页面，重新查看后再试。';}
+    function conditionText(a){
+      if(!a)return '60枚迎接一颗龙蛋。一次只养一只，放飞以后可以再养下一只。';
+      if(a.stage==='adult')return '它已成年，可以一直陪着你。只有你亲手点放飞，才会开始下一轮。';
+      if(a.caredToday)return '今天的照看已记好。明天完成正式练习后再来；今天重复点按不会消耗。';
+      if(!summary?.practiceToday)return '今天先正式通过一个字，再来添火或喂养。打开页面、看演示和补发银币不计练习日。';
+      return a.stage==='egg'?(a.fireReady?'今天可以照看火焰。本轮火种继续使用，不再消耗新火种。':'先买地狱火种，再亲手点燃；一份覆盖本轮三天孵化。'):'今天可以喂一次当前阶段的食物。两种任选一种，价格与成长相同。';
+    }
+    function supplyCard(s,a){
+      const stock=Math.max(0,Number(summary?.stock?.[s.id])||0),matching=a?.stage===s.stage,locked=busy||effect==='dragon-release';
+      const fireAlready=s.id==='hellfire-kindling'&&(stock>0||a?.fireReady);
+      const reusable=s.id==='hellfire-kindling'&&a?.fireReady;
+      const enabled=Boolean(matching&&a?.canCare&&(stock>0||reusable));
+      const action=!a?'先迎接龙蛋':!matching?'留待对应阶段':a.caredToday?'今天已照看':!summary.practiceToday?'先完成正式练习':!stock&&!reusable?'先购买物资':reusable?'照看火焰 · 不耗新火种':'使用一次';
+      return '<article class="mdr-supply" data-dragon-supply="'+esc(s.id)+'"><div class="mdr-supply-image">'+art('supplies',FOOD_FRAMES[s.id]??0,2,4)+'</div><h4>'+esc(s.name)+'</h4><p>'+esc(STAGES[s.stage]||'')+' · 库存 '+stock+' 份</p><div class="mdr-actions"><button type="button" class="magic-button magic-button-small" data-dragon-buy="'+esc(s.id)+'"'+(locked||fireAlready?' disabled':'')+'>'+(fireAlready?'火种已经备好':'买1份 · '+s.price+'枚')+'</button><button type="button" class="magic-button magic-button-small" data-dragon-use="'+esc(s.id)+'"'+(locked||!enabled?' disabled':'')+'>'+action+'</button></div></article>';
+    }
+    function panelMarkup(){
+      const releasing=effect==='dragon-release'&&effectActor,a=releasing?{...effectActor,stage:'adult'}:summary?.active,next=summary?.nextEgg,memories=summary?.memories||[],locked=busy||Boolean(releasing);
+      const hatch=Number(a?.hatchCount)||0,feed=Number(a?.feedCount)||0;
+      const progress=releasing?'正在与'+esc(a.name)+'告别 · 本轮成长已保存':a?'孵化 '+hatch+'/3 个练习日 · 喂养 '+feed+'/12 个练习日 · 本阶段 '+a.stageProgress+'/'+a.stageTarget:'最短3个孵化练习日＋12个喂养练习日；一轮合计200枚。';
+      const typeName=a?esc(a.name):next?esc(next.name):'龙蛋';
+      const scene=ready('balcony')?' style="--mdr-balcony-art:url(&quot;'+esc(assets.get('balcony').url)+'&quot;)"':'';
+      const current='<section class="mdr-current"><div class="mdr-panel-stage'+(ready('balcony')?' mdr-balcony-ready':'')+'" data-dragon-stage="'+esc(a?.stage||'none')+'" data-dragon-heat="'+Boolean(a?.stage==='egg'&&a?.fireReady)+'"'+scene+'>'+(a?actor(a):'<div class="mdr-next-egg-image">'+art('hatching',Math.max(0,TYPES.indexOf(next?.type)),3,3)+'</div>')+'<span class="mdr-warmth"></span><div class="mdr-panel-release">'+effectMarkup()+'</div></div><div class="mdr-current-copy"><span class="hh-kicker">'+(releasing?'正在告别 · 放飞中':a?esc(STAGES[a.stage]):'下一颗蛋 · 购买前看清楚')+'</span><h3>'+typeName+'</h3><p>'+esc(a?.color||next?.color||'')+' · '+esc(a?.temperament||next?.temperament||'')+'</p>'+(!a&&next?.horns?'<p>'+esc(next.horns)+' · 配色按顺序公开展示，不是随机抽取。</p>':'')+'<p class="mdr-progress">'+progress+'</p><p>'+esc(releasing?'它正在振翅离开露台，最后会留下一枚鳞片。画面结束后再迎接下一颗蛋。':conditionText(a))+'</p>'+(a?'<div class="mdr-name-row"><label for="magicDragonName">龙的名字（最多12字）</label><input id="magicDragonName" type="text" maxlength="12" value="'+esc(draftFor===a.id&&draftName!==null?draftName:a.name)+'" autocomplete="off"><button type="button" id="magicDragonNameSave" class="magic-button magic-button-small"'+(locked?' disabled':'')+'>保存名字</button></div>'+(a.stage==='adult'?'<button type="button" id="magicDragonRelease" class="magic-button magic-button-primary"'+(locked?' disabled':'')+'>主动放飞 · 留下一枚纪念鳞片</button><p class="mdr-fine">放飞不收费，也不返币。它离开后，可以迎接下一颗龙蛋。</p>':''):'<button type="button" id="magicDragonBuyEgg" class="magic-button magic-button-primary"'+(locked||!next?' disabled':'')+'>迎接这颗龙蛋 · '+(next?.price||60)+'枚</button>')+'</div></section>';
+      const supplies='<div class="hh-shelf-heading"><h3>地狱火种与奇怪食物</h3><span>购买扣币 · 亲手使用才消耗 · 库存不过期</span></div><div class="mdr-supplies">'+(summary?.supplies||[]).map(s=>supplyCard(s,a)).join('')+'</div>';
+      const memory='<section class="mdr-memories"><h3>养龙纪念册 <small>'+memories.length+'枚鳞片</small></h3>'+(memories.length?'<div class="mdr-memory-grid">'+memories.map((m,i)=>'<button type="button" class="mdr-memory" data-dragon-memory="'+i+'"><span class="mdr-memory-art">'+art('release',TYPES.indexOf(m.type)+1,2,2)+'</span><strong>'+esc(m.name)+'</strong><span>'+esc(m.color)+' · '+esc(m.releasedDay)+'</span></button>').join('')+'</div>':'<p>等你亲手放飞第一只成年龙，它的名字、日期和鳞片会留在这里。</p>')+(selectedMemory!==null&&memories[selectedMemory]?'<div class="mdr-memory-detail"><strong>'+esc(memories[selectedMemory].name)+' · '+esc(memories[selectedMemory].scale)+'</strong><p>迎接 '+esc(memories[selectedMemory].purchasedDay)+' · 孵化 '+esc(memories[selectedMemory].hatchedDay)+' · 成年 '+esc(memories[selectedMemory].adultDay)+' · 放飞 '+esc(memories[selectedMemory].releasedDay)+'</p><button type="button" id="magicDragonReplayRelease" class="magic-button magic-button-small">回看这次放飞</button></div>':'')+'</section>';
+      return '<div class="mdr-intro"><button type="button" id="magicDragonBack" class="magic-text-button">← 回到小屋</button><p>龙蛋孵化、长大，再由你决定何时放飞。</p></div><p class="hh-status'+(error?' is-error':'')+'" id="magicDragonStatus" role="status" aria-live="polite">'+esc(busy?'正在记入养龙账本……':notice||(!summary?'正在读取养龙账本……':'所有花费都由你主动确认，离线不会欠账，也不会失去成长。'))+'</p><div class="hh-art-alert" id="magicDragonArtAlert"'+(Array.from(assets.values()).some(a=>a.failed)?'':' hidden')+'><span>养龙图片暂未加载，进度与库存保留。</span><button type="button" id="magicDragonArtRetry" class="magic-button magic-button-small">重载养龙图片</button></div>'+current+supplies+memory;
+    }
+    function paintPanel(){
+      if(!opened)return;
+      const oldInput=host.querySelector('#magicDragonName'),focusName=doc.activeElement===oldInput,selection=focusName?[oldInput.selectionStart,oldInput.selectionEnd]:null;
+      host.innerHTML=panelMarkup();
+      const newInput=host.querySelector('#magicDragonName');
+      newInput?.addEventListener('input',()=>{draftFor=summary?.active?.id;draftName=newInput.value;});
+      if(focusName&&newInput){newInput.focus({preventScroll:true});try{newInput.setSelectionRange(...selection);}catch(_){}}
+      host.querySelector('#magicDragonBack')?.addEventListener('click',()=>{stop();options.onBack?.();});
+      host.querySelector('#magicDragonArtRetry')?.addEventListener('click',()=>retryArt());
+      host.querySelector('#magicDragonBuyEgg')?.addEventListener('click',()=>act('egg'));
+      host.querySelector('#magicDragonRelease')?.addEventListener('click',()=>act('release'));
+      host.querySelector('#magicDragonNameSave')?.addEventListener('click',()=>act('name',host.querySelector('#magicDragonName')?.value));
+      host.querySelectorAll('[data-dragon-buy]').forEach(b=>b.addEventListener('click',()=>act('buy',b.dataset.dragonBuy)));
+      host.querySelectorAll('[data-dragon-use]').forEach(b=>b.addEventListener('click',()=>act('use',b.dataset.dragonUse)));
+      host.querySelector('#magicDragonReplayRelease')?.addEventListener('click',()=>{const m=summary?.memories?.[selectedMemory];if(m)play('dragon-release',{...m,stage:'adult'});});
+      host.querySelectorAll('[data-dragon-memory]').forEach(b=>b.addEventListener('click',()=>{selectedMemory=Number(b.dataset.dragonMemory);paintPanel();}));
+      host.dataset.dragonStage=summary?.active?.stage||'none';host.dataset.dragonBusy=String(busy||effect==='dragon-release');
+    }
+    function effectMarkup(){
+      if(effect==='dragon-hatch'&&summary?.active){const col=Math.max(0,TYPES.indexOf(summary.active.type));return '<span class="mdr-hatch-egg">'+art('hatching',3+col,3,3)+'</span><span class="mdr-hatch-bowl">'+art('hatching',6+col,3,3)+'</span>';}
+      if(effect==='dragon-release'&&effectActor){const type=TYPES.includes(effectActor.type)?effectActor.type:'ember';return '<span class="mdr-release-nuzzle">'+actor(effectActor,'',7)+'</span><span class="mdr-release-hand">'+art('release',0,2,2,'mdr-hand-cropped')+'</span><span class="mdr-flight"><span class="mdr-flight-up">'+actor(effectActor,'',5)+'</span><span class="mdr-flight-down">'+actor(effectActor,'',6)+'</span></span><span class="mdr-release-scale">'+art('release',TYPES.indexOf(type)+1,2,2)+'</span>';}
+      if(['dragon-feed','dragon-grow','dragon-adult'].includes(effect)){
+        const mouth=({hatchling:[67.4,72.8],juvenile:[68,48.6],growing:[73.6,40.3],adult:[67.3,43.5]})[summary?.active?.stage]||[67.4,72.8];
+        const dx=(mouth[0]-17)/18*100,dy=(mouth[1]-81.75)/13.5*100;
+        return '<span class="mdr-feeding-piece" style="--mdr-food-dx:'+dx+'%;--mdr-food-dy:'+dy+'%">'+art('supplies',FOOD_FRAMES[foodId]??2,2,4)+'</span>';
+      }
+      return '';
+    }
+    function paintRoom(){
+      const a=summary?.active,architectureReady=stage.classList.contains('cottage-v2-ready')||stage.classList.contains('cottage-v4-ready'),show=Boolean(roomVisible&&!doc.hidden&&architectureReady);
+      inside.hidden=true;inside.innerHTML='';outside.hidden=!show;release.hidden=!show;
+      outside.innerHTML=show&&a?'<div class="mdr-outside-window" data-dragon-stage="'+esc(a.stage)+'"><button type="button" class="mdr-room-dragon" data-dragon-stage="'+esc(a.stage)+'" aria-label="打开养龙小站，'+esc(a.name)+'">'+actor(a)+(a.stage==='egg'&&Number(a.hatchCount)>0?'<span class="mdr-egg-heat"></span>':'')+'</button></div><span class="mdr-glass-stile"></span><span class="mdr-glass-crossbar"></span>':'';
+      outside.querySelector('button')?.addEventListener('click',()=>options.onOpen?.());
+      release.innerHTML=show?effectMarkup():'';
+      roomAlert.hidden=!show||!a||!Array.from(assets.values()).some(a=>a.failed);
+    }
+    function paint(){if(destroyed)return;ensureArt();paintPanel();paintRoom();options.onArtStatus?.();}
+    function stop(keepPause=false){
+      const hadEffect=Boolean(effect),keep=keepPause&&pauseRequested;
+      clearTimeout(effectTimer);effectTimer=null;effect='';effectActor=null;foodId='';effectDeadline=effectRemaining=0;
+      paused=pauseRequested=keep;stage.classList.toggle('mdr-paused',keep);host.classList.toggle('mdr-paused',keep);
+      release.innerHTML='';stage.removeAttribute('data-dragon-effect');host.removeAttribute('data-dragon-effect');signature='';
+      if(hadEffect){try{options.onStop?.();}catch(_){}}
+    }
+    function play(next,before,id){
+      stop(true);if(!next||destroyed||pauseRequested||doc.hidden||!cottage.open||(!opened&&!options.allowRoomEffects))return;
+      effectActor=next==='dragon-release'?before:summary?.active||before;foodId=id||'';ensureArt();
+      const actorKey=effectActor?.stage==='egg'?'hatching':effectActor?.type;
+      const missing=opened&&!ready('balcony')||actorKey&&!ready(actorKey)||next==='dragon-release'&&!ready('release')||next==='dragon-hatch'&&!ready('hatching')||['dragon-feed','dragon-grow','dragon-adult'].includes(next)&&!ready('supplies');
+      if(missing){notice='成长与操作已经保存。图片还在加载，可重载图片；纪念册中可以回看放飞。';effectActor=null;foodId='';paintPanel();paintRoom();return;}
+      effect=next;
+      const duration=reduced()?Math.min(900,DURATIONS[next]||1500):DURATIONS[next]||2000;
+      stage.dataset.dragonEffect=host.dataset.dragonEffect=next;
+      try{options.onCue?.(next==='dragon-release'?'portal':next==='dragon-hatch'?'awaken':'delight');}catch(_){}
+      effectRemaining=duration;effectDeadline=Date.now()+duration;
+      effectTimer=setTimeout(()=>{stop();summary=read();paint();},duration);
+      paintPanel();paintRoom();
+    }
+    async function act(kind,value){
+      if(busy||destroyed||effect==='dragon-release')return;
+      const before=summary?.active?{...summary.active}:null,requestedView=viewEpoch;
+      const method={egg:'buyDragonEgg',buy:'buyDragonSupply',use:'useDragonSupply',release:'releaseDragon',name:'setDragonName'}[kind];
+      if(typeof ledger[method]!=='function'){notice=reasonText('dragon-unavailable');error=true;paintPanel();return;}
+      busy=true;notice='';error=false;paintPanel();
+      const op='dragon-ui-'+Date.now()+'-'+(++sequence)+'-'+(view.crypto?.randomUUID?.()||Math.random().toString(36).slice(2));
+      try{
+        const result=kind==='buy'||kind==='use'?await ledger[method](value,op):kind==='name'?await ledger[method](value,op):await ledger[method](op);
+        if(destroyed)return;
+        busy=false;summary=read();error=!result?.ok;
+        if(result?.ok&&kind==='name'){draftName=null;draftFor=null;}
+        notice=result?.ok?kind==='buy'?'物资已存好，亲手使用才会消耗。':kind==='name'?'名字已保存。':kind==='release'?'放飞已经记入纪念册。你可以迎接下一颗龙蛋了。':kind==='egg'?'龙蛋已经来到小屋，下一步准备地狱火种。':'今天的照看已保存；同一天不会重复扣食物。':reasonText(result?.reason);
+        options.onChange?.(result?.snapshot);
+        paint();if(result?.ok&&result.effect&&opened&&requestedView===viewEpoch)play(result.effect,before,value);
+      }catch(_){if(destroyed)return;busy=false;summary=read();error=true;notice='这次尚未确认保存。请重新查看账本后再操作，不会自动重复购买。';options.onChange?.();paint();}
+    }
+    function render(state={}){
+      if(destroyed)return;
+      if(opened!==Boolean(state.opened))viewEpoch++;
+      opened=Boolean(state.opened);roomVisible=Boolean(state.roomVisible);arranging=Boolean(state.arranging);
+      const current=read(),nextSignature=JSON.stringify([current,opened,roomVisible,arranging,stage.classList.contains('cottage-v2-ready'),stage.classList.contains('cottage-v4-ready')]);summary=current;
+      if((!opened&&!roomVisible)||doc.hidden){stop();inside.hidden=outside.hidden=true;roomAlert.hidden=true;return;}
+      if(signature!==nextSignature){signature=nextSignature;paint();}
+    }
+    function retryArt(){if(effect)stop();for(const a of assets.values())if(a.failed)load(a.key,true);paint();}
+    function pause(){
+      if(destroyed)return;pauseRequested=true;if(paused)return;paused=true;
+      if(effect){clearTimeout(effectTimer);effectRemaining=Math.max(0,effectDeadline-Date.now());}
+      stage.classList.add('mdr-paused');host.classList.add('mdr-paused');
+      try{options.onStop?.();}catch(_){}
+    }
+    function resume(){
+      pauseRequested=false;if(!paused)return;paused=false;stage.classList.remove('mdr-paused');host.classList.remove('mdr-paused');
+      if(!effect||doc.hidden||!cottage.open||(!opened&&!options.allowRoomEffects))return;
+      effectDeadline=Date.now()+effectRemaining;effectTimer=setTimeout(()=>{stop();summary=read();paint();},effectRemaining);
+    }
+    const onHidden=()=>{if(doc.hidden){stop();inside.hidden=outside.hidden=true;roomAlert.hidden=true;}else render({opened,roomVisible,arranging});};
+    doc.addEventListener('visibilitychange',onHidden);
+    const onOnline=()=>{if(cottage.open&&(opened||roomVisible))retryArt();};view.addEventListener?.('online',onOnline);
+    return {render,play,stop,pause,resume,retryArt,durations:DURATIONS,getArtStatus:()=>({ready:Array.from(assets.values()).every(a=>a.ready),failedCount:Array.from(assets.values()).filter(a=>a.failed).length,loaded:Array.from(assets.values()).filter(a=>a.ready).map(a=>a.key)}),destroy(){if(destroyed)return;destroyed=true;stop();for(const a of assets.values()){a.generation++;clearTimeout(a.timer);a.image?.removeAttribute('src');}doc.removeEventListener('visibilitychange',onHidden);view.removeEventListener?.('online',onOnline);inside.remove();outside.remove();release.remove();roomAlert.remove();host.innerHTML='';}};
+  }
+  global.HanziMagicDragonRoom=Object.freeze({create,durations:DURATIONS});
+})(typeof window!=='undefined'?window:globalThis);
+
+</script>
 <script data-source="magic-shop.js">
 (function (global) {
   'use strict';
@@ -17683,7 +18053,7 @@ function updateArmorBindings(chains,count,changed) {
   const EFFECTS = ['runes', 'chair', 'cushion', 'moon', 'books', 'cupboard',
     'rug', 'bedding', 'curtains', 'tapestry', 'mirror', 'hearth',
     'candle', 'quill', 'bottles', 'tea', 'atlas', 'cauldron',
-    'crystal', 'portrait', 'broom', 'trunk', 'bird', 'cat'];
+    'crystal', 'portrait', 'broom', 'trunk', 'bird', 'cat', 'lamp'];
   const GROUPS = [
     { id: 'furniture', name: '家具' },
     { id: 'room', name: '房间布置' },
@@ -17718,7 +18088,7 @@ function updateArmorBindings(chains,count,changed) {
     [8,87,503,419], [33,59,475,455], [77,31,440,496], [43,9,456,482],
     [40,6,481,494], [6,62,492,425], [30,39,479,475], [101,3,479,482]
   ];
-  const FLOOR_EFFECTS = new Set(['runes', 'chair', 'cushion', 'moon', 'cupboard', 'rug', 'trunk', 'cat', 'broom']);
+  const FLOOR_EFFECTS = new Set(['runes', 'chair', 'cushion', 'moon', 'cupboard', 'rug', 'trunk', 'cat', 'broom', 'lamp']);
   const WALL_EFFECTS = new Set(['books', 'tapestry', 'mirror', 'portrait']);
   // Room-only registered overlays can have a different crop/aspect ratio from
   // their shop portraits. Coordinates are percentages of the original cottage.
@@ -17768,14 +18138,15 @@ function updateArmorBindings(chains,count,changed) {
     broom: { x: 95, foot: 90, width: 9 },
     trunk: { x: 10.5, foot: 69.5, width: 14 },
     bird: { x: 19.4, foot: 37.1, width: 9.5, support: 'window' },
-    cat: { x: 13.8, foot: 96.5, width: 13 }
+    cat: { x: 13.8, foot: 96.5, width: 13 },
+    lamp: { x:9.8,foot:86.7,width:18.2 }
   });
   const ROOM_V2_SMALL_WIDTHS = Object.freeze({ candle: 8.7, quill: 8.2, bottles: 7.2,
     tea: 13, atlas: 12.5, cauldron: 10.5, crystal: 7 });
   const ROOM_V2_FLOOR_ZONES = Object.freeze({
     runes: [.20,.23,.85,.87], chair: [.24,.27,.90,.925], cushion: [.865,.89,.87,.90],
     moon: [.725,.75,.92,.94], cupboard: [.75,.77,.68,.705], rug: [.76,.78,.955,.975],
-    trunk: [.09,.12,.685,.71], cat: [.13,.15,.95,.975], broom: [.94,.96,.88,.92]
+    trunk: [.09,.12,.685,.71], cat: [.13,.15,.95,.975], broom: [.94,.96,.88,.92], lamp:[.095,.18,.72,.94]
   });
   // V4 is a different camera, with true side walls. Every paid furnishing is
   // still an independent transparent sprite; only the empty architecture and
@@ -17805,7 +18176,8 @@ function updateArmorBindings(chains,count,changed) {
     broom: { x:12.2, foot:56, width:10.4, z:56 },
     trunk: { x:24.5, foot:52.4, width:13.5, z:55 },
     bird: { x:10.4, foot:40.1, width:6.8, support:'window', z:43 },
-    cat: { x:90.8, foot:86.3, width:12, z:91 }
+    cat: { x:90.8, foot:86.3, width:12, z:91 },
+    lamp: { x:9.3,foot:82.8,width:18.2,z:83 }
   });
   const ROOM_V4_SMALL_WIDTHS = Object.freeze({ candle:7.6, quill:7, bottles:6.6,
     tea:11.8, atlas:13.5, cauldron:7, crystal:6.2 });
@@ -17816,7 +18188,7 @@ function updateArmorBindings(chains,count,changed) {
     cushion:[.83,.875,.79,.91], moon:[.683,.75,.80,.95],
     cupboard:[.875,.905,.59,.66], rug:[.67,.77,.87,.97],
     trunk:[.20,.275,.516,.66], cat:[.878,.924,.85,.93],
-    broom:[.09,.14,.55,.66], cauldron:[.37,.409,.5,.61]
+    broom:[.09,.14,.55,.66], cauldron:[.37,.409,.5,.61], lamp:[.093,.20,.69,.94]
   });
   function roomSprite(src, imageWidth, imageHeight, box, extra) {
     const [x,y,width,height] = box;
@@ -17880,7 +18252,8 @@ function updateArmorBindings(chains,count,changed) {
       broom: '<span class="magic-broom-trail"></span>' + sparks,
       trunk: SVG_START + '<ellipse class="magic-trunk-sky" cx="50" cy="38" rx="43" ry="11"/><g class="magic-trunk-stars"><circle cx="29" cy="36" r="1.1"/><circle cx="45" cy="31" r="1.5"/><circle cx="67" cy="38" r="1.2"/><path d="m56 35 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/></g><path class="magic-trunk-cloud" d="M19 43q6-5 13-2 7-6 16-1 9-3 16 3Z"/></svg>',
       bird: '<span class="magic-bird-feather"></span>' + sparks,
-      cat: SVG_START + '<g class="magic-cat-sleep"><path d="m21 20 8-4-4 11 9-3m3-16 8-4-4 11 9-3" fill="none" stroke="#e3d4b2" stroke-width="1.4"/></g></svg>'
+      cat: SVG_START + '<g class="magic-cat-sleep"><path d="m21 20 8-4-4 11 9-3m3-16 8-4-4 11 9-3" fill="none" stroke="#e3d4b2" stroke-width="1.4"/></g></svg>',
+      lamp: '<span class="magic-lamp-glow"></span>' + sparks
     };
     return '<span class="magic-effect magic-effect-' + effect + '" aria-hidden="true">' +
       (forms[effect] || sparks) + '</span><span class="magic-item-aura" aria-hidden="true"></span>';
@@ -17979,19 +18352,21 @@ function updateArmorBindings(chains,count,changed) {
       ['assets/shop/cottage-wall-desk-v4.webp', 'cottage-wall-desk-ready', '--cottage-wall-desk-art'],
       ['assets/shop/cottage-wall-dressed-v4.webp', 'cottage-wall-dressings-ready', '--cottage-wall-dressed-art']
     ];
-    let householdArtStarted = false, householdArtSources = [], careEffects = null;
+    let householdArtStarted = false, householdArtSources = [], careEffects = null, dragonRoom = null;
     let careRoomMode = null;
     const householdProbes = [], householdArtGeneration = householdArtEntries.map(() => 0), householdArtTimers = householdArtEntries.map(() => null);
+    const lampArtIndex = householdArtEntries.findIndex(([source]) => source === V4_PROPS);
     const roomV4Ready = () => cottage.classList.contains('cottage-v4-ready');
     const syncRoomArtMode = () => cottage.classList.toggle('cottage-v4-ready',
       ['cottage-wall-base-ready','cottage-wall-furniture-ready','cottage-wall-props-ready','cottage-wall-desk-ready'].every(name => cottage.classList.contains(name)));
     const roomV2Ready = () => roomV4Ready() || cottage.classList.contains('cottage-v2-ready');
     const rearChairReady = item => !roomV4Ready() && item._effect === 'chair' && owns(byId.get('oak-desk')) && roomV2Ready() && cottage.classList.contains('cottage-chair-back-ready');
-    const roomSpriteFor = item => roomV4Ready() ? ROOM_V4_SPRITES[item._effect] : null;
-    const itemContact = item => roomSpriteFor(item)?.contact || (rearChairReady(item) ? [.5, .974, .48] : CONTACTS[item._index] || [.5, .95, .6]);
-    const spriteHeight = (item, width) => { const sprite = roomSpriteFor(item); return width * .75 / (sprite?.aspect || 1) * (sprite?.heightFactor || 1); };
+    const lampArtReady = () => cottage.classList.contains('cottage-wall-props-ready');
+    const roomSpriteFor = item => item._effect === 'lamp' ? lampArtReady() ? ROOM_V4_SPRITES.lamp : null : roomV4Ready() ? ROOM_V4_SPRITES[item._effect] : null;
+    const itemContact = item => (item._effect === 'lamp' ? ROOM_V4_SPRITES.lamp.contact : roomSpriteFor(item)?.contact) || (rearChairReady(item) ? [.5, .974, .48] : CONTACTS[item._index] || [.5, .95, .6]);
+    const spriteHeight = (item, width) => { const sprite = item._effect === 'lamp' ? ROOM_V4_SPRITES.lamp : roomSpriteFor(item); return width * .75 / (sprite?.aspect || 1) * (sprite?.heightFactor || 1); };
     const roomSignature = () => JSON.stringify([state.owned, state.roomPositions, state.displayPlaces,
-      state.household?.pets, roomV2Ready(), roomV4Ready(), cottage.classList.contains('cottage-dressings-ready'), cottage.classList.contains('cottage-wall-dressings-ready'), cottage.classList.contains('cottage-chair-back-ready')]);
+      state.household?.pets, roomV2Ready(), roomV4Ready(), lampArtReady(), cottage.classList.contains('cottage-dressings-ready'), cottage.classList.contains('cottage-wall-dressings-ready'), cottage.classList.contains('cottage-chair-back-ready')]);
 
     cottage.classList.add('magic-shop-enabled');
     cottage.dataset.shopReady = 'false';
@@ -18011,7 +18386,7 @@ function updateArmorBindings(chains,count,changed) {
         const token = ++householdArtGeneration[index], image = doc.createElement('img');
         householdProbes[index] = image;
         const live = () => !destroyed && token === householdArtGeneration[index];
-        const fail = () => { if (live()) { clearTimeout(householdArtTimers[index]); householdArtTimers[index] = null; const hadLayout = roomV2Ready(); cottage.classList.remove(name); syncRoomArtMode(); householdArtFailed.add(index); if (index >= 4 && hadLayout) { if (dragging) cancelRoomDrag(); renderedRoomSignature = null; renderRoom(); } else renderHousehold(); } };
+        const fail = () => { if (live()) { clearTimeout(householdArtTimers[index]); householdArtTimers[index] = null; const hadLayout = roomV2Ready(); cottage.classList.remove(name); syncRoomArtMode(); householdArtFailed.add(index); if (index >= 4 && hadLayout) { if (dragging) cancelRoomDrag(); renderedRoomSignature = null; renderRoom(); } else renderHousehold(); if(index===lampArtIndex) refreshLampArtViews(); } };
         image.addEventListener('load', () => {
           if (!live()) return;
           Promise.resolve(typeof image.decode === 'function' ? image.decode() : null).then(() => {
@@ -18020,6 +18395,7 @@ function updateArmorBindings(chains,count,changed) {
             clearTimeout(householdArtTimers[index]); householdArtTimers[index] = null;
             cottage.classList.add(name); syncRoomArtMode(); householdArtFailed.delete(index);
             if (index >= 4) { if (dragging) cancelRoomDrag(); renderedRoomSignature = null; renderRoom(); } else renderHousehold();
+            if(index===lampArtIndex) refreshLampArtViews();
           }, fail);
         });
         image.addEventListener('error', fail);
@@ -18027,7 +18403,7 @@ function updateArmorBindings(chains,count,changed) {
           if (!live() || cottage.classList.contains(name)) return;
           // A hanging request may never emit error. Offer a fresh attempt,
           // while a late success from this live attempt can still recover.
-          householdArtFailed.add(index); renderHousehold();
+          householdArtFailed.add(index); renderHousehold(); if(index===lampArtIndex) refreshLampArtViews();
         }, 8000);
         const src = !retryOnly || /^(?:blob:|data:)/i.test(original) ? original : original + (original.includes('?') ? '&' : '?') + 'household_art_retry=' + Date.now() + '-' + token;
         const cssSource = 'url("' + src.replace(/["\\\n\r]/g, '') + '")';
@@ -18045,10 +18421,11 @@ function updateArmorBindings(chains,count,changed) {
             <span><strong id="magicShopBalance">—</strong><small>古银币</small></span></div>
         </header>
         <div class="magic-storage-alert" id="magicShopStorageAlert" hidden><p id="magicShopStorageCopy">藏品账本暂时无法保存。你的学习可以继续。</p><button type="button" class="magic-button magic-button-small" id="magicShopRetryStorage">重新读取账本</button></div>
+        <div class="hh-art-alert magic-lamp-art-alert" id="magicLampArtAlert" hidden><span>落地灯图片暂未加载，已购藏品和古银币仍保留。</span><button type="button" id="magicLampArtRetry" class="magic-button magic-button-small">重载台灯图片</button></div>
         <div class="magic-house-content">
           <section class="magic-panel magic-room-panel" data-shop-panel="room" aria-label="我的巫师房间">
             <div class="magic-room-toolbar"><span id="magicShopOwnedCount">已收藏 0 / ${items.length}</span>
-              <div class="magic-room-toolbar-actions"><button id="magicHouseholdEntry" class="magic-button" type="button">小屋照料</button><button id="magicRoomArrange" class="magic-button" type="button" aria-pressed="false">布置房间</button><button id="magicShopEntry" class="magic-button magic-button-primary" type="button">去商店选购 <span aria-hidden="true">→</span></button></div></div>
+              <div class="magic-room-toolbar-actions"><button id="magicDragonRoomEntry" class="magic-button" type="button">养龙小站</button><button id="magicHouseholdEntry" class="magic-button" type="button">小屋照料</button><button id="magicRoomArrange" class="magic-button" type="button" aria-pressed="false">布置房间</button><button id="magicShopEntry" class="magic-button magic-button-primary" type="button">去商店选购 <span aria-hidden="true">→</span></button></div></div>
             <div class="magic-arrange-guidance" id="magicRoomArrangeGuidance" hidden><p id="magicRoomArrangeHint">家具可在各自的布置区域内拖动，门前和伙伴身边会留出通道。小摆件靠近桌面或窗台会自动放稳，并随家具移动。床品和窗帘会贴合床铺与门窗。松手保存，空白处仍可上下滑动。</p><p id="magicRoomPositionStatus" role="status" aria-live="polite"></p><button type="button" class="magic-button magic-button-small" id="magicRoomPositionRetry" hidden>重试保存位置</button></div>
             <div class="hh-art-alert" id="magicHouseholdRoomArtAlert" hidden><span>照料画面暂未加载，账本与学习不受影响。</span><button type="button" id="magicHouseholdRoomArtRetry" class="magic-button magic-button-small">重载照料图片</button></div>
             <div class="magic-room-stage" id="magicRoomStage" aria-label="可点按藏品的巫师房间">
@@ -18072,7 +18449,7 @@ function updateArmorBindings(chains,count,changed) {
             </div>
           </section>
           <section class="magic-panel magic-store-panel" data-shop-panel="shop" aria-label="午夜奇物铺" hidden>
-            <div class="magic-store-intro"><button id="magicShopBackRoom" class="magic-text-button" type="button">← 回房间</button><p>旧木架上，每件奇物都藏着一点小魔法。</p><button id="magicShopHouseholdEntry" class="magic-button magic-button-small" type="button">维护与饲料 →</button></div>
+            <div class="magic-store-intro"><button id="magicShopBackRoom" class="magic-text-button" type="button">← 回房间</button><p>旧木架上，每件奇物都藏着一点小魔法。</p><button id="magicDragonShopEntry" class="magic-button magic-button-small" type="button">龙蛋与养龙 →</button><button id="magicShopHouseholdEntry" class="magic-button magic-button-small" type="button">维护与饲料 →</button></div>
             <nav class="magic-categories" aria-label="商品分类"><button type="button" data-shop-category="all" aria-pressed="true">全部 ${items.length} 件</button>${GROUPS.map(group => '<button type="button" data-shop-category="' + group.id + '" aria-pressed="false">' + group.name + '</button>').join('')}</nav>
             <p id="magicShopStoreStatus" class="magic-store-status" aria-live="polite">每件只收藏一次，买下就会摆进房间。</p>
             <div class="magic-product-grid" id="magicShopProducts"></div>
@@ -18081,6 +18458,7 @@ function updateArmorBindings(chains,count,changed) {
             <button id="magicShopBackStore" class="magic-text-button" type="button">← 继续逛商店</button>
             <div id="magicShopDetail"></div>
           </section>
+          <section class="magic-panel magic-dragon-panel" data-shop-panel="dragon" id="magicDragonPanel" aria-label="龙蛋与养龙小站" hidden><p class="hh-status">正在读取养龙小站……</p></section>
           <section class="magic-panel magic-household-panel" data-shop-panel="care" aria-label="小屋照料与物资" hidden>
             <div class="hh-panel-intro"><button id="magicHouseholdBackRoom" class="magic-text-button" type="button">← 回房间</button><p>买好物资，亲手照料小屋。家具和伙伴永久属于你。</p></div>
             <p id="magicHouseholdStatus" class="hh-status" role="status" aria-live="polite"></p>
@@ -18195,6 +18573,8 @@ function updateArmorBindings(chains,count,changed) {
       const failedArtCount = Array.from(householdArtFailed).filter(index => !(index === 3 && roomV2Ready() && cottage.classList.contains('cottage-werewolf-full-ready'))).length + (Number(careEffects?.getArtStatus?.()?.failedCount) || 0);
       el('magicHouseholdArtAlert').hidden = !failedArtCount;
       el('magicHouseholdRoomArtAlert').hidden = !failedArtCount;
+      el('magicLampArtAlert').hidden = !householdArtFailed.has(lampArtIndex);
+      renderDragon();
       const stage = el('magicRoomStage'), overlay = el('magicRoomHousehold');
       const event = summary?.event, copy = householdEventCopy(summary);
       stage.classList.toggle('hh-is-dusty', Boolean(summary?.dust));
@@ -18266,7 +18646,7 @@ function updateArmorBindings(chains,count,changed) {
 
     function pauseHouseholdEffects() {
       if (destroyed || householdPaused) return;
-      householdPaused = true; cottage.classList.add('cottage-effects-paused'); careEffects?.pause?.();
+      householdPaused = true; cottage.classList.add('cottage-effects-paused'); careEffects?.pause?.(); dragonRoom?.pause?.();
       clearTimeout(householdAnimationTimer);
       householdAnimationRemaining = Math.max(0, householdAnimationDeadline - Date.now());
       householdCueTimers.forEach(job => { clearTimeout(job.timer); job.remaining = Math.max(0, job.due - Date.now()); });
@@ -18274,8 +18654,8 @@ function updateArmorBindings(chains,count,changed) {
     }
 
     function resumeHouseholdEffects() {
-      if (destroyed || !householdPaused || !cottage.open || doc.hidden || panel !== 'room') return;
-      householdPaused = false; cottage.classList.remove('cottage-effects-paused'); careEffects?.resume?.();
+      if (destroyed || !householdPaused || !cottage.open || doc.hidden || !['room','dragon'].includes(panel)) return;
+      householdPaused = false; cottage.classList.remove('cottage-effects-paused'); careEffects?.resume?.(); dragonRoom?.resume?.();
       if (householdAnimation) { householdAnimationDeadline = Date.now() + householdAnimationRemaining; householdAnimationTimer = setTimeout(finishHouseholdEffect, householdAnimationRemaining); }
       const jobs = householdCueTimers; householdCueTimers = []; jobs.forEach(job => queueHouseholdCue(job.remaining, job.callback));
     }
@@ -18404,6 +18784,25 @@ function updateArmorBindings(chains,count,changed) {
       careEffects?.retryArt?.();
     }
 
+    function renderDragon() {
+      const module = view.HanziMagicDragonRoom || global.HanziMagicDragonRoom;
+      if (!dragonRoom && typeof module?.create === 'function') dragonRoom = module.create({
+        document:doc,cottage,ledger,host:el('magicDragonPanel'),resolveArt:artUrl,
+        onOpen:openDragon,onBack:openRoom,
+        onChange(snapshot) { if(!destroyed) refresh(snapshot); },
+        onStop() { try { view.HanziGameFeedback?.stopStoryAudio?.(); } catch(_) {} },
+        onCue(kind) { try { view.HanziGameFeedback?.unlock?.(); return view.HanziGameFeedback?.playStoryCue?.(kind,1); } catch(_) { return 0; } }
+      });
+      dragonRoom?.render?.({opened:Boolean(cottage.open&&panel==='dragon'),roomVisible:Boolean(cottage.open&&panel==='room'&&!doc.hidden),arranging});
+    }
+
+    function openDragon() {
+      loadHouseholdArt(Boolean(householdArtStarted&&householdArtFailed.size));
+      refresh();showPanel('dragon');
+      if(!cottage.open&&typeof cottage.showModal==='function')cottage.showModal();
+      renderHousehold();
+    }
+
     function artStyle(item) {
       const art = item.art || {};
       const src = artUrl(art.src || 'assets/shop/' + ART[Math.floor(item._index / 6)]).replace(/["\\\n\r]/g, '');
@@ -18413,6 +18812,8 @@ function updateArmorBindings(chains,count,changed) {
     }
 
     function artMarkup(item, interactive) {
+      if (item._effect === 'lamp') return lampArtReady() ? spriteMarkup(ROOM_V4_SPRITES.lamp,'magic-lamp-portrait') + (interactive ? magicMarkup('lamp') : '') :
+        '<span class="magic-item-art magic-lamp-art-placeholder" aria-hidden="true">落地灯图片' + (householdArtFailed.has(lampArtIndex) ? '暂未加载<br>请点重载台灯图片' : '加载中') + '</span>';
       const style = artStyle(item);
       const motionStyle = (col, row) => {
         // The action painting uses complete, uneven-height rows. Crop only the
@@ -18431,6 +18832,11 @@ function updateArmorBindings(chains,count,changed) {
       if (interactive && ['cat', 'bird'].includes(item._effect)) parts += '<span class="hh-pet-growth-sky" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="m12 61 21-31 23 14 28-25m-51 11 8 45 15-31 26 30" fill="none" stroke="#cfd8f3" stroke-width=".8"/><g fill="#fff0bf"><circle cx="12" cy="61" r="1.8"/><circle cx="33" cy="30" r="2"/><circle cx="56" cy="44" r="1.6"/><circle cx="84" cy="19" r="2.1"/><circle cx="41" cy="75" r="1.4"/><circle cx="82" cy="74" r="1.6"/></g></svg></span>';
       return '<span class="magic-item-art" style="' + style + '" aria-hidden="true"></span>' +
         (interactive ? magicMarkup(item._effect) + parts : '');
+    }
+
+    function refreshLampArtViews() {
+      if (panel === 'shop') renderStore();
+      else if (panel === 'detail' && selected === 'brass-floor-lamp') renderDetail();
     }
 
     function takeSnapshot(snapshot) {
@@ -18495,6 +18901,7 @@ function updateArmorBindings(chains,count,changed) {
     }
 
     function roomArt(item) {
+      if (item._effect === 'lamp') return null;
       if (roomV4Ready()) return ROOM_V4_FIT_ART[item.id] || null;
       if (roomV2Ready() && (item._effect === 'bedding' || item._effect === 'curtains')) return ROOM_V2_FIT_ART[item.id];
       return options.roomFitArt?.[item.id] || item.roomArt || ROOM_FIT_ART[item.id];
@@ -18529,7 +18936,7 @@ function updateArmorBindings(chains,count,changed) {
       const contact = itemContact(item);
       const art = roomArt(item);
       const saved = state.roomPositions?.[item.id];
-      const bounds = art || roomSpriteFor(item) ? [0,0,512,512] : rearChairReady(item) ? [130,15,375,499] : HIT_BOUNDS[item._index] || [0,0,512,512];
+      const bounds = art || roomSpriteFor(item) || item._effect === 'lamp' ? [0,0,512,512] : rearChairReady(item) ? [130,15,375,499] : HIT_BOUNDS[item._index] || [0,0,512,512];
       const hitStyle = ';--hit-x:' + (bounds[0] + bounds[2]) / 1024 * 100 + '%;--hit-y:' + (bounds[1] + bounds[3]) / 1024 * 100 +
         '%;--hit-w:' + (bounds[2] - bounds[0]) / 512 * 100 + '%;--hit-h:' + (bounds[3] - bounds[1]) / 512 * 100 + '%';
       const careLevel = ['cat', 'bird'].includes(item._effect) ? Number(householdSummary()?.pets?.[item._effect]?.level) || 0 : null;
@@ -18551,9 +18958,13 @@ function updateArmorBindings(chains,count,changed) {
       }
       if (roomV2Ready()) {
         const p = ROOM_V2_DEFAULTS[item._effect] || { x: 20, foot: 82, width: ROOM_V2_SMALL_WIDTHS[item._effect] || 12 };
-        const height = p.width * .75, contact = itemContact(item);
+        const height = spriteHeight(item,p.width), contact = itemContact(item);
         const y = Number.isFinite(p.y) ? p.y : p.foot - (contact[1] - .5) * height;
         return [p.x, y, p.width, p.z || Math.round(p.foot || y), height];
+      }
+      if(item._effect === 'lamp') {
+        const p = ROOM_V2_DEFAULTS.lamp, height = spriteHeight(item,p.width);
+        return [p.x,p.foot-(itemContact(item)[1]-.5)*height,p.width,Math.round(p.foot),height];
       }
       const initial = [...(POSITIONS[item._index] || ({ bird: [18, 33.569, 11, 43], cat: [67, 84, 20, 91],
         portrait: [81, 27, 16, 39], broom: [88, 64, 14, 73], trunk: [23, 78, 22, 85] })[item._effect] || [50, 68, 12, 75])];
@@ -18823,24 +19234,24 @@ function updateArmorBindings(chains,count,changed) {
     function accessoryPlacement(kind, owner) {
       const p = roomPlacement(owner), contact = itemContact(owner);
       const foot = p[1]+(contact[1]-.5)*p[4];
-      const sprite = ROOM_V4_SPRITES[kind === 'lamp' ? 'lamp' : 'basket'];
-      const width = kind === 'lamp' ? 18.2 : 18.5;
+      const sprite = ROOM_V4_SPRITES.basket;
+      const width = 18.5;
       const height = width*.75/sprite.aspect;
-      const x = Math.max(width/2+.2,Math.min(99.8-width/2,kind === 'lamp' ? p[0]-7.6 : p[0]-.3));
-      const base = Math.min(99.5-(1-sprite.contact[1])*height,foot+(kind === 'lamp' ? 1.4 : 2.7));
+      const x = Math.max(width/2+.2,Math.min(99.8-width/2,p[0]-.3));
+      const base = Math.min(99.5-(1-sprite.contact[1])*height,foot+2.7);
       return [x,base-(sprite.contact[1]-.5)*height,width,
-        kind === 'lamp' ? p[3]+2 : p[3]+(kind === 'cat-bed-front' ? 1 : -1),height];
+        p[3]+(kind === 'cat-bed-front' ? 1 : -1),height];
     }
 
     function roomAccessoriesMarkup() {
       if (!roomV4Ready()) return '';
-      return [['lamp','oak-desk'],['cat-bed','wizard-cat'],['cat-bed-front','wizard-cat']].map(([kind,id]) => {
+      return [['cat-bed','wizard-cat'],['cat-bed-front','wizard-cat']].map(([kind,id]) => {
         const owner = byId.get(id);
         if (!owns(owner)) return '';
         const p = accessoryPlacement(kind,owner);
         return '<span class="magic-room-accessory magic-room-accessory-' + kind + '" data-room-accessory="' + kind + '" data-room-owner="' + id +
           '" aria-hidden="true" style="--room-x:' + p[0] + ';--room-y:' + p[1] + ';--room-w:' + p[2] + ';--room-z:' + p[3] + ';--room-h:' + p[4] + '">' +
-          spriteMarkup(ROOM_V4_SPRITES[kind === 'lamp' ? 'lamp' : 'basket']) + '</span>';
+          spriteMarkup(ROOM_V4_SPRITES.basket) + '</span>';
       }).join('');
     }
 
@@ -19135,6 +19546,7 @@ function updateArmorBindings(chains,count,changed) {
     function showPanel(next, focusSelector) {
       if (buying && next !== panel) return;
       if (next !== panel) householdViewEpoch++;
+      if(panel==='dragon'&&next!=='dragon')dragonRoom?.stop?.();
       if (next !== 'room' && householdAnimation) cancelHouseholdEffect();
       if (next !== 'room') { careEffects?.stop?.(); try { view.HanziGameFeedback?.stopHouseholdAudio?.(); } catch (_) {} }
       if (next !== 'room' && arranging) setArranging(false);
@@ -19150,6 +19562,11 @@ function updateArmorBindings(chains,count,changed) {
       if (next === 'care') {
         el('herbCottageName').textContent = '小屋照料';
         el('magicShopEyebrow').textContent = '喂养伙伴 · 打理魔法小屋';
+      }
+      if(next==='dragon') {
+        el('herbCottageName').textContent='养龙小站';
+        el('magicShopEyebrow').textContent='孵化、陪伴、亲手放飞';
+        renderDragon();
       }
       const content = cottage.querySelector('.magic-house-content');
       if (content) content.scrollTop = 0;
@@ -19179,6 +19596,7 @@ function updateArmorBindings(chains,count,changed) {
     }
 
     function openShop() {
+      loadHouseholdArt(Boolean(householdArtStarted && householdArtFailed.size));
       refresh();
       showPanel('shop', '#magicShopBackRoom');
       if (!cottage.open && typeof cottage.showModal === 'function') cottage.showModal();
@@ -19213,6 +19631,9 @@ function updateArmorBindings(chains,count,changed) {
     tap(el('magicHouseholdBackup'), exportHouseholdBackup);
     tap(el('magicHouseholdArtRetry'), retryHouseholdArt);
     tap(el('magicHouseholdRoomArtRetry'), retryHouseholdArt);
+    tap(el('magicLampArtRetry'), retryHouseholdArt);
+    tap(el('magicDragonRoomEntry'), openDragon);
+    tap(el('magicDragonShopEntry'), openDragon);
     el('magicWardTargets').querySelectorAll('[data-ward-place]').forEach(button => tap(button, () => {
       const summary = householdSummary();
       if (!Number(summary?.stock?.['wolf-ward'])) { householdNotice = { message: '先买一套防狼咒，25枚就包含门和全部窗户。', error: false }; openCare(); return; }
@@ -19272,6 +19693,7 @@ function updateArmorBindings(chains,count,changed) {
     cottage.addEventListener('cancel', onCancel);
     function cancelHouseholdEffect() {
       careEffects?.stop?.();
+      dragonRoom?.stop?.();
       clearHouseholdCueTimers(); householdPaused = false; cottage.classList.remove('cottage-effects-paused');
       try { if (householdUsesStoryAudio) view.HanziGameFeedback?.stopStoryAudio?.(); else if (typeof view.HanziGameFeedback?.stopHouseholdAudio === 'function') view.HanziGameFeedback.stopHouseholdAudio(); else if (householdAnimation) view.HanziGameFeedback?.stopStoryAudio?.(); } catch (_) {}
       householdUsesStoryAudio = false;
@@ -19314,11 +19736,12 @@ function updateArmorBindings(chains,count,changed) {
     });
 
     return {
-      openRoom, openShop, openCare, refresh, pauseHouseholdEffects, resumeHouseholdEffects,
+      openRoom, openShop, openCare, openDragon, refresh, pauseHouseholdEffects, resumeHouseholdEffects,
       getPanel: () => panel,
       destroy() {
         destroyed = true;
         careEffects?.destroy?.(); careEffects = null;
+        dragonRoom?.destroy?.();dragonRoom=null;
         clearHouseholdCueTimers(); cottage.classList.remove('cottage-effects-paused');
         try { view.HanziGameFeedback?.stopHouseholdAudio?.(); } catch (_) {}
         if (householdAnimation) { try { view.HanziGameFeedback?.stopStoryAudio?.(); } catch (_) {} }
@@ -20687,7 +21110,7 @@ function defaultBank(){
 const BANK_VERSION = 5;
 const ROUND_GOAL = 20;
 let activeRoundGoal = ROUND_GOAL;
-const GAME_VERSION = '2027.01.02.4';
+const GAME_VERSION = '2027.01.02.5';
 
 let state = {
   bank: defaultBank(),

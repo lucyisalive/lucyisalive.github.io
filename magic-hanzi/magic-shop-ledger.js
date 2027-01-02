@@ -47,6 +47,9 @@
     if (record.household !== undefined && record.household !== null && root.HanziMagicHousehold?.validate) {
       root.HanziMagicHousehold.validate(record.household);
     }
+    if (record.dragon !== undefined && record.dragon !== null && root.HanziMagicDragon?.validate) {
+      root.HanziMagicDragon.validate(record.dragon);
+    }
     return { ...clone(record), displayPlaces: clone(displayPlaces), roomPositions: clone(roomPositions) };
   }
 
@@ -60,6 +63,7 @@
     const win = options?.window || root;
     const catalog = win.HanziMagicShopCatalog || root.HanziMagicShopCatalog;
     const household = win.HanziMagicHousehold || root.HanziMagicHousehold;
+    const dragon = win.HanziMagicDragon || root.HanziMagicDragon;
     const houseNow = () => typeof options?.now === 'function' ? Number(options.now()) : Date.now();
     const houseDay = () => household?.dayKey(houseNow());
     const listeners = new Set();
@@ -86,6 +90,7 @@
         displayPlaces: record ? clone(record.displayPlaces || {}) : {},
         roomPositions: record ? clone(record.roomPositions || {}) : {},
         household: record?.household ? clone(record.household) : null,
+        dragon: record?.dragon ? clone(record.dragon) : null,
         revision: record ? record.revision : 0,
         storage: backend || null, ready: initialized && !error,
         error: error || null,
@@ -356,6 +361,42 @@
     const buySupply = (id, operationId) => supplyChange('buy', id, undefined, operationId);
     const useSupply = (id, target, operationId) => supplyChange('use', id, target, operationId);
 
+    // A practice date alone is insufficient: it must be bound to an actual
+    // saved credit event. Opening/refreshing a cottage does not create evidence;
+    // credit() already rejects moving an old reward's binding to a new day.
+    function dragonPracticeToday(next) {
+      return Boolean(next?.household?.practiceEvents?.some(entry =>
+        entry.day === houseDay() && next.events.includes(entry.eventId)));
+    }
+    function dragonSummary() {
+      if (!dragon) return null;
+      return dragon.summary(record?.dragon, { today: houseDay() || dragon.dayKey(houseNow()),
+        practiceToday: dragonPracticeToday(record) });
+    }
+    function dragonChange(action, id, operationId, name) {
+      if (!dragon) return Promise.resolve({ ok:false, reason:'dragon-unavailable', snapshot:snapshot() });
+      return enqueue(next => {
+        const options = { today:houseDay() || dragon.dayKey(houseNow()), balance:next.balance,
+          practiceToday:dragonPracticeToday(next), operationId };
+        const update = action === 'egg' ? dragon.buyEgg(next.dragon, { ...options, name }) :
+          action === 'buy' ? dragon.buySupply(next.dragon,id,options) :
+          action === 'use' ? dragon.useSupply(next.dragon,id,options) :
+          action === 'name' ? dragon.setName(next.dragon,name,options) : dragon.release(next.dragon,options);
+        if (!update.result.ok) return { changed:false, result:update.result };
+        if (update.changed) {
+          next.dragon = update.state;
+          if (update.result.spent) next.balance -= update.result.spent;
+          touch(next);
+        }
+        return { changed:update.changed, result:update.result };
+      });
+    }
+    const buyDragonEgg = (operationId,name) => dragonChange('egg',null,operationId,name);
+    const buyDragonSupply = (id,operationId) => dragonChange('buy',id,operationId);
+    const useDragonSupply = (id,operationId) => dragonChange('use',id,operationId);
+    const releaseDragon = operationId => dragonChange('release',null,operationId);
+    const setDragonName = (name,operationId) => dragonChange('name',null,operationId,name);
+
     function exportBackup() {
       const task = queue.then(async () => {
         await readyPromise;
@@ -440,6 +481,7 @@
     return Object.freeze({
       ready: () => readyPromise.then(() => snapshot()), retry, snapshot, credit, purchase, setDisplayPlace, setRoomPosition,
       refreshHousehold, buySupply, useSupply, exportBackup, today: houseDay,
+      dragonSummary, buyDragonEgg, buyDragonSupply, useDragonSupply, releaseDragon, setDragonName,
       subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
       dispose() {
         disposed = true;

@@ -1,7 +1,8 @@
 (function (root) {
   'use strict';
 
-  // The approved 2026-11-24 list. Art cells follow this order, six per atlas.
+  // Preserve the original 24 product IDs, prices and atlas order. New products
+  // append with explicit artwork instead of shifting a previously owned cell.
   const rows = [
     ['oak-desk', '橡木书桌', 60, '家具', '书桌', '厚实橡木桌面，桌沿刻着古老符纹。', '桌沿的古老符纹依次亮起，抽屉缝透出金光。'],
     ['star-chair', '星纹木椅', 30, '家具', '木椅', '椅背刻着一颗小星星的木椅。', '椅背星纹微亮，椅子自己轻轻拉开一点。'],
@@ -27,6 +28,7 @@
     ['star-travel-trunk', '星空旅行箱', 75, '奇物', '旅行箱', '一只收藏着夜空的古老旅行箱。', '打开箱盖，里面是一片有云缓缓飘过的夜空。'],
     ['golden-bird', '金羽小鸟', 300, '伙伴', '小鸟', '独立出售的金羽小伙伴，会停在窗边。', '窗边歪头、梳羽；点它会绕房间飞一圈。'],
     ['wizard-cat', '巫师猫', 1000, '伙伴', '猫咪', '独立出售的小屋伙伴，不需要购买其他家具。', '打盹、摇尾巴、伸懒腰，偶尔走到孩子眼前。'],
+    ['brass-floor-lamp', '黄铜落地灯', 60, '家具', '落地灯', '独立出售的黄铜落地灯，暖金灯罩为书写角添上柔光。', '轻点灯罩，暖金光缓缓亮起，几粒星尘在灯下浮动。'],
   ];
   // Literal paths let the offline builder embed the same artwork in one file.
   const atlases = ['assets/shop/furniture-atlas.webp', 'assets/shop/room-atlas.webp',
@@ -34,7 +36,9 @@
   const items = Object.freeze(rows.map((row, index) => Object.freeze({
     id: row[0], name: row[1], price: row[2], category: row[3], slot: row[4],
     description: row[5], effect: row[6], magic: row[6], artIndex: index,
-    art: Object.freeze({ src: atlases[Math.floor(index / 6)], col: index % 2, row: Math.floor(index % 6 / 2) }),
+    art: index === 24 ? Object.freeze({ src:'assets/shop/cottage-wall-props-v4.webp',
+      imageWidth:1254,imageHeight:1254,crop:Object.freeze([230,72,198,510]) }) :
+      Object.freeze({ src: atlases[Math.floor(index / 6)], col: index % 2, row: Math.floor(index % 6 / 2) }),
   })));
   const byId = Object.freeze(Object.fromEntries(items.map(item => [item.id, item])));
   root.HanziMagicShopCatalog = Object.freeze({ items, byId, get: id => Object.prototype.hasOwnProperty.call(byId, id) ? byId[id] : null });

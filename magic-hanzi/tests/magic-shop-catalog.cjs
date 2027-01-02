@@ -13,9 +13,10 @@ const expected = [
   ['黄铜烛台', 15], ['会写符文的羽毛笔', 15], ['幽光药瓶组', 30], ['悬浮茶具', 45],
   ['深蓝星图册', 45], ['小铜坩埚', 60], ['水晶球', 75], ['会回应的画像', 120],
   ['悬浮扫帚', 45], ['星空旅行箱', 75], ['金羽小鸟', 300], ['巫师猫', 1000],
+  ['黄铜落地灯', 60],
 ];
 assert.deepEqual(JSON.parse(JSON.stringify(catalog.items.map(item => [item.name, item.price]))), expected);
-assert.equal(new Set(catalog.items.map(item => item.id)).size, 24);
+assert.equal(new Set(catalog.items.map(item => item.id)).size, 25);
 const atlases = ['furniture', 'room', 'curios', 'companions'];
 for (const file of new Set([...catalog.items.map(item => item.art.src), 'assets/shop/special-motion-atlas.webp'])) {
   const bytes = fs.readFileSync(path.join(__dirname, '..', file));
@@ -27,9 +28,17 @@ catalog.items.forEach((item, index) => {
   assert.equal(catalog.byId[item.id], item);
   assert.ok(item.description && item.effect && item.category && item.slot);
   assert.equal(item.magic, item.effect);
-  assert.equal(item.art.src, 'assets/shop/' + atlases[Math.floor(index / 6)] + '-atlas.webp');
-  assert.equal(item.art.col, index % 2);
-  assert.equal(item.art.row, Math.floor(index % 6 / 2));
+  if (index < 24) {
+    assert.equal(item.art.src, 'assets/shop/' + atlases[Math.floor(index / 6)] + '-atlas.webp');
+    assert.equal(item.art.col, index % 2);
+    assert.equal(item.art.row, Math.floor(index % 6 / 2));
+  } else {
+    assert.equal(item.id,'brass-floor-lamp');
+    assert.equal(item.art.src,'assets/shop/cottage-wall-props-v4.webp');
+    assert.deepEqual(JSON.parse(JSON.stringify(item.art.crop)),[230,72,198,510]);
+    assert.equal(item.art.imageWidth,1254);assert.equal(item.art.imageHeight,1254);
+    assert.ok(Object.isFrozen(item.art.crop));
+  }
   assert.ok(Object.isFrozen(item) && Object.isFrozen(item.art));
 });
 assert.equal(catalog.get('unknown-item'), null);
@@ -37,4 +46,4 @@ assert.equal(catalog.get('toString'), null);
 assert.equal(catalog.get('__proto__'), null);
 assert.equal(Math.max(...catalog.items.map(item => item.price)), catalog.get('wizard-cat').price);
 assert.ok(!catalog.get('velvet-armchair').description.includes('附带猫'));
-console.log('PASS magic-shop-catalog: approved 24 names/prices, unique items, art cells, immutable catalog');
+console.log('PASS magic-shop-catalog: original 24 unchanged, appended 60-coin independent lamp, valid art, immutable catalog');

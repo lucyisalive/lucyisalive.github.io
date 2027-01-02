@@ -59,3 +59,14 @@ h1 { margin:0 0 20px; font-family:"Songti SC","STSong",serif; font-weight:650; f
   .preview-actions button { font-size:12px; padding:9px 6px; }
   .preview-primary { grid-column:1/-1; }
 }
+
+body[data-scenario="dragon"] #previewCottage #magicDragonPanel { padding:0; }
+body[data-scenario="dragon"] #previewCottage .mdr-current { display:block; }
+body[data-scenario="dragon"] #previewCottage .mdr-panel-stage { width:100%;aspect-ratio:3/4;min-height:0; }
+body[data-scenario="dragon"] #previewCottage .mdr-intro,
+body[data-scenario="dragon"] #previewCottage .mdr-current-copy,
+body[data-scenario="dragon"] #previewCottage .mdr-supplies,
+body[data-scenario="dragon"] #previewCottage .mdr-memories,
+body[data-scenario="dragon"] #previewCottage #magicDragonStatus,
+body[data-scenario="dragon"] #previewCottage .hh-shelf-heading { display:none!important; }
+body[data-scenario="dragon"] .preview-room-window.is-focused .magic-room-stage { transform:none; }

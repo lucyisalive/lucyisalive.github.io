@@ -27,7 +27,7 @@
 .magic-shop-enabled button:focus-visible { outline: 3px solid #fce0a1; outline-offset: 3px; }
 .magic-shop-enabled button:disabled { cursor: default; opacity: .7; }
 
-/* Supplies form their own shelf: the twenty-four permanent objects keep their
+/* Supplies form their own shelf: permanent objects keep their
    original catalogue, prices and freely arranged room coordinates. */
 .magic-household-panel { padding: 0 18px 22px; background: radial-gradient(ellipse at 15% 15%,#42334066,transparent 65%),#20212b; }
 .hh-panel-intro { padding: 8px 0 5px; }
@@ -305,7 +305,6 @@
 .magic-room-item .magic-room-sprite-art,
 .magic-room-accessory .magic-room-sprite-art { background-image:var(--room-sprite-art);background-size:var(--room-sprite-size);background-position:var(--room-sprite-position);background-repeat:no-repeat; }
 .magic-room-item .magic-room-art-pending { background-image:none;visibility:hidden; }
-.magic-room-accessory-lamp { filter:drop-shadow(1px 2px 1px #26160b55); }
 .magic-room-accessory-cat-bed-front { clip-path:inset(55% 0 0); }
 .cottage-v4-ready .magic-room-item[data-room-support="window"] .magic-room-contact-shadow { display:none; }
 .cottage-v4-ready .magic-room-curtains { z-index:58; }
@@ -316,6 +315,9 @@
 .magic-room-item { position: absolute; left: calc(var(--room-x)*1%); top: calc(var(--room-y)*1%); width: calc(var(--room-w)*1%); height: calc(var(--room-h)*1%); min-height: 0; z-index: var(--room-z, 30); transform: translate(-50%, -50%); padding: 0; border: 0; border-radius: 20%; color: #ffe7ad; background: transparent; pointer-events: none; }
 /* The touch target can be generous without enlarging the painted furniture. */
 .magic-room-hit-area { position: absolute; left: var(--hit-x,50%); top: var(--hit-y,50%); transform: translate(-50%,-50%); width: max(var(--hit-w,100%),44px); height: max(var(--hit-h,100%),44px); border-radius: 18%; pointer-events: auto; }
+/* A floor lamp has a large transparent gap beside its narrow stem. That gap
+   must pass touches through to the writing desk and the hanging broom. */
+.magic-room-lamp .magic-room-hit-area { left:0;top:0;transform:none;width:100%;height:100%;border-radius:0;clip-path:polygon(0 95%,10% 91%,18% 88%,18% 22%,20% 13%,28% 5%,41% 0,55% 0,66% 4%,71% 10%,77% 11%,80% 16%,94% 25%,100% 27%,100% 29%,32% 29%,33% 25%,43% 15%,51% 12%,57% 11%,57% 8%,51% 6%,43% 7%,35% 12%,31% 22%,32% 88%,53% 91%,61% 96%,61% 100%,0 100%); }
 .magic-room-contact-shadow { position: absolute; left: var(--contact-x,50%); top: var(--contact-y,95%); width: var(--contact-w,70%); height: 4%; border-radius: 50%; transform: translate(-50%,-45%); background: #22140670; filter: blur(1.6px); pointer-events: none; }
 .magic-room-item[data-room-support="wall"] .magic-room-contact-shadow,
 .magic-room-item[data-room-support="bed"] .magic-room-contact-shadow,
@@ -384,6 +386,15 @@
 .magic-product-art { position: relative; width: 100%; aspect-ratio: 1; background: radial-gradient(ellipse at 50% 75%, #80633c42, transparent 68%); }
 .magic-product-art::before { content: ''; position: absolute; bottom: 8%; left: 8%; right: 8%; height: 6%; border-radius: 50%; background: #080b0e63; filter: blur(5px); }
 .magic-item-art { position: absolute; inset: 0; display: block; background-image: var(--shop-art); background-size: 200% 300%; background-repeat: no-repeat; background-position: calc(var(--shop-col)*100%) calc(var(--shop-row)*50%); pointer-events: none; }
+.magic-item-art.magic-lamp-portrait { inset:7% auto auto 33.3%;width:33.4%;height:86%;background-image:var(--room-sprite-art);background-size:var(--room-sprite-size);background-position:var(--room-sprite-position); }
+.magic-collection-item .magic-item-art.magic-lamp-portrait { position:relative;inset:auto;width:22.5px;height:58px; }
+.magic-inspector-preview .magic-item-art.magic-lamp-portrait { left:31%;width:38%; }
+.magic-lamp-art-placeholder { display:flex;align-items:center;justify-content:center;padding:7px;border:1px dashed #bea16c80;border-radius:7px;color:#d6c39b;background:#3f342d50;font-size:11px;line-height:1.7;text-align:center; }
+.magic-lamp-art-alert { margin:8px 12px;flex:0 0 auto; }
+.magic-lamp-glow { position:absolute;left:10%;top:-5%;width:100%;height:40%;border-radius:50%;background:radial-gradient(ellipse,#ffe7a0aa,#f7c75b55 38%,transparent 73%);filter:blur(2px);opacity:0; }
+.magic-interactive-preview[data-effect="lamp"] .magic-lamp-glow { left:30%;top:2%;width:46%;height:40%; }
+.is-playing[data-effect="lamp"] .magic-lamp-glow { animation:magic-lamp-warm 3.8s ease-in-out both; }
+@keyframes magic-lamp-warm { 0%,100%{opacity:0;scale:.85} 24%,72%{opacity:.95;scale:1.15} }
 .magic-item-part { position: absolute; inset: 0; display: none; z-index: 5; background-image: var(--shop-art); background-size: 200% var(--shop-motion-sy,300%); background-repeat: no-repeat; background-position: calc(var(--shop-col)*100%) var(--shop-motion-y,calc(var(--shop-row)*50%)); pointer-events: none; }
 .is-playing > .magic-item-part { display: block; }
 .magic-product-copy { display: block; padding: 9px 10px 10px; width: 100%; border-top: 1px solid #cba06538; background: #181b24ab; }
@@ -648,3 +659,6 @@
   .magic-shop-enabled .is-playing .magic-cauldron-moon, .magic-shop-enabled .is-playing .magic-star-rise { opacity: 1; transform: translateY(-100%); }
   .magic-shop-enabled .is-playing .magic-sparks i, .magic-shop-enabled .is-playing .magic-bubbles i { opacity: .7; }
 }
+/* Permanent curios and the separate dragon supplies remain reachable on a
+   narrow screen without squeezing their entrance labels out of the shelf. */
+.magic-store-intro{flex-wrap:wrap}

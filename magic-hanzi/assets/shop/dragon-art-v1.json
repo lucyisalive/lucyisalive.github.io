@@ -1,0 +1,1076 @@
+{
+  "version": "2027.01.02.5",
+  "mode": "OpenAI ImageGen built-in",
+  "images": [
+    {
+      "asset": "assets/shop/dragon-ember-atlas-v1.webp",
+      "title": "余烬龙_成长与动作图集",
+      "grid": [
+        2,
+        4
+      ],
+      "prompt": "Use case: illustration-story. Asset type: production-quality transparent raster sprite atlas for a classical mysterious fantasy child's Chinese handwriting game. Create a perfectly regular TWO columns by FOUR rows atlas, portrait 1:2 canvas, eight equal square cells, TRUE TRANSPARENT alpha around every creature. No background, no checkerboard, no text, no labels, no panel outlines. Each complete creature centered entirely in its own cell with at least 12% transparent padding on every edge, including wing tips and long tail. Never spill across cell boundaries.\nSubject: the SAME western winged dragon growing from hatchling to adult, a beloved magical pet. Rich detailed hand-painted digital oil illustration, realistic leathery bat wings, individual layered scales and warm directional light from upper left, exquisite materials to match a warm medieval oak wizard cottage, not vector, not flat cartoon, not toy, no pastel palette. Anatomically coherent four legs plus separate pair of wings, one head, one tail. No bovine horns; subtle backward fin-like ears and small neck spines only. Friendly, intelligent and mysterious rather than monstrous or saccharine.\nCell order left to right, top to bottom, exactly:\n0: tiny hatchling curled peacefully, full body and folded little wings, head raised toward the viewer/right.\n1: the same hatchling standing with its head lowered to eat an unseen morsel at front right; no food or bowl painted.\n2: juvenile standing, half-spreading its longer wings; full animal, facing right in 3/4 view.\n3: near-adult standing proudly with developed scales and partially folded wings, facing right, full animal.\n4: fully adult perched calmly, wings folded, head looking back toward the viewer, full animal.\n5: adult in airborne 3/4 side view traveling up and right, wings raised in upstroke.\n6: EXACT SAME adult-flight body position, camera, body proportions and direction as cell 5, but wings lowered in downstroke; this pair is a two-frame wingbeat, body remains centered/aligned.\n7: adult with neck gently lowered and turned toward the viewer/front, nuzzling an unseen child's hand; full body, folded wings. Do not draw a hand.\nKeep stages visually related and identity consistent; mature dragon feels majestic but safe. No props, ground plates, pedestals, eggs, flames, people, furniture or cast ground shadow. Fine translucent edge detail but no glow that contaminates neighboring cells.\nType EMBER / 余烬: deep burnished copper and dark garnet-red scales, warm bronze belly plates, deep burgundy wing membranes, tiny ember-like amber eyes; curious and affectionate.",
+      "sourcePNG": "exec-cc86a2fb-0767-42c9-b1e5-7aacb6fe86c9.png"
+    },
+    {
+      "asset": "assets/shop/dragon-moon-atlas-v1.webp",
+      "title": "霜月龙_成长与动作图集",
+      "grid": [
+        2,
+        4
+      ],
+      "prompt": "Use case: illustration-story. Asset type: production-quality transparent raster sprite atlas for a classical mysterious fantasy child's Chinese handwriting game. Create a perfectly regular TWO columns by FOUR rows atlas, portrait 1:2 canvas, eight equal square cells, TRUE TRANSPARENT alpha around every creature. No background, no checkerboard, no text, no labels, no panel outlines. Each complete creature centered entirely in its own cell with at least 12% transparent padding on every edge, including wing tips and long tail. Never spill across cell boundaries.\nSubject: the SAME western winged dragon growing from hatchling to adult, a beloved magical pet. Rich detailed hand-painted digital oil illustration, realistic leathery bat wings, individual layered scales and warm directional light from upper left, exquisite materials to match a warm medieval oak wizard cottage, not vector, not flat cartoon, not toy, no pastel palette. Anatomically coherent four legs plus separate pair of wings, one head, one tail. No bovine horns; subtle backward fin-like ears and small neck spines only. Friendly, intelligent and mysterious rather than monstrous or saccharine.\nCell order left to right, top to bottom, exactly:\n0: tiny hatchling curled peacefully, full body and folded little wings, head raised toward the viewer/right.\n1: the same hatchling standing with its head lowered to eat an unseen morsel at front right; no food or bowl painted.\n2: juvenile standing, half-spreading its longer wings; full animal, facing right in 3/4 view.\n3: near-adult standing proudly with developed scales and partially folded wings, facing right, full animal.\n4: fully adult perched calmly, wings folded, head looking back toward the viewer, full animal.\n5: adult in airborne 3/4 side view traveling up and right, wings raised in upstroke.\n6: EXACT SAME adult-flight body position, camera, body proportions and direction as cell 5, but wings lowered in downstroke; this pair is a two-frame wingbeat, body remains centered/aligned.\n7: adult with neck gently lowered and turned toward the viewer/front, nuzzling an unseen child's hand; full body, folded wings. Do not draw a hand.\nKeep stages visually related and identity consistent; mature dragon feels majestic but safe. No props, ground plates, pedestals, eggs, flames, people, furniture or cast ground shadow. Fine translucent edge detail but no glow that contaminates neighboring cells.\nType MOON / 霜月: deep midnight-indigo and silver-blue scales, pearl-silver belly plates, smoky violet-blue wing membranes, calm silver-blue eyes; quiet and observant. Classical dark colors, never bright cyan or pastel.",
+      "sourcePNG": "exec-5a7592b4-0188-44db-8430-48ea2c952375.png"
+    },
+    {
+      "asset": "assets/shop/dragon-moss-atlas-v1.webp",
+      "title": "苔芽龙_成长与动作图集",
+      "grid": [
+        2,
+        4
+      ],
+      "prompt": "Use case: illustration-story. Asset type: production-quality transparent raster sprite atlas for a classical mysterious fantasy child's Chinese handwriting game. Create a perfectly regular TWO columns by FOUR rows atlas, portrait 1:2 canvas, eight equal square cells, TRUE TRANSPARENT alpha around every creature. No background, no checkerboard, no text, no labels, no panel outlines. Each complete creature centered entirely in its own cell with at least 12% transparent padding on every edge, including wing tips and long tail. Never spill across cell boundaries.\nSubject: the SAME western winged dragon growing from hatchling to adult, a beloved magical pet. Rich detailed hand-painted digital oil illustration, realistic leathery bat wings, individual layered scales and warm directional light from upper left, exquisite materials to match a warm medieval oak wizard cottage, not vector, not flat cartoon, not toy, no pastel palette. Anatomically coherent four legs plus separate pair of wings, one head, one tail. No bovine horns; subtle backward fin-like ears and small neck spines only. Friendly, intelligent and mysterious rather than monstrous or saccharine.\nCell order left to right, top to bottom, exactly:\n0: tiny hatchling curled peacefully, full body and folded little wings, head raised toward the viewer/right.\n1: the same hatchling standing with its head lowered to eat an unseen morsel at front right; no food or bowl painted.\n2: juvenile standing, half-spreading its longer wings; full animal, facing right in 3/4 view.\n3: near-adult standing proudly with developed scales and partially folded wings, facing right, full animal.\n4: fully adult perched calmly, wings folded, head looking back toward the viewer, full animal.\n5: adult in airborne 3/4 side view traveling up and right, wings raised in upstroke.\n6: EXACT SAME adult-flight body position, camera, body proportions and direction as cell 5, but wings lowered in downstroke; this pair is a two-frame wingbeat, body remains centered/aligned.\n7: adult with neck gently lowered and turned toward the viewer/front, nuzzling an unseen child's hand; full body, folded wings. Do not draw a hand.\nKeep stages visually related and identity consistent; mature dragon feels majestic but safe. No props, ground plates, pedestals, eggs, flames, people, furniture or cast ground shadow. Fine translucent edge detail but no glow that contaminates neighboring cells.\nType MOSS / 苔芽: dark forest-jade scales, antique bronze belly plates, deep olive and moss-green wing membranes, warm gold eyes; playful and brave. Saturated antique forest tones, never lime or pastel.",
+      "sourcePNG": "exec-e1ff77be-9630-4936-a82f-f190874b8753.png"
+    },
+    {
+      "asset": "assets/shop/dragon-supplies-atlas-v1.webp",
+      "title": "龙蛋火种与六种食物图集",
+      "grid": [
+        2,
+        4
+      ],
+      "prompt": "Use case: illustration-story. Create a high-end hand-painted medieval fantasy game-item atlas, exactly TWO columns and FOUR rows, eight equal square cells, portrait 1:2 canvas, TRUE TRANSPARENT background. Every item wholly inside its own cell, centered, at least 14% clear alpha on all sides, no touching or crossing grid boundaries, no grid lines, no text or labels. Rich classical dark jewel colors, detailed real materials, warm upper-left illumination, painterly realism matching an oak wizard cottage. Avoid vector, cartoon, pastel, UI badges, generic flat icons.\nExact row-major order:\n0: one burnished copper-red dragon egg with subtle amber scale texture, sitting in its shallow antique bronze heatproof incubation bowl, complete bowl and feet.\n1: a stoppered dark red glass vial containing a tiny living ember, ornate aged bronze stopper, subtle internal hellfire glow, complete vial; no flame spilling outside the cell.\n2: three strange sulfur truffles, dark charcoal outer skin with golden sulfur seams, tiny fine smoke.\n3: a small bunch of obsidian grapes, glossy black-purple translucent stone grapes on a gnarled stem.\n4: three luminous moon beetles, silver-blue shell and tiny legs, magical delicacy, elegant not disgusting.\n5: two lava snails, dark stone spiral shells with faint orange inner fissures, complete creatures resting together, no ground.\n6: a cluster of storm crystals, smoky violet quartz containing tiny pale lightning.\n7: a pair of meteor fragments, dark rough iron rock with fine fiery gold veins and star-like dust.\nNo unrelated decoration, no plates except the incubation bowl in cell 0. Preserve transparent alpha between every object and every cell.",
+      "sourcePNG": "exec-e947ef90-041f-48c6-83f3-f162cdb5e534.png"
+    },
+    {
+      "asset": "assets/shop/dragon-hatching-atlas-v1.webp",
+      "title": "三色龙蛋孵化图集",
+      "grid": [
+        3,
+        3
+      ],
+      "prompt": "Use case: illustration-story. Production sprite atlas for dragon incubation, hand-painted realistic classical fantasy, exactly THREE columns by THREE rows, square canvas, nine equal square cells on TRUE TRANSPARENT background. Keep every object inside its own cell with 14% clear alpha all four sides, no border clipping, no cell overflow, no text, no grid, no background.\nColumns are three type colors: column 0 copper-red / ember with antique bronze bowl; column 1 dark silver-indigo / moon with the SAME bowl design; column 2 dark jade-green / moss with SAME bowl design.\nRow 0: intact dragon egg in the shallow heatproof antique bronze incubation bowl. Each egg has fine scale-like surface detail, not a chicken egg. Full bowl with three little feet, exact same camera and object size in all columns.\nRow 1: the exact corresponding egg and bowl, now clearly cracked into several natural fissures glowing softly from within; shape, bowl placement, lighting and camera IDENTICAL to row 0. Egg is still closed, no dragon.\nRow 2: matching EMPTY incubation bowl, the egg has hatched and is gone. A few tiny broken shell fragments sit inside the rim; complete bowl and feet in the exact same position/scale as upper cells.\nWarm upper-left room light, finely engraved aged bronze, rich dark colors, elegant magical realism. No artificial vector lines, no pastel colors, no people, no dragon, no floating effects across cells.",
+      "sourcePNG": "exec-e80a8685-a199-4bc3-93a8-41fbea0d4f1f.png"
+    },
+    {
+      "asset": "assets/shop/dragon-release-props-v1.webp",
+      "title": "放飞小手与三色鳞片图集",
+      "grid": [
+        2,
+        2
+      ],
+      "prompt": "Use case: illustration-story. Make an exquisite hand-painted realistic fantasy game sprite atlas, exactly TWO columns TWO rows, four equal square cells on a true transparent background, square canvas. Full isolated object in each cell, at least 14% empty transparent padding every side, no clipping or bleed across cells, no text, no grid lines, no ground. Warm upper-left light, restrained classical fantasy palette matching a medieval oak cottage.\nCell 0 top left: a young child's SMALL RIGHT hand extending from the bottom-left toward upper-right in a FIRST-PERSON viewpoint, palm up and slightly cupped, gentle invitation for a pet dragon to nuzzle. Short child forearm wearing a plain black wizard-robe cuff with narrow muted bronze edging. Natural wrist, exactly five anatomically correct fingers, thumb clearly correctly placed, relaxed separated fingertips, no extra digits, no adult giant hand. Show the entire hand and a short sleeve section with transparent alpha around it. No other body parts.\nCell 1 top right: one copper-red dragon scale keepsake, slightly curved teardrop-shaped, layered real translucent keratin texture with antique gold edge.\nCell 2 bottom left: one silver-indigo moon dragon scale, same physical scale design, pearl sheen and deep blue center.\nCell 3 bottom right: one deep jade moss dragon scale, same physical design, bronze edge and emerald texture.\nThe scales are individual natural scales, no chains, jewelry, badges, plaques, containers or writing. No vector or cartoon style.",
+      "sourcePNG": "exec-a14c8ed7-d084-4b8a-9bf9-a9a0f731f4c3.png"
+    },
+    {
+      "asset": "assets/shop/dragon-balcony-v1.webp",
+      "title": "养龙露台空场景",
+      "grid": null,
+      "prompt": "Use case: illustration-story. Asset type: empty architectural background for a magical pet-dragon terrace in an existing wizard cottage game, portrait 3:4 composition. The camera has stepped just OUTSIDE a warm medieval oak cottage's double glass doors onto its stone balcony, a low child's first-person eye level with convincing three-dimensional depth. Small slivers of the same old golden oak door jambs frame the far left and right foreground edges, while the broad middle is usable empty stone terrace floor. A weathered stone balustrade runs across the rear at roughly 55% of image height, beyond it a dark fir forest and layered distant mountains beneath a mysterious indigo moonlit sky. Warm amber indoor light falls from front-left across rough stone slabs, mixing with subtle cool moonlight.\nBeautiful hand-painted digital oil fantasy illustration, detailed real carved stone and oak, rich dark blue and antique gold palette, consistent cozy old-world luxury, no cartoon, no vector, no pastel. Floor foreground from 55% down to bottom is CLEAR OPEN SPACE for separately rendered egg bowls and dragons. Sky occupies top third and gives clear room for flight animation into the distance. Keep perspective coherent with a 3/4 view down to the terrace floor; wide enough for one young adult dragon, not a tiny window ledge.\nDo NOT draw any dragons, eggs, bowls, fire, pets, furniture, food, people, hands, flowers, writing, signs, UI, ornaments or extra architectural obstacles. This is a registered empty scene plate, subjects will be independently composited so unowned items never appear.",
+      "sourcePNG": "exec-2cb9f9dd-1c07-4294-930c-7de5d8178920.png"
+    }
+  ],
+  "assetGeometry": [
+    {
+      "asset": "assets/shop/dragon-ember-atlas-v1.webp",
+      "size": [
+        887,
+        1774
+      ],
+      "bytes": 1106800,
+      "sha256": "1328abff025df8a805af19343d088b3ab939148913e93fc77595ea39f4925254",
+      "grid": [
+        2,
+        4
+      ],
+      "cells": [
+        {
+          "index": 0,
+          "cell": [
+            0,
+            0
+          ],
+          "bbox": [
+            93,
+            125,
+            355,
+            364
+          ],
+          "absoluteBBox": [
+            93,
+            125,
+            355,
+            364
+          ],
+          "hitsEdge": false
+        },
+        {
+          "index": 1,
+          "cell": [
+            1,
+            0
+          ],
+          "bbox": [
+            42,
+            142,
+            380,
+            353
+          ],
+          "absoluteBBox": [
+            486,
+            142,
+            824,
+            353
+          ],
+          "hitsEdge": false
+        },
+        {
+          "index": 2,
+          "cell": [
+            0,
+            1
+          ],
+          "bbox": [
+            27,
+            55,
+            415,
+            371
+          ],
+          "absoluteBBox": [
+            27,
+            499,
+            415,
+            815
+          ],
+          "hitsEdge": false
+        },
+        {
+          "index": 3,
+          "cell": [
+            1,
+            1
+          ],
+          "bbox": [
+            31,
+            29,
+            399,
+            390
+          ],
+          "absoluteBBox": [
+            475,
+            473,
+            843,
+            834
+          ],
+          "hitsEdge": false
+        },
+        {
+          "index": 4,
+          "cell": [
+            0,
+            2
+          ],
+          "bbox": [
+            46,
+            14,
+            401,
+            396
+          ],
+          "absoluteBBox": [
+            46,
+            901,
+            401,
+            1283
+          ],
+          "hitsEdge": false
+        },
+        {
+          "index": 5,
+          "cell": [
+            1,
+            2
+          ],
+          "bbox": [
+            21,
+            16,
+            428,
+            402
+          ],
+          "absoluteBBox": [
+            465,
+            903,
+            872,
+            1289
+          ],
+          "hitsEdge": false
+        },
+        {
+          "index": 6,
+          "cell": [
+            0,
+            3
+          ],
+          "bbox": [
+            16,
+            75,
+            421,
+            394
+          ],
+          "absoluteBBox": [
+            16,
+            1405,
+            421,
+            1724
+          ],
+          "hitsEdge": false
+        },
+        {
+          "index": 7,
+          "cell": [
+            1,
+            3
+          ],
+          "bbox": [
+            19,
+            53,
+            433,
+            399
+          ],
+          "absoluteBBox": [
+            463,
+            1383,
+            877,
+            1729
+          ],
+          "hitsEdge": false
+        }
+      ]
+    },
+    {
+      "asset": "assets/shop/dragon-moon-atlas-v1.webp",
+      "size": [
+        887,
+        1774
+      ],
+      "bytes": 1116896,
+      "sha256": "103713f880e954ec6c7c5fd7b1d6ad64964df1aac4119e0a03d1c2da51a79008",
+      "grid": [
+        2,
+        4
+      ],
+      "cells": [
+        {
+          "index": 0,
+          "cell": [
+            0,
+            0
+          ],
+          "bbox": [
+            62,
+            80,
+            373,
+            373
+          ],
+          "absoluteBBox": [
+            62,
+            80,
+            373,
+            373
+          ],
+          "hitsEdge": false
+        },
+        {
+          "index": 1,
+          "cell": [
+            1,
+            0
+          ],
+          "bbox": [
+            27,
+            131,
+            401,
+            364
+          ],
+          "absoluteBBox": [
+            471,
+            131,
+            845,
+            364
+          ],
+          "hitsEdge": false
+        },
+        {
+          "index": 2,
+          "cell": [
+            0,
+            1
+          ],
+          "bbox": [
+            23,
+            68,
+            407,
+            370
+          ],
+          "absoluteBBox": [
+            23,
+            512,
+            407,
+            814
+          ],
+          "hitsEdge": false
+        },
+        {
+          "index": 3,
+          "cell": [
+            1,
+            1
+          ],
+          "bbox": [
+            29,
+            43,
+            408,
+            393
+          ],
+          "absoluteBBox": [
+            473,
+            487,
+            852,
+            837
+          ],
+          "hitsEdge": false
+        },
+        {
+          "index": 4,
+          "cell": [
+            0,
+            2
+          ],
+          "bbox": [
+            27,
+            15,
+            380,
+            413
+          ],
+          "absoluteBBox": [
+            27,
+            902,
+            380,
+            1300
+          ],
+          "hitsEdge": false
+        },
+        {
+          "index": 5,
+          "cell": [
+            1,
+            2
+          ],
+          "bbox": [
+            20,
+            16,
+            421,
+            410
+          ],
+          "absoluteBBox": [
+            464,
+            903,
+            865,
+            1297
+          ],
+          "hitsEdge": false
+        },
+        {
+          "index": 6,
+          "cell": [
+            0,
+            3
+          ],
+          "bbox": [
+            25,
+            108,
+            419,
+            417
+          ],
+          "absoluteBBox": [
+            25,
+            1438,
+            419,
+            1747
+          ],
+          "hitsEdge": false
+        },
+        {
+          "index": 7,
+          "cell": [
+            1,
+            3
+          ],
+          "bbox": [
+            22,
+            47,
+            415,
+            414
+          ],
+          "absoluteBBox": [
+            466,
+            1377,
+            859,
+            1744
+          ],
+          "hitsEdge": false
+        }
+      ]
+    },
+    {
+      "asset": "assets/shop/dragon-moss-atlas-v1.webp",
+      "size": [
+        887,
+        1774
+      ],
+      "bytes": 1112696,
+      "sha256": "409efefcfde31b966fb1be474bf5ce9885315a2dd0ee4ac20b1782e4d3d876cf",
+      "grid": [
+        2,
+        4
+      ],
+      "cells": [
+        {
+          "index": 0,
+          "cell": [
+            0,
+            0
+          ],
+          "bbox": [
+            98,
+            98,
+            355,
+            355
+          ],
+          "absoluteBBox": [
+            98,
+            98,
+            355,
+            355
+          ],
+          "hitsEdge": false
+        },
+        {
+          "index": 1,
+          "cell": [
+            1,
+            0
+          ],
+          "bbox": [
+            51,
+            140,
+            390,
+            353
+          ],
+          "absoluteBBox": [
+            495,
+            140,
+            834,
+            353
+          ],
+          "hitsEdge": false
+        },
+        {
+          "index": 2,
+          "cell": [
+            0,
+            1
+          ],
+          "bbox": [
+            25,
+            58,
+            402,
+            370
+          ],
+          "absoluteBBox": [
+            25,
+            502,
+            402,
+            814
+          ],
+          "hitsEdge": false
+        },
+        {
+          "index": 3,
+          "cell": [
+            1,
+            1
+          ],
+          "bbox": [
+            33,
+            15,
+            404,
+            378
+          ],
+          "absoluteBBox": [
+            477,
+            459,
+            848,
+            822
+          ],
+          "hitsEdge": false
+        },
+        {
+          "index": 4,
+          "cell": [
+            0,
+            2
+          ],
+          "bbox": [
+            41,
+            12,
+            389,
+            410
+          ],
+          "absoluteBBox": [
+            41,
+            899,
+            389,
+            1297
+          ],
+          "hitsEdge": false
+        },
+        {
+          "index": 5,
+          "cell": [
+            1,
+            2
+          ],
+          "bbox": [
+            18,
+            11,
+            422,
+            419
+          ],
+          "absoluteBBox": [
+            462,
+            898,
+            866,
+            1306
+          ],
+          "hitsEdge": false
+        },
+        {
+          "index": 6,
+          "cell": [
+            0,
+            3
+          ],
+          "bbox": [
+            27,
+            55,
+            408,
+            403
+          ],
+          "absoluteBBox": [
+            27,
+            1385,
+            408,
+            1733
+          ],
+          "hitsEdge": false
+        },
+        {
+          "index": 7,
+          "cell": [
+            1,
+            3
+          ],
+          "bbox": [
+            26,
+            37,
+            423,
+            411
+          ],
+          "absoluteBBox": [
+            470,
+            1367,
+            867,
+            1741
+          ],
+          "hitsEdge": false
+        }
+      ]
+    },
+    {
+      "asset": "assets/shop/dragon-supplies-atlas-v1.webp",
+      "size": [
+        887,
+        1774
+      ],
+      "bytes": 1353212,
+      "sha256": "1b610f641d2dda4d771ec640f78c9ebac393620db0f3887eecc638b2fdc8b178",
+      "grid": [
+        2,
+        4
+      ],
+      "cells": [
+        {
+          "index": 0,
+          "cell": [
+            0,
+            0
+          ],
+          "bbox": [
+            41,
+            48,
+            403,
+            420
+          ],
+          "absoluteBBox": [
+            41,
+            48,
+            403,
+            420
+          ],
+          "hitsEdge": false
+        },
+        {
+          "index": 1,
+          "cell": [
+            1,
+            0
+          ],
+          "bbox": [
+            119,
+            23,
+            323,
+            431
+          ],
+          "absoluteBBox": [
+            563,
+            23,
+            767,
+            431
+          ],
+          "hitsEdge": false
+        },
+        {
+          "index": 2,
+          "cell": [
+            0,
+            1
+          ],
+          "bbox": [
+            43,
+            26,
+            404,
+            403
+          ],
+          "absoluteBBox": [
+            43,
+            470,
+            404,
+            847
+          ],
+          "hitsEdge": false
+        },
+        {
+          "index": 3,
+          "cell": [
+            1,
+            1
+          ],
+          "bbox": [
+            50,
+            18,
+            405,
+            421
+          ],
+          "absoluteBBox": [
+            494,
+            462,
+            849,
+            865
+          ],
+          "hitsEdge": false
+        },
+        {
+          "index": 4,
+          "cell": [
+            0,
+            2
+          ],
+          "bbox": [
+            25,
+            19,
+            423,
+            405
+          ],
+          "absoluteBBox": [
+            25,
+            906,
+            423,
+            1292
+          ],
+          "hitsEdge": false
+        },
+        {
+          "index": 5,
+          "cell": [
+            1,
+            2
+          ],
+          "bbox": [
+            27,
+            39,
+            416,
+            396
+          ],
+          "absoluteBBox": [
+            471,
+            926,
+            860,
+            1283
+          ],
+          "hitsEdge": false
+        },
+        {
+          "index": 6,
+          "cell": [
+            0,
+            3
+          ],
+          "bbox": [
+            44,
+            10,
+            406,
+            423
+          ],
+          "absoluteBBox": [
+            44,
+            1340,
+            406,
+            1753
+          ],
+          "hitsEdge": false
+        },
+        {
+          "index": 7,
+          "cell": [
+            1,
+            3
+          ],
+          "bbox": [
+            15,
+            45,
+            408,
+            380
+          ],
+          "absoluteBBox": [
+            459,
+            1375,
+            852,
+            1710
+          ],
+          "hitsEdge": false
+        }
+      ]
+    },
+    {
+      "asset": "assets/shop/dragon-hatching-atlas-v1.webp",
+      "size": [
+        1254,
+        1254
+      ],
+      "bytes": 1496206,
+      "sha256": "4c33a95fc53d05e7d633f86375125a2fdd3c4b4bb7d3a0a7b0e0446e7942f43e",
+      "grid": [
+        3,
+        3
+      ],
+      "cells": [
+        {
+          "index": 0,
+          "cell": [
+            0,
+            0
+          ],
+          "bbox": [
+            31,
+            27,
+            400,
+            394
+          ],
+          "absoluteBBox": [
+            31,
+            27,
+            400,
+            394
+          ],
+          "hitsEdge": false
+        },
+        {
+          "index": 1,
+          "cell": [
+            1,
+            0
+          ],
+          "bbox": [
+            24,
+            26,
+            393,
+            394
+          ],
+          "absoluteBBox": [
+            442,
+            26,
+            811,
+            394
+          ],
+          "hitsEdge": false
+        },
+        {
+          "index": 2,
+          "cell": [
+            2,
+            0
+          ],
+          "bbox": [
+            19,
+            27,
+            388,
+            394
+          ],
+          "absoluteBBox": [
+            855,
+            27,
+            1224,
+            394
+          ],
+          "hitsEdge": false
+        },
+        {
+          "index": 3,
+          "cell": [
+            0,
+            1
+          ],
+          "bbox": [
+            31,
+            22,
+            400,
+            390
+          ],
+          "absoluteBBox": [
+            31,
+            440,
+            400,
+            808
+          ],
+          "hitsEdge": false
+        },
+        {
+          "index": 4,
+          "cell": [
+            1,
+            1
+          ],
+          "bbox": [
+            25,
+            22,
+            393,
+            390
+          ],
+          "absoluteBBox": [
+            443,
+            440,
+            811,
+            808
+          ],
+          "hitsEdge": false
+        },
+        {
+          "index": 5,
+          "cell": [
+            2,
+            1
+          ],
+          "bbox": [
+            19,
+            22,
+            388,
+            390
+          ],
+          "absoluteBBox": [
+            855,
+            440,
+            1224,
+            808
+          ],
+          "hitsEdge": false
+        },
+        {
+          "index": 6,
+          "cell": [
+            0,
+            2
+          ],
+          "bbox": [
+            31,
+            148,
+            400,
+            386
+          ],
+          "absoluteBBox": [
+            31,
+            984,
+            400,
+            1222
+          ],
+          "hitsEdge": false
+        },
+        {
+          "index": 7,
+          "cell": [
+            1,
+            2
+          ],
+          "bbox": [
+            25,
+            148,
+            394,
+            386
+          ],
+          "absoluteBBox": [
+            443,
+            984,
+            812,
+            1222
+          ],
+          "hitsEdge": false
+        },
+        {
+          "index": 8,
+          "cell": [
+            2,
+            2
+          ],
+          "bbox": [
+            18,
+            149,
+            388,
+            386
+          ],
+          "absoluteBBox": [
+            854,
+            985,
+            1224,
+            1222
+          ],
+          "hitsEdge": false
+        }
+      ]
+    },
+    {
+      "asset": "assets/shop/dragon-release-props-v1.webp",
+      "size": [
+        1254,
+        1254
+      ],
+      "bytes": 958280,
+      "sha256": "46ea4f13201ce5bf7dd3e917b807d9d436795006e77738f0a9c4a7f0db6fec26",
+      "grid": [
+        2,
+        2
+      ],
+      "cells": [
+        {
+          "index": 0,
+          "cell": [
+            0,
+            0
+          ],
+          "bbox": [
+            54,
+            113,
+            551,
+            599
+          ],
+          "absoluteBBox": [
+            54,
+            113,
+            551,
+            599
+          ],
+          "hitsEdge": false
+        },
+        {
+          "index": 1,
+          "cell": [
+            1,
+            0
+          ],
+          "bbox": [
+            93,
+            67,
+            519,
+            575
+          ],
+          "absoluteBBox": [
+            720,
+            67,
+            1146,
+            575
+          ],
+          "hitsEdge": false
+        },
+        {
+          "index": 2,
+          "cell": [
+            0,
+            1
+          ],
+          "bbox": [
+            95,
+            60,
+            521,
+            576
+          ],
+          "absoluteBBox": [
+            95,
+            687,
+            521,
+            1203
+          ],
+          "hitsEdge": false
+        },
+        {
+          "index": 3,
+          "cell": [
+            1,
+            1
+          ],
+          "bbox": [
+            91,
+            60,
+            519,
+            576
+          ],
+          "absoluteBBox": [
+            718,
+            687,
+            1146,
+            1203
+          ],
+          "hitsEdge": false
+        }
+      ]
+    },
+    {
+      "asset": "assets/shop/dragon-balcony-v1.webp",
+      "size": [
+        1086,
+        1448
+      ],
+      "bytes": 2001250,
+      "sha256": "5b0b3011d6949c591dad1ad559f15f751e30c6851c9307b1e7efc883e114058b",
+      "grid": null,
+      "cells": []
+    }
+  ]
+}

@@ -1,16 +1,16 @@
 {
-  "version": "2027.01.02.4",
+  "version": "2027.01.02.5",
   "mode": "OpenAI ImageGen built-in",
   "runtimeArchitecture": "Empty architectural base plus independently owned transparent sprites; atomic core readiness, complete V3 fallback.",
   "zones": {
-    "writing": "Left side wall; diagonal desk, facing chair and free floor lamp derived from desk ownership.",
+    "writing": "Left side wall; diagonal desk and facing chair, with a separately purchased brass floor lamp (60 ancient silver coins). Lamp ownership and placement are independent of the desk.",
     "storage": "Rear left bookcase and adjacent treasure chest.",
     "bed": "Right wall bed, low cabinet directly at its foot.",
     "sitting": "Right-front rug with moon table and armchair.",
     "pet": "Right wall wicker basket derived from cat ownership, stable food bowl to left front.",
     "route": "Unobstructed wood floor through the central room to the double glass doors."
   },
-  "economyChanged": false,
+  "economyChanged": true,
   "savedPositionsAutomaticallyRewritten": false,
   "images": [
     {
@@ -369,5 +369,18 @@
       "name": "Room & Board — How to Choose a Rug Size",
       "url": "https://www.roomandboard.com/design/inspiration/rugs/how-to-choose-a-rug-size"
     }
-  ]
+  ],
+  "artworkVersion": "2027.01.02.4",
+  "catalogUpdate": {
+    "id": "brass-floor-lamp",
+    "price": 60,
+    "currency": "ancient silver coin",
+    "totalItems": 25,
+    "original24Unchanged": true,
+    "autoGrant": false,
+    "retrospectiveCharge": false,
+    "includedWithDesk": false,
+    "artworkReused": true,
+    "catBasketStillIncludedWithCat": true
+  }
 }

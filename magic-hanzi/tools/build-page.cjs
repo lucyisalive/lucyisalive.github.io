@@ -19,14 +19,14 @@ const SCRIPT_FILES = [
   'giant-kitchen.js', 'bridge-train.js', 'tomb-mermaid.js',
   'dune-sand.js', 'dune-story.js', 'library-story.js', 'ice-armor-story.js',
   'bean-train-story.js', 'rose-bagua-story.js', 'goose-story.js', 'clockbird-story.js', 'elves-story.js', 'wild-garden-story.js', 'tomb-pirate-story.js', 'seed-planet-story.js', 'enchantment-room-story.js', 'castle-secrets-story.js', 'sky-summons-story.js',
-  'magic-shop-catalog.js', 'magic-household.js', 'magic-shop-ledger.js', 'cottage-care-effects-v2.js', 'magic-shop.js', 'scene-art-loader.js', 'herbalist-room.js',
+  'magic-shop-catalog.js', 'magic-household.js', 'magic-dragon-policy.js', 'magic-shop-ledger.js', 'cottage-care-effects-v2.js', 'magic-dragon-room.js', 'magic-shop.js', 'scene-art-loader.js', 'herbalist-room.js',
 ];
 // Keep the original singular export for callers that only need feedback CSS.
 const CSS_FILE = 'game-feedback.css';
 const CSS_FILES = [CSS_FILE, 'mountain-journey.css', 'herbalist-room.css', 'observatory.css',
   'giant-kitchen.css', 'bridge-train.css', 'tomb-mermaid.css',
   'dune-story.css', 'library-story.css', 'ice-armor-story.css',
-  'bean-train-story.css', 'rose-bagua-story.css', 'goose-story.css', 'clockbird-story.css', 'elves-story.css', 'wild-garden-story.css', 'tomb-pirate-story.css', 'seed-planet-story.css', 'enchantment-room-story.css', 'castle-secrets-story.css', 'sky-summons-story.css', 'magic-shop.css', 'cottage-care-effects-v2.css'];
+  'bean-train-story.css', 'rose-bagua-story.css', 'goose-story.css', 'clockbird-story.css', 'elves-story.css', 'wild-garden-story.css', 'tomb-pirate-story.css', 'seed-planet-story.css', 'enchantment-room-story.css', 'castle-secrets-story.css', 'sky-summons-story.css', 'magic-shop.css', 'cottage-care-effects-v2.css', 'magic-dragon-room.css'];
 const GLYPH_FILES = ['hanzi-data.js', 'curriculum-hanzi-data.js'];
 const NOTICE = '<!-- 由 tools/build-page.cjs 生成。游戏逻辑请改 game-source.html；模块请改各 JS/CSS 原文件，再重新构建。 -->';
 const SCRIPT_TAG = /<script\b((?:"[^"]*"|'[^']*'|[^'">])*)>([\s\S]*?)<\/script\s*>/gi;
