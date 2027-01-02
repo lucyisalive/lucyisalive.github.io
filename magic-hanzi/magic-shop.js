@@ -175,8 +175,8 @@
     }
 
     const motionArtUrl = artUrl('assets/shop/special-motion-atlas.webp');
-    let householdArt = '', householdExtraArt = '', householdSpriteArt = '', householdArtStarted = false;
-    const householdProbes = [], householdArtGeneration = [0, 0, 0], householdArtTimers = [null, null, null];
+    let householdArt = '', householdExtraArt = '', householdSpriteArt = '', householdWerewolfArt = '', householdArtStarted = false;
+    const householdProbes = [], householdArtGeneration = [0, 0, 0, 0], householdArtTimers = [null, null, null, null];
 
     cottage.classList.add('magic-shop-enabled');
     cottage.dataset.shopReady = 'false';
@@ -190,8 +190,9 @@
         householdArt = artUrl('assets/shop/household-care-atlas-v1.webp');
         householdExtraArt = artUrl('assets/shop/household-tools-atlas-v1.webp');
         householdSpriteArt = artUrl('assets/story/enchant-actors-atlas-v1.webp');
+        householdWerewolfArt = artUrl('assets/shop/household-werewolf-v1.webp');
       }
-      [[householdArt, 'household-care-ready', '--hh-care-art'], [householdExtraArt, 'household-extra-ready', '--hh-extra-art'], [householdSpriteArt, 'household-sprite-ready', '--hh-sprite-art']].forEach(([original, name, variable], index) => {
+      [[householdArt, 'household-care-ready', '--hh-care-art'], [householdExtraArt, 'household-extra-ready', '--hh-extra-art'], [householdSpriteArt, 'household-sprite-ready', '--hh-sprite-art'], [householdWerewolfArt, 'household-werewolf-ready', '--hh-werewolf-art']].forEach(([original, name, variable], index) => {
         if (retryOnly && !householdArtFailed.has(index)) return;
         clearTimeout(householdArtTimers[index]);
         const token = ++householdArtGeneration[index], image = doc.createElement('img');

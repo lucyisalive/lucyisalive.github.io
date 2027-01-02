@@ -1,0 +1,19 @@
+{
+  "title": "小屋兽化狼人透明素材",
+  "createdAt": "2027-01-01",
+  "version": "2027.01.01.6",
+  "status": "user-approved-middle-design",
+  "tool": "built-in image_gen",
+  "transparentBackground": true,
+  "reference": "原创狼人三方向对照图中间款，家长于本轮确认采用",
+  "referenceSource": "狼人造型对照_提案.png（本机归档，非运行时资源）",
+  "asset": "assets/shop/household-werewolf-v1.webp",
+  "size": [
+    1122,
+    1402
+  ],
+  "pngSHA256": "90dd7a77f5942842dbb8319c3dcc47c87f0dda9b5aa4bd9490ab7be382d143d0",
+  "webpSHA256": "2cb3745a5df11749b481819095c3e67c8409e0fe8995044d3ca2bb92a8c9b5eb",
+  "conversion": "PNG转无损WebP，保留原尺寸/全部RGBA像素/透明通道；黑白合成逐像素相同；未做脚本绘制/抠图/裁切",
+  "prompt": "Create ONE production-ready transparent PNG GAME SPRITE of the EXACT ORIGINAL WEREWOLF in the MIDDLE COLUMN (② 兽化狼人) of the reference design sheet. The reference sheet is a style and character identity reference only. The user has selected the middle character. NOT the left man-face version, NOT the right thin creature. Maintain the middle original character: charcoal and silver shaggy fur mane, recognizable wolf head, pointed ears, subtle amber eyes, clear broad human-like shoulders, articulated long arms with elbows, large grasping FIVE-FINGERED claw HANDS, scraps of tattered dark burgundy waistcoat. Painterly dark fairy-tale realism, beautifully detailed long fur with cool moonlit rim and a touch of warm orange bounce from the room. No gore, blood, wounds or bare skin.\n\nOnly ONE character, isolated on fully TRANSPARENT alpha background. Upper body portrait composition suitable for placing BEHIND an arched cottage window. Include ears/head, both wide shoulders, torso to waist, both forearms and hands. Camera is eye-level, the creature is outside, hunched cautiously toward viewer with head tilted a little. Head clearly framed above shoulders, face largely toward us with slight three-quarter turn, no howling, mouth closed or only slight fangs. One arm extends down and forward: its large claw hand is near the lower-middle foreground, palm down and fingers bent as though resting over an INVISIBLE horizontal window sill. Other arm bends at elbow on the side, with its hand against chest/side and all finger silhouettes clear. Hands must look like transformed human hands with opposable thumb, knuckles, five digits, dark keratin claws, NOT animal paws. Broad shoulders and arm silhouette must read as a human-wolf hybrid even at small sizes. Arms attach anatomically to shoulders, no extra limbs. The lower torso may fade naturally into a ragged fur edge at the bottom. Leave 6% clear transparent margin around the ears, hands and sides. Fill canvas efficiently, approximately 4:5 or square composition. This is a clean cut-out for compositing. Absolutely NO window, NO sill, NO wall, NO forest, NO moon, NO ground, NO shadow rectangle, NO glow haze outside body, NO text or sheet frame, NO copies or insets. Preserve fine fur strands with true alpha transparency. Flat unobstructed ONE sprite."
+}

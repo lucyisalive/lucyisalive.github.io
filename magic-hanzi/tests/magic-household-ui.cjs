@@ -4,7 +4,8 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),fsp=require('node:fs/promises'),path=require('node:path'),os=require('node:os'),http=require('node:http'),{spawn}=require('node:child_process');
 const ROOT=path.resolve(__dirname,'..'),chrome=[process.env.CHROME_BIN,'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(file=>file&&fs.existsSync(file));
 const SPRITE_ATLAS='/assets/story/enchant-actors-atlas-v1.webp';
-const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));let checks=0,artFail=true,holdArt=false,requests=[],heldArt=[];
+const WEREWOLF_ART='/assets/shop/household-werewolf-v1.webp';
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));let checks=0,artFail=true,failOnlyPath=null,holdArt=false,holdArtPath=SPRITE_ATLAS,requests=[],heldArt=[];
 const fixture='<!doctype html><html><head><script>if(location.search.includes("art-hung")){const originalSetTimeout=window.setTimeout;window.setTimeout=(fn,ms,...args)=>originalSetTimeout(fn,ms===8000?120:ms,...args)}</script><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/magic-shop.css"><style>*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;touch-action:none;background:#171e1b}dialog{margin:auto}</style></head><body><dialog class="herb-cottage"><button id="herbCottageExit">继续探险</button></dialog>'+['magic-household','magic-shop-catalog','magic-shop-ledger','magic-shop'].map(name=>'<script src="/'+name+'.js"></script>').join('')+`<script>
 window.testNow=Date.parse('2027-01-01T08:00:00Z');window.soundCalls=[];window.HanziGameFeedback={unlock(){},playStoryCue(kind){soundCalls.push(kind)},stopStoryAudio(){}};
 document.addEventListener('touchmove',event=>event.preventDefault(),{passive:false});
@@ -22,9 +23,9 @@ function check(value,label){assert.ok(value,label);checks++;}
   const url=new URL(req.url,'http://localhost'),pathname=decodeURIComponent(url.pathname);requests.push(pathname);
   res.setHeader('Cache-Control','no-store');
   if(pathname==='/'){res.setHeader('Content-Type','text/html;charset=utf-8');res.end(fixture);return;}
-  if((pathname.includes('household-')||pathname===SPRITE_ATLAS)&&pathname.endsWith('.webp')&&artFail&&!url.searchParams.has('household_art_retry')){res.writeHead(503);res.end('deliberate artwork outage');return;}
+  if((pathname.includes('household-')||pathname===SPRITE_ATLAS)&&pathname.endsWith('.webp')&&artFail&&(!failOnlyPath||pathname===failOnlyPath)&&!url.searchParams.has('household_art_retry')){res.writeHead(503);res.end('deliberate artwork outage');return;}
   const file=path.resolve(ROOT,'.'+pathname);if(!file.startsWith(ROOT+path.sep)){res.writeHead(403);res.end();return;}
-  try{const data=await fsp.readFile(file);if(holdArt&&pathname===SPRITE_ATLAS&&!url.searchParams.has('household_art_retry')){heldArt.push(()=>{if(!res.destroyed){res.setHeader('Content-Type','image/webp');res.end(data)}});return;}res.setHeader('Content-Type',({'.js':'text/javascript','.css':'text/css','.webp':'image/webp','.svg':'image/svg+xml'})[path.extname(file)]||'application/octet-stream');res.end(data);}catch(_){res.writeHead(404);res.end();}
+  try{const data=await fsp.readFile(file);if(holdArt&&pathname===holdArtPath&&!url.searchParams.has('household_art_retry')){heldArt.push(()=>{if(!res.destroyed){res.setHeader('Content-Type','image/webp');res.end(data)}});return;}res.setHeader('Content-Type',({'.js':'text/javascript','.css':'text/css','.webp':'image/webp','.svg':'image/svg+xml'})[path.extname(file)]||'application/octet-stream');res.end(data);}catch(_){res.writeHead(404);res.end();}
  });
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const browser=spawn(chrome,['--headless=new','--no-sandbox','--disable-background-networking','--no-first-run','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{stdio:'ignore'});let socket;
@@ -44,9 +45,10 @@ function check(value,label){assert.ok(value,label);checks++;}
   await send('Page.navigate',{url:'http://127.0.0.1:'+server.address().port});await until(()=>evaluate('window.fixtureReady?Promise.resolve(fixtureReady).then(()=>document.querySelector("dialog").dataset.shopReady==="true"):false'),'fixture');
   check(!requests.some(name=>name.includes('household-')&&name.endsWith('.webp')),'Care artwork is not requested on writing-page startup');
   check(!requests.includes(SPRITE_ATLAS),'Reused story sprite atlas stays off the writing-page startup path');
+  check(!requests.includes(WEREWOLF_ART),'Separate werewolf artwork stays off the writing-page startup path');
   await evaluate('shop.openRoom()');await until(()=>evaluate('!document.querySelector("#magicHouseholdRoomArtAlert").hidden'),'explicit artwork failure');
   check(await evaluate('fixtureLedger.snapshot().household.event===null&&fixtureLedger.snapshot().household.dust===null'),'New installation has no surprise bill');
-  await tap('#magicHouseholdRoomArtRetry');await until(()=>evaluate('cottage.classList.contains("household-care-ready")&&cottage.classList.contains("household-extra-ready")&&cottage.classList.contains("household-sprite-ready")'),'all three artwork probes retry successfully');
+  await tap('#magicHouseholdRoomArtRetry');await until(()=>evaluate('cottage.classList.contains("household-care-ready")&&cottage.classList.contains("household-extra-ready")&&cottage.classList.contains("household-sprite-ready")&&cottage.classList.contains("household-werewolf-ready")'),'all four artwork probes retry successfully');
   check(await evaluate('document.querySelector("#magicHouseholdRoomArtAlert").hidden'),'Successful artwork retry removes failure status');artFail=false;
   await tap('#magicHouseholdEntry');check(await evaluate('document.querySelectorAll(".hh-supply-card").length===9'),'Separate shelf has all approved nine supplies');
   check(await evaluate('(()=>{const s=getComputedStyle(document.querySelector("[data-supply-id=goblin-charm] .hh-supply-art"));return s.backgroundImage.includes("enchant-actors-atlas-v1.webp")&&s.backgroundSize==="200% 200%"&&s.backgroundPosition==="0% 100%"&&Number(s.opacity)===1;})()'),'Cleaning charm shows the exact existing sprite in the lower-left actor cell');
@@ -82,10 +84,18 @@ function check(value,label){assert.ok(value,label);checks++;}
   await buy('calming-perfume');await use('calming-perfume',await evaluate('fixtureLedger.snapshot().household.event.id'));
   check(await evaluate('document.querySelector("#magicRoomHousehold").classList.contains("hh-animation-temper")&&getComputedStyle(document.querySelector(".hh-roof")).animationName==="hh-architecture-settles"'),'Perfume visibly reassembles original painted architecture');
   check(await evaluate('JSON.stringify(fixtureLedger.snapshot().roomPositions)')===originalPositions,'House tantrum never changes furniture positions');
-  await evaluate('day("2027-01-22")');await buy('wolf-ward');await use('wolf-ward','door');await use('wolf-ward','window');
+  await evaluate('(async()=>{await day("2027-01-22");shop.openRoom();})()');
+  check(await evaluate('(()=>{const wolf=document.querySelector(".hh-wolf"),s=getComputedStyle(wolf),clip=getComputedStyle(wolf.parentElement);return s.backgroundImage.includes("household-werewolf-v1.webp")&&!s.backgroundImage.includes("care-atlas")&&s.backgroundSize==="contain"&&Number(s.opacity)>0&&s.animationName==="hh-wolf-watch"&&clip.overflow==="hidden"&&clip.clipPath.startsWith("polygon(");})()'),'Warning shows the separate upright werewolf, contained without stretching behind the arched window mask');
+  for(const [width,height] of [[820,1180],[1180,820]]){
+   await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});await pause(100);
+   check(await evaluate('(()=>{const w=document.querySelector(".hh-wolf-window").getBoundingClientRect(),button=document.querySelector("[data-ward-place=window]"),b=button.getBoundingClientRect();return !button.hidden&&b.top>=w.bottom&&b.width>=44&&b.height>=44;})()'),'Window ward remains below the visitor without covering its claw, with a full touch target at '+width+'×'+height);
+  }
+  await send('Emulation.setDeviceMetricsOverride',{width:820,height:1180,deviceScaleFactor:1,mobile:true});
+  await buy('wolf-ward');await use('wolf-ward','door');await use('wolf-ward','window');
   check(await evaluate('fixtureLedger.snapshot().household.stock["wolf-ward"]===1&&fixtureLedger.snapshot().household.event.ward.door&&fixtureLedger.snapshot().household.event.ward.window'),'Two portals reserve a single whole-house set');
   await evaluate('practice("wolf-warning-day");day("2027-01-23");practice("wolf-arrival-day");shop.openRoom()');
   await until(()=>evaluate('document.querySelector("#magicRoomHousehold").classList.contains("hh-animation-wolf-blocked")'),'visible protected wolf arrival');
+  check(await evaluate('getComputedStyle(document.querySelector(".hh-wolf")).animationName==="hh-wolf-retreat"'),'Saved defense visibly retreats the new werewolf through the same window');
   check(await evaluate('fixtureLedger.snapshot().household.stock["wolf-ward"]===0&&fixtureLedger.snapshot().household.event===null'),'A defended visit consumes exactly one set with no repair charge');
   // Earn actual care days in the synthetic ledger; never label a fixture as a
   // child response. New levels must change real visual behavior, not only text.
@@ -116,6 +126,28 @@ function check(value,label){assert.ok(value,label);checks++;}
   await tap('#magicHouseholdArtRetry');await until(()=>evaluate('cottage.classList.contains("household-care-ready")&&cottage.classList.contains("household-extra-ready")&&cottage.classList.contains("household-sprite-ready")'),'hung-image fresh attempt');
   holdArt=false;heldArt.splice(0).forEach(release=>release());await pause(200);
   check(await evaluate('document.querySelector("#magicHouseholdRoomArtAlert").hidden&&cottage.classList.contains("household-sprite-ready")'),'Late old sprite requests cannot undo successful fresh art');
+  // Only the fourth artwork fails: ready supplies and sprites must not reveal
+  // a natural wolf or falsely make the new visitor ready.
+  artFail=true;failOnlyPath=WEREWOLF_ART;
+  await send('Page.navigate',{url:'http://127.0.0.1:'+server.address().port+'/?werewolf-failed'});
+  await until(()=>evaluate('location.search==="?werewolf-failed"&&window.fixtureReady?Promise.resolve(fixtureReady).then(()=>document.querySelector("dialog").dataset.shopReady==="true"):false'),'werewolf-only failure fixture');
+  await evaluate('shop.openRoom()');
+  await until(()=>evaluate('cottage.classList.contains("household-care-ready")&&cottage.classList.contains("household-extra-ready")&&cottage.classList.contains("household-sprite-ready")&&!document.querySelector("#magicHouseholdRoomArtAlert").hidden'),'healthy three artworks and independent fourth failure');
+  await evaluate('document.querySelector("#magicRoomHousehold").dataset.event="wolf";document.querySelector("#magicRoomHousehold").dataset.phase="warning"');
+  check(await evaluate('!cottage.classList.contains("household-werewolf-ready")&&getComputedStyle(document.querySelector(".hh-wolf")).opacity==="0"'),'Ready old supply atlas cannot reveal missing werewolf pixels or its old wolf cell');
+  await tap('#magicHouseholdRoomArtRetry');
+  await until(()=>evaluate('cottage.classList.contains("household-werewolf-ready")&&document.querySelector("#magicHouseholdRoomArtAlert").hidden'),'werewolf-only fresh retry');
+  check(await evaluate('getComputedStyle(document.querySelector(".hh-wolf")).backgroundImage.includes("household_art_retry=")'),'Werewolf retry replaces the actual rendered URL as well as its detached probe');
+  artFail=false;failOnlyPath=null;holdArt=true;holdArtPath=WEREWOLF_ART;
+  await send('Page.navigate',{url:'http://127.0.0.1:'+server.address().port+'/?art-hung&werewolf'});
+  await until(()=>evaluate('location.search==="?art-hung&werewolf"&&window.fixtureReady?Promise.resolve(fixtureReady).then(()=>document.querySelector("dialog").dataset.shopReady==="true"):false'),'hanging werewolf fixture');
+  await evaluate('shop.openRoom()');
+  await until(()=>evaluate('cottage.classList.contains("household-care-ready")&&cottage.classList.contains("household-extra-ready")&&cottage.classList.contains("household-sprite-ready")&&!document.querySelector("#magicHouseholdRoomArtAlert").hidden'),'fourth slow image is independently retryable');
+  check(heldArt.length>0,'Werewolf request remains pending when its slow-load warning appears');
+  const callsBeforeClose=await evaluate('soundCalls.length');await evaluate('cottage.close()');await pause(80);
+  holdArt=false;heldArt.splice(0).forEach(release=>release());
+  await until(()=>evaluate('cottage.classList.contains("household-werewolf-ready")'),'late werewolf successful decode');
+  check(await evaluate('!cottage.open&&!document.querySelector("#magicRoomHousehold").className.includes("hh-animation-")&&soundCalls.length==='+callsBeforeClose),'A werewolf arriving after close cannot reopen the room or replay a visit or sound');
   assert.deepEqual(errors,[],'No browser script errors');console.log('magic-household-ui: '+checks+' real-browser checks passed; lazy art/retry, touch/scroll, atomic purchases/uses, events, exact room preservation, growth visuals and complete local backup.');
  }finally{socket?.close();browser.kill('SIGTERM');await new Promise(resolve=>{if(browser.exitCode!==null||browser.signalCode!==null)return resolve();browser.once('exit',resolve);setTimeout(resolve,2000).unref();});server.closeAllConnections?.();await new Promise(resolve=>server.close(resolve));await fsp.rm(profile,{recursive:true,force:true,maxRetries:8,retryDelay:100});}
 })().catch(error=>{console.error(error);process.exitCode=1;});
