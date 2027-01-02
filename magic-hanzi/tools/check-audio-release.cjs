@@ -12,6 +12,7 @@ const checks = [
   ['tests/cottage-household-audio-v2.cjs'],
   ['tests/cottage-care-effects-v2.cjs'],
   ['tests/cottage-room-layout-v2.cjs', '--browser-required'],
+  ['tests/cottage-room-layout-v4.cjs', '--browser-required'],
   ['tests/eagle-cry.cjs'],
   ['tests/story-audio.cjs'],
   ['tests/feedback-integration.cjs'],

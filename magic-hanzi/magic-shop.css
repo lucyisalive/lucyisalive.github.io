@@ -281,6 +281,37 @@
   .cottage-v2-ready:is(.household-werewolf-ready,.cottage-werewolf-full-ready) [data-event="wolf"][data-phase="warning"] .hh-wolf,
   .cottage-v2-ready:is(.household-werewolf-ready,.cottage-werewolf-full-ready) .hh-animation-wolf-blocked .hh-wolf { animation:none;opacity:.9; }
 }
+/* The complete V4 camera is enabled only after all four core images decode.
+   Failed or partial downloads keep the complete previous room above. */
+.cottage-v4-ready .magic-room-background { background-image:var(--cottage-wall-room-art); }
+.cottage-v4-ready .magic-room-background::after { background:linear-gradient(#17101a05,transparent 65%,#17101a0a); }
+.cottage-v4-ready .magic-room-hint { display:none; }
+.cottage-v4-ready .hh-room-fragment { background-image:var(--cottage-wall-room-art); }
+.cottage-v4-ready .hh-roof { clip-path:polygon(13.1% 11.3%,92.5% 12.2%,92.1% 15.2%,14.9% 15.7%);transform-origin:53% 13.5%; }
+.cottage-v4-ready .hh-left-wall { clip-path:polygon(21.7% 18.8%,24.3% 18.8%,24.1% 48.4%,21.7% 48.5%);transform-origin:23% 34%; }
+.cottage-v4-ready .hh-right-wall { clip-path:polygon(78.5% 19.1%,81.3% 18.9%,81.1% 47.8%,78.5% 47.8%);transform-origin:80% 34%; }
+.cottage-v4-ready .hh-wolf-window { left:47.6%;top:21.2%;width:27.1%;height:25.2%;clip-path:polygon(0 100%,0 23%,5% 15%,15% 8%,30% 2%,49% 0,67% 2%,83% 8%,94% 16%,100% 25%,100% 100%); }
+.cottage-v4-ready .hh-door-wood { display:block;position:absolute;inset:0;z-index:3;background:var(--cottage-wall-room-art) 50% 50%/100% 100% no-repeat; }
+.cottage-v4-ready .hh-door-centre { clip-path:polygon(59.8% 20.5%,63% 20.5%,63% 47.2%,59.8% 47.2%); }
+.cottage-v4-ready .hh-door-crossbar { clip-path:polygon(47.4% 41.7%,75.2% 41.7%,75.2% 42.55%,47.4% 42.55%); }
+.cottage-v4-ready .hh-small-window-shield { display:block;left:1.9%;top:18.9%;width:8.8%;height:20.7%;border-radius:70% 50% 1% 1%;clip-path:polygon(0 100%,0 22%,12% 7%,37% 0,65% 8%,90% 25%,100% 38%,100% 100%); }
+.cottage-v4-ready .hh-ward-seal-window { left:10.5%;top:34%;width:5.2%;rotate:-7deg; }
+.cottage-v4-ready .hh-ward-seal-door { left:59.5%;top:34.7%;width:5.5%;rotate:3deg; }
+.cottage-v4-ready .hh-ward-targets button { left:3.5%;top:43.1%; }
+.cottage-v4-ready .hh-ward-targets [data-ward-place="door"] { left:57%;top:48.3%; }
+.cottage-v4-ready .hh-claw-mark { left:51%;top:32.8%;width:10%;height:9%;rotate:4deg; }
+.cottage-v4-ready .hh-protective-light { inset:20.8% 24.7% 52.7% 47%;border-radius:40% 40% 2% 2%; }
+.magic-room-accessory { position:absolute;left:calc(var(--room-x)*1%);top:calc(var(--room-y)*1%);width:calc(var(--room-w)*1%);height:calc(var(--room-h)*1%);z-index:var(--room-z);transform:translate(-50%,-50%);pointer-events:none; }
+.magic-room-item .magic-room-sprite-art,
+.magic-room-accessory .magic-room-sprite-art { background-image:var(--room-sprite-art);background-size:var(--room-sprite-size);background-position:var(--room-sprite-position);background-repeat:no-repeat; }
+.magic-room-item .magic-room-art-pending { background-image:none;visibility:hidden; }
+.magic-room-accessory-lamp { filter:drop-shadow(1px 2px 1px #26160b55); }
+.magic-room-accessory-cat-bed-front { clip-path:inset(55% 0 0); }
+.cottage-v4-ready .magic-room-item[data-room-support="window"] .magic-room-contact-shadow { display:none; }
+.cottage-v4-ready .magic-room-curtains { z-index:58; }
+.cottage-v4-ready .magic-room-rug .magic-room-contact-shadow { display:none; }
+.cottage-v4-ready .magic-room-runes .magic-effect { inset:0; }
+.cottage-v4-ready .magic-room-sprite-art { filter:drop-shadow(1px 2px 1.2px #25140550); }
 .magic-room-objects { position: absolute; inset: 0; }
 .magic-room-item { position: absolute; left: calc(var(--room-x)*1%); top: calc(var(--room-y)*1%); width: calc(var(--room-w)*1%); height: calc(var(--room-h)*1%); min-height: 0; z-index: var(--room-z, 30); transform: translate(-50%, -50%); padding: 0; border: 0; border-radius: 20%; color: #ffe7ad; background: transparent; pointer-events: none; }
 /* The touch target can be generous without enlarging the painted furniture. */

@@ -26,6 +26,11 @@ const EXPLICIT_ART = [
   'assets/shop/household-tools-atlas-v1.webp', 'assets/shop/household-werewolf-v1.webp',
   'assets/story/enchant-actors-atlas-v1.webp', 'assets/herbalist/cottage.webp',
   'assets/shop/cottage-chair-back-v3.webp',
+  'assets/shop/cottage-wall-room-v4.webp',
+  'assets/shop/cottage-wall-furniture-v4.webp',
+  'assets/shop/cottage-wall-props-v4.webp',
+  'assets/shop/cottage-wall-desk-v4.webp',
+  'assets/shop/cottage-wall-dressed-v4.webp',
   'assets/shop/cottage-room-v2.webp', 'assets/shop/cottage-room-dressed-v2.webp',
   'assets/shop/cottage-care-props-v2.webp', 'assets/shop/cottage-cat-poses-v2.webp',
   'assets/shop/cottage-werewolf-full-v2.webp', 'assets/shop/cottage-household-audio-v2.json'
@@ -148,7 +153,7 @@ function buildPreview(outputDirectory) {
     files.push({ file, source, bytes: bytes.length, sha256: hash(bytes), sourceSHA256: hash(record.bytes), dependencies: record.dependencies.map(name => name === SOURCE_ENTRY ? OUTPUT_ENTRY : name), transformations });
   }
   files.sort((a, b) => a.file.localeCompare(b.file, 'en'));
-  const manifest = { format: 'hanzi-household-effects-offline-directory', version:'2027.01.02.3', createdAt: new Date().toISOString(), entry: OUTPUT_ENTRY, independentPreview: true, persistentWalletIncluded: false, learningAndCloudCodeIncluded: false, dependenciesCopiedByteForByte: true, embeddedCottageAudioFiles:Object.keys(embeddedAudio), totalBytes: files.reduce((sum, file) => sum + file.bytes, 0), files };
+  const manifest = { format: 'hanzi-household-effects-offline-directory', version:'2027.01.02.4', createdAt: new Date().toISOString(), entry: OUTPUT_ENTRY, independentPreview: true, persistentWalletIncluded: false, learningAndCloudCodeIncluded: false, dependenciesCopiedByteForByte: true, embeddedCottageAudioFiles:Object.keys(embeddedAudio), totalBytes: files.reduce((sum, file) => sum + file.bytes, 0), files };
   verifyPackage(destination, manifest);
   fs.writeFileSync(path.join(destination, MANIFEST), JSON.stringify(manifest, null, 2) + '\n');
   fs.writeFileSync(path.join(destination, INSTRUCTIONS), '# 小屋效果离线演示\n\n双击“小屋效果演示.html”，用浏览器打开。请保留整个文件夹，HTML、脚本、样式和图片需要放在一起。\n\n所有画面和声音依赖都已放在文件夹内，断网也可演示。点击“播放完整经过”启用本页声音；演示不读取或保存孩子的余额、学习或云端记录。9项演示等待完整动作结束；可暂停后从当前阶段继续。\n\n“返回孩子的游戏”会打开正式网址，需要联网：\n' + GAME_URL + '\n\n需要转移到另一台电脑时，可在访达（Finder）中右键此文件夹，选择“压缩”，把完整压缩包一起转移。\n\n“演示文件清单.json”记录每个依赖的路径、大小和SHA256校验值；原JS、CSS、美术与音频逐字节复制。离线HTML调整返回导航，并内嵌8份与WAV原件逐字节一致的音效数据，便于直接双击播放。\n');

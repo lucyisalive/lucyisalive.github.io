@@ -1,0 +1,373 @@
+{
+  "version": "2027.01.02.4",
+  "mode": "OpenAI ImageGen built-in",
+  "runtimeArchitecture": "Empty architectural base plus independently owned transparent sprites; atomic core readiness, complete V3 fallback.",
+  "zones": {
+    "writing": "Left side wall; diagonal desk, facing chair and free floor lamp derived from desk ownership.",
+    "storage": "Rear left bookcase and adjacent treasure chest.",
+    "bed": "Right wall bed, low cabinet directly at its foot.",
+    "sitting": "Right-front rug with moon table and armchair.",
+    "pet": "Right wall wicker basket derived from cat ownership, stable food bowl to left front.",
+    "route": "Unobstructed wood floor through the central room to the double glass doors."
+  },
+  "economyChanged": false,
+  "savedPositionsAutomaticallyRewritten": false,
+  "images": [
+    {
+      "key": "wall-plan-v4-concept",
+      "prompt": "Use case: illustration-story / interior design concept. Create a professionally space-planned cozy classical wizard's attic cottage, 3:4 portrait framing, realistic painterly storybook oil illustration matching the attached warm aged timber, gold, deep indigo and plum palette. The attachment is ONLY a style and furniture identity reference; its scattered showroom layout is WRONG and must be redesigned completely. Camera inside the front of a real compact room, gently elevated THREE-QUARTER interior perspective with clearly visible left SIDE WALL, right SIDE WALL, rear wall, corners and wall-floor skirting lines. This must look like a livable carefully designed home, not furniture stickers on a big flat floor. At the rear center, large arched DOUBLE GLASS DOORS with brass handles show a moonlit forest and stone balcony; keep a generous clear central walking route from the viewer to those doors. LEFT SIDE WALL: a substantial carved oak writing desk with star inlay sits flush along the wall under an arched side window; its matching wooden writing chair faces the desk and left wall, rear/side of chair toward camera. Immediately beside the desk against that same wall is one elegant tall antique brass FLOOR READING LAMP with a warm parchment shade, lighting an open star book and golden quill on the desk. REAR LEFT CORNER: a tall bookcase and antique treasure trunk form ONE storage zone, chest directly beside or below the bookcase with shared wall contact; do not leave a separate trunk in a walkway. A small stone fireplace sits on the rear-left wall with a small bronze cauldron safely beside it. RIGHT WALL: a single oak bed with deep indigo celestial bedding runs along the wall, and a low matching brass-handled cabinet is directly flush against the FOOT END of the bed, aligned to its width rather than floating in front of it. FRONT RIGHT SIDE WALL: a plum velvet armchair sits back against the wall, a low round moon-inlaid coffee table is in front at comfortable reach, and one medium oval star rug anchors ONLY this seating group. A cozy woven cat basket with a dark indigo cushion is tucked immediately beside the armchair against that same right wall, next to the rug; a small black cat and little brass food bowl stay inside this pet corner, never in the walking route. Hang a modest old wizard portrait and celestial tapestry on the right wall; a small brass mirror near the writing zone. A gold bird and brass candlestick on the window ledge; a few potion bottles on the bed-end cabinet; crystal ball on the bookcase; broom stored upright in a corner. Use coherent scale, genuine ground contact, shared vanishing points, believable shadows, clear functional groupings, tidy surfaces and no furniture obstructing circulation. Moderate visible floor, not an oversized empty ballroom or catalogue display. No people, no text, no UI, no labels, no charts. Every key object should be recognisable without being oversized. Prioritise realistic spatial design and wall anchoring.",
+      "sourcePNG": "exec-bbc24e5e-f160-49d8-a8fe-6cc678645100.png",
+      "status": "design-reference-only"
+    },
+    {
+      "key": "wall-plan-v4-empty",
+      "prompt": "Edit target: the supplied professionally planned wizard cottage. Create the EMPTY ARCHITECTURAL BACKGROUND for a modular game at the EXACT SAME 3:4 portrait canvas and camera perspective. Preserve all timber beams, plaster walls, LEFT side wall and window, RIGHT side wall, rear double-glass doors, handles, forest outside, floor boards and sunlight/moonlight geometry. Retain ONLY the built-in plain oak bed against the right wall, but replace its celestial purchased bedding with a plain muted rust-brown blanket and a simple cream pillow, no stars. REMOVE all movable furniture and accessories: desk, chair, floor lamp, armchair, coffee table, rug, bookcase, treasure chest, bedside cabinet, cat, cat basket, bowls, fireplace, cauldron, candlestick, bird, wall tapestry, portrait, mirror, hanging greenery, broom, all books/potions/crystal/quill. REMOVE the dark blue curtains and curtain rod so the glass doors and wood arch are fully visible. Fill removed areas with the exact continued empty wall or wood floor, no object shadows or ghost silhouettes. Preserve coherent room volume and clear side-wall skirting lines. Do not recenter, change camera, widen, crop, or redesign the architecture. This is a registered same-pixel empty-room plate, not a new composition. High quality painterly-realistic classical interior, fully opaque background.",
+      "sourcePNG": "exec-259cd9cc-9595-482b-9026-7c9da67b7471.png",
+      "status": "selected"
+    },
+    {
+      "key": "wall-plan-v4-furniture",
+      "prompt": "Create a TRANSPARENT 2-column by 4-row square-cell game furniture atlas matching the supplied room's exact furniture identities, textures and 3/4 camera directions. 8 items, exactly ONE whole separate object per equally sized cell. Reading order: row1 LEFT carved oak writing desk as seen in the room against the LEFT side wall, viewed from the front-right side so its rear/left edge can hug that left wall; EMPTY tabletop, no book, pen, lamp, loose books or accessories. Row1 RIGHT the matching star-backed wooden writing chair, rear/right 3/4 view facing the left wall/desk, with navy cushion intrinsic to chair. Row2 LEFT plum velvet armchair as seen at the RIGHT side wall, front-left 3/4 view facing into the room, include its decorative pillow but no cat, blanket, basket or table. Row2 RIGHT small round moon-inlaid coffee table with bare top, no tea set or other objects, same room perspective. Row3 LEFT tall oak bookcase like the room reference, slight front-right 3/4 view for the rear-left wall; normal books in shelves are intrinsic, but NO crystal ball, plants, chest, attached desk or loose props. Row3 RIGHT antique wooden treasure chest like the reference, standalone closed chest, front-right 3/4 view. Row4 LEFT low oak brass-handled bed-end cabinet like the reference, front-left 3/4 view with bare top and NO bed, books or potions. Row4 RIGHT the ornate stone fireplace with warm small real fire, standalone frontal/slight-right 3/4 view, no surrounding wall, pot or bookcase. Each physical object fits completely inside its own cell with transparent margin, no cropping or contact with adjacent cells. Same warm aged wood, modest gold stars, indigo/plum classical painterly-realistic style. Generous object shapes occupying about85%of each square's width/height while maintaining correct proportions. ALL empty space fully transparent alpha zero, NO floor, wall, shadows outside objects, color glow, mist, brown background or lettering. Do not turn this into a room or collage with scenery. True isolated movable sprites.",
+      "sourcePNG": "exec-2d682f5e-137d-4f6e-9c2f-052b8d743796.png",
+      "status": "selected"
+    },
+    {
+      "key": "wall-plan-v4-props",
+      "prompt": "Create a TRANSPARENT 2-column by 2-row square-cell prop atlas using the supplied room as identity/style/perspective reference. Exactly four whole isolated objects, one per equal square. Row1 LEFT the tall slender antique brass FLOOR READING LAMP from the left writing corner, warm parchment bell shade and graceful adjustable curved neck, turned brass stand and broad round base, lit softly within shade, no desk or other objects. Row1 RIGHT the cozy EMPTY woven wicker CAT BASKET with deep indigo velvet cushion from beside the armchair, facing slightly toward front-left as in the room, no cat and no bowl, no surrounding chair or carpet. Row2 LEFT the small bronze magical cauldron with green potion from beside the fireplace, with handles and three feet, no floor, fire, fireplace or smoke background. Row2 RIGHT the oval deep midnight-blue/gold star rug from the right seating corner, exactly the same floor perspective looking down, fully visible fringe around all edges, no furniture, cat basket or shadows on it. Allfour are matched to the same warm classical painterly-realistic wizard cottage, correct materials and rich restrained colors. Everyobject complete in its own squarecell with transparent margins, no cropped lamp base or rug fringe. True transparent alpha-zero empty space; no background, no floor/room, no outside glow or haze, no shadows outside physical silhouettes, no text or labels.",
+      "sourcePNG": "exec-cca3bd67-3adc-4294-aa34-c59f34f767ac.png",
+      "status": "rejected-cell-overflow"
+    },
+    {
+      "key": "wall-plan-v4-desk",
+      "prompt": "Extract ONLY the writing DESK at the lower LEFT SIDE WALL from the supplied room as a clean transparent isolated furniture sprite. Preserve that exact unusual perspective: the long drawer/front edge recedes DIAGONALLY UP AND TO THE RIGHT toward the back of the room, while the broad left near end is closest to camera. It is NOT a frontal horizontal catalogue desk. Keep the top plane's steep diagonal, carved aged oak, gold star inlay, brass pulls, same shapes/proportions and continuous leg geometry exactly as the reference. Remove ALL objects from the top, remove the book, quill, loose books, chair, floor lamp, walls, floor, shadows, other furniture and reflections. Restore the complete bare tabletop and any desk parts hidden by the chair so it can stand alone. One whole desk only, fully visible with generous clear margins in a square transparent canvas, natural room angle unchanged. No flooring visible through knee space. All non-desk pixels alpha zero, no colored haze. The matching chair is a separate game item and must not be included. Copy the reference camera orientation faithfully; do not rotate it to face the viewer.",
+      "sourcePNG": "exec-7fe6445b-62d3-495b-8ae8-06fd4a2f067f.png",
+      "status": "selected"
+    },
+    {
+      "key": "wall-plan-v4-dressed",
+      "prompt": "Edit IMAGE1 ONLY, keeping its EXACT 1086x1448 canvas, architecture, camera, every wall/beam/floor/window/bed-frame pixel position. Image2 is only a fabric style reference. Add two purchased decorative dressings to the otherwise empty architecture: dark midnight indigo velvet curtains tied with antique gold cords INSIDE the rear double-door arch, pulled fully aside so most of the glass remains visible; and deep midnight blue star-and-moon quilt plus one matching pillow fitted to the existing right-hand bed mattress. The bed's large plain wooden FOOTBOARD panel remains unchanged and in front of bedding, do not add or imply a cabinet. Do not add any furniture, lamp, cat, rug, bookcase, chest, accessories, wall art or objects whatsoever. Keep the same forest view and all original framing. This is a registered same-pixel dressed version of the EMPTY ROOM, not the furnished reference room. Fully opaque, identical size and exposure outside the curtain/fabric regions.",
+      "sourcePNG": "exec-d036eb73-99cd-4c20-8371-cf75f4cc6265.png",
+      "status": "selected"
+    },
+    {
+      "key": "wall-plan-v4-props-safe",
+      "prompt": "Edit this TRANSPARENT 2x2 atlas to fix cell clipping and contamination. Preserve the same four designs/materials, but RESIZE AND RECENTER each object strictly WITHIN its own equal square cell, with at least 12 percent cell-width and cell-height TRANSPARENT PADDING on ALL FOUR edges. No physical object may touch or cross a grid line. This is crucial: the lamp base is currently cut by the row boundary; the rug and cauldron spill across the vertical column boundary. Correct them all. Row1 LEFT tall brass floor lamp complete from curved top finial to entire base; row1 RIGHT empty indigo-cushioned wicker cat basket. Row2 LEFT entire small bronze cauldron, no rug pixels; row2 RIGHT entire oval navy/gold star rug with all fringe, no cauldron pixels. Keep each object's native aspect ratio, same perspective, texture and color; fit inside at most 76 percent of each cell in either dimension, even if this leaves more empty area. Exactly2columns2rows, no visible grid, no text. All background fully transparent alpha zero, including internal margins and all empty space between objects. No glow, mist, background, floor or shadow outside silhouettes.",
+      "sourcePNG": "exec-10833e68-0ab2-419a-95ec-e2a9bdf4cfa5.png",
+      "status": "selected"
+    }
+  ],
+  "assetGeometry": [
+    {
+      "asset": "cottage-wall-concept-v4",
+      "size": [
+        1086,
+        1448
+      ],
+      "bytes": 2003900,
+      "sha256": "4032cfc62732847d5b5c73a9fd9b67977cd3577a18d250ce38d520c27ca396a1"
+    },
+    {
+      "asset": "cottage-wall-room-v4",
+      "size": [
+        1086,
+        1448
+      ],
+      "bytes": 1695588,
+      "sha256": "b4f2f68617707f7e3449fdb0b9eefe4135523a482f11db0c67a84a9c0ef7e5b8"
+    },
+    {
+      "asset": "cottage-wall-furniture-v4",
+      "size": [
+        887,
+        1774
+      ],
+      "bytes": 1428452,
+      "sha256": "96123e0ece8813a264036b609dec9d4a116e3cc17a1040c922ee98f48938592c",
+      "cells": [
+        {
+          "cell": [
+            0,
+            0
+          ],
+          "bbox": [
+            14,
+            78,
+            432,
+            422
+          ],
+          "bbox512": [
+            16,
+            90,
+            498,
+            487
+          ],
+          "hitsEdge": false
+        },
+        {
+          "cell": [
+            1,
+            0
+          ],
+          "bbox": [
+            83,
+            13,
+            399,
+            439
+          ],
+          "bbox512": [
+            96,
+            15,
+            461,
+            506
+          ],
+          "hitsEdge": false
+        },
+        {
+          "cell": [
+            0,
+            1
+          ],
+          "bbox": [
+            46,
+            10,
+            420,
+            441
+          ],
+          "bbox512": [
+            53,
+            12,
+            484,
+            510
+          ],
+          "hitsEdge": false
+        },
+        {
+          "cell": [
+            1,
+            1
+          ],
+          "bbox": [
+            25,
+            74,
+            416,
+            399
+          ],
+          "bbox512": [
+            29,
+            86,
+            481,
+            461
+          ],
+          "hitsEdge": false
+        },
+        {
+          "cell": [
+            0,
+            2
+          ],
+          "bbox": [
+            109,
+            8,
+            338,
+            440
+          ],
+          "bbox512": [
+            126,
+            9,
+            390,
+            509
+          ],
+          "hitsEdge": false
+        },
+        {
+          "cell": [
+            1,
+            2
+          ],
+          "bbox": [
+            26,
+            60,
+            407,
+            399
+          ],
+          "bbox512": [
+            30,
+            69,
+            470,
+            461
+          ],
+          "hitsEdge": false
+        },
+        {
+          "cell": [
+            0,
+            3
+          ],
+          "bbox": [
+            21,
+            69,
+            420,
+            405
+          ],
+          "bbox512": [
+            24,
+            80,
+            484,
+            467
+          ],
+          "hitsEdge": false
+        },
+        {
+          "cell": [
+            1,
+            3
+          ],
+          "bbox": [
+            40,
+            20,
+            407,
+            426
+          ],
+          "bbox512": [
+            46,
+            23,
+            470,
+            491
+          ],
+          "hitsEdge": false
+        }
+      ]
+    },
+    {
+      "asset": "cottage-wall-desk-v4",
+      "size": [
+        1254,
+        1254
+      ],
+      "bytes": 1257010,
+      "sha256": "af5c2718dc2a4fc5e132185f2297873bcc0ab75760b91d81dd8cb22c0c40dd30",
+      "alphaBBox": [
+        100,
+        78,
+        1199,
+        1183
+      ]
+    },
+    {
+      "asset": "cottage-wall-dressed-v4",
+      "size": [
+        1086,
+        1448
+      ],
+      "bytes": 1671434,
+      "sha256": "0c0ed0d4d4eff64aa951dd81f3d2b38634e8ba11e2ee1e5f0f18376d082132b9",
+      "alphaBBox": [
+        0,
+        0,
+        1086,
+        1448
+      ]
+    },
+    {
+      "asset": "cottage-wall-props-v4",
+      "size": [
+        1254,
+        1254
+      ],
+      "bytes": 781084,
+      "sha256": "7d8688e195e268155266979b8daac5f52d6f1eb3742d96cb96ee40847727ac0d",
+      "cells": [
+        {
+          "cell": [
+            0,
+            0
+          ],
+          "bbox": [
+            230,
+            72,
+            428,
+            582
+          ],
+          "bbox512": [
+            188,
+            59,
+            349,
+            475
+          ],
+          "hitsEdge": false
+        },
+        {
+          "cell": [
+            1,
+            0
+          ],
+          "bbox": [
+            70,
+            159,
+            525,
+            514
+          ],
+          "bbox512": [
+            57,
+            130,
+            429,
+            420
+          ],
+          "hitsEdge": false
+        },
+        {
+          "cell": [
+            0,
+            1
+          ],
+          "bbox": [
+            123,
+            112,
+            507,
+            488
+          ],
+          "bbox512": [
+            100,
+            91,
+            414,
+            398
+          ],
+          "hitsEdge": false
+        },
+        {
+          "cell": [
+            1,
+            1
+          ],
+          "bbox": [
+            62,
+            134,
+            537,
+            478
+          ],
+          "bbox512": [
+            51,
+            109,
+            439,
+            390
+          ],
+          "hitsEdge": false
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "name": "IKEA — Storage ideas that work for small home offices",
+      "url": "https://www.ikea.com/ph/en/rooms/home-office/how-to/storage-ideas-that-work-for-small-home-offices-pubd79bc750/"
+    },
+    {
+      "name": "RSPCA — Creating a cat-friendly home",
+      "url": "https://www.rspca.org.uk/documents/d/rspca/getting-ready-for-your-rescue-cat"
+    },
+    {
+      "name": "Room & Board — How to Choose a Rug Size",
+      "url": "https://www.roomandboard.com/design/inspiration/rugs/how-to-choose-a-rug-size"
+    }
+  ]
+}

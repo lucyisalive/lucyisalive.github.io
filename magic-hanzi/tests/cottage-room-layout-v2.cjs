@@ -26,6 +26,9 @@ async function run() {
   let failRoom=true, failChair=false; const requested=[];
   const server = http.createServer(async (req, res) => {
     const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); requested.push(req.url);
+    // This is the retained V3 regression. Explicitly fail the V4 atomic set so
+    // its assertions continue to exercise the supported complete fallback.
+    if (/\/cottage-wall-(room|furniture|props|desk)-v4\.webp$/.test(pathname)) {res.writeHead(503);res.end();return;}
     if (pathname.endsWith('/cottage-room-v2.webp') && failRoom) {res.writeHead(503);res.end();return;}
     if (pathname.endsWith('/cottage-chair-back-v3.webp') && failChair) {res.writeHead(503);res.end();return;}
     if (pathname === '/') { res.setHeader('Content-Type', 'text/html;charset=utf-8'); res.end(fixture); return; }

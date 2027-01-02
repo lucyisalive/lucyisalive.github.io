@@ -76,7 +76,7 @@ async function run() {
     await viewport(820, 1180);
     await send('Page.navigate', { url: origin });
     await until(() => evaluate('window.fixtureReady ? Promise.resolve(fixtureReady).then(()=>document.querySelector("dialog").dataset.shopReady==="true") : false'), 'shop initialized');
-    await until(()=>evaluate('document.querySelector("dialog").classList.contains("cottage-v2-ready")'),'new double-door painting decoded');
+    await until(()=>evaluate('document.querySelector("dialog").classList.contains("cottage-v4-ready")'),'V4 wall room and four core sprites decoded');
     check(await evaluate('!document.querySelector(".magic-old-crate,.magic-wall-shelf")'), 'Unowned crate and shelf placeholders are absent');
     const originalBalance = await evaluate('fixtureLedger.snapshot().balance');
     const originalPurchases = await evaluate('JSON.stringify(fixtureLedger.snapshot().owned)');
@@ -122,20 +122,42 @@ async function run() {
     source = await rect('.magic-room-item[data-item-id="brass-candlestick"]');
     const mouseRevision = await evaluate('fixtureLedger.snapshot().revision');
     const deskSurface = await rect('.magic-room-item[data-item-id="oak-desk"]');
-    // Measured desk surface (70%,29%) and candle alpha foot (51%,94.7%).
-    const targetMouse = { x: deskSurface.x + deskSurface.width * .7 - source.width * .01, y: deskSurface.y + deskSurface.height * .29 - source.height * .447 };
+    // Measured V4 desk surface (70%,24%) and candle alpha foot (51%,94.7%).
+    const targetMouse = { x: deskSurface.x + deskSurface.width * .7 - source.width * .01, y: deskSurface.y + deskSurface.height * .24 - source.height * .447 };
     await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: source.cx, y: source.cy, button: 'left', clickCount: 1 });
     for (let n = 1; n <= 10; n++) await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: source.cx + (targetMouse.x - source.cx) * n / 10, y: source.cy + (targetMouse.y - source.cy) * n / 10, button: 'left', buttons: 1 });
     await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: targetMouse.x, y: targetMouse.y, button: 'left', clickCount: 1 });
     await until(() => evaluate('fixtureLedger.snapshot().revision>' + mouseRevision), 'mouse candle placement committed');
     check(await evaluate('["window","oak-desk","brass-bedside-cabinet"].includes(document.querySelector(".magic-room-item[data-item-id=brass-candlestick]").dataset.roomSupport)'), 'Mouse drag saves a small object on a real supporting surface');
     source = await rect('.magic-room-item[data-item-id="wizard-cat"]');
-    const petTarget = { x: stage.x + stage.width * .145, y: stage.y + stage.height * .89 };
+    const petStage=await rect('#magicRoomStage');
+    const petTarget = { x: petStage.x + petStage.width * .92, y: source.cy+petStage.height*.08 };
     await touch('touchStart', source.cx, source.cy);
+    // Cross the intentional drag-start threshold before returning to the safe
+    // right-wall target; a four-pixel tap-sized movement is only a selection.
+    await touch('touchMove',source.cx-stage.width*.06,source.cy);
     for (let n = 1; n <= 8; n++) { await touch('touchMove', source.cx + (petTarget.x - source.cx) * n / 8, source.cy + (petTarget.y - source.cy) * n / 8); await pause(18); }
     await touch('touchEnd');
-    await until(() => evaluate('fixtureLedger.snapshot().roomPositions["wizard-cat"]?.x===.145'), 'pet position in the separate feeding corner');
-    check(true, 'A purchased pet can also be dragged and saved');
+    await until(() => evaluate('Boolean(fixtureLedger.snapshot().roomPositions["wizard-cat"])'), 'pet position saved beside the V4 right-wall basket').catch(async error=>{await screenshot('猫拖放失败');console.log('CAT DRAG DIAGNOSTIC',await evaluate('JSON.stringify({positions:fixtureLedger.snapshot().roomPositions,arranging:document.querySelector("dialog").className,status:document.getElementById("magicRoomPositionStatus").textContent,cat:document.querySelector(".magic-room-cat")?.outerHTML})'));throw error;});
+    const savedPet=await evaluate('fixtureLedger.snapshot().roomPositions["wizard-cat"]');
+    check(Math.abs(savedPet.x-.92)<.0001,'Touch saves the intended right-wall pet coordinate',savedPet);
+    const placedPet=await rect('.magic-room-item[data-item-id=wizard-cat]');
+    check(Math.abs(placedPet.cy-source.cy)>petStage.height*.06,'A real touch drag visibly moves the pet at least six percent along its wall zone',{from:source,to:placedPet});
+    check(await evaluate('(()=>{const stage=document.getElementById("magicRoomStage").getBoundingClientRect(),pet=document.querySelector(".magic-room-cat").getBoundingClientRect(),bed=document.querySelector(".magic-room-accessory-cat-bed").getBoundingClientRect();return Math.abs((bed.left+bed.right)/2-(pet.left+pet.right)/2)<stage.width*.08&&bed.right<stage.right+stage.width*.025&&Object.keys(fixtureLedger.snapshot().roomPositions).every(id=>HanziMagicShopCatalog.items.some(item=>item.id===id));})()'),'Cat basket follows the dragged owner without a separate product or saved coordinate');
+    await tap('#magicRoomArrange');
+    const petBoundary=await evaluate('(()=>{const stage=document.getElementById("magicRoomStage").getBoundingClientRect(),bed=document.querySelector(".magic-room-accessory-cat-bed").getBoundingClientRect(),bowl=document.querySelector(".ccv2-bowl-empty").getBoundingClientRect(),r=n=>({left:(n.left-stage.left)/stage.width,right:(n.right-stage.left)/stage.width,top:(n.top-stage.top)/stage.height,bottom:(n.bottom-stage.top)/stage.height});return{bed:r(bed),bowl:r(bowl),cat:document.querySelector(".magic-room-cat").dataset.roomContactY}})()');
+    await screenshot('房间拖放_猫最前边界');
+    check(petBoundary.bed.bottom<=1.003&&petBoundary.bed.right<=1.003&&petBoundary.bowl.bottom<=1.003&&petBoundary.bowl.right<=1.003&&petBoundary.bowl.left>=0&&petBoundary.bowl.right>petBoundary.bowl.left,'At the foremost cat position, the complete basket and food bowl remain in the room',petBoundary);
+    await tap('#magicRoomArrange');
+    source=await rect('.magic-room-item[data-item-id=oak-desk]');
+    const deskStage=await rect('#magicRoomStage');
+    const deskTarget={x:source.cx,y:deskStage.y+deskStage.height*.99};
+    await touch('touchStart',source.cx,source.cy);
+    for(let n=1;n<=12;n++){await touch('touchMove',source.cx,source.cy+(deskTarget.y-source.cy)*n/12);await pause(18);}
+    await touch('touchEnd');
+    await until(()=>evaluate('Number(document.querySelector(".magic-room-runes").dataset.roomContactY)>.938&&Number(document.querySelector(".magic-room-runes").dataset.roomContactY)<=.941&&Boolean(fixtureLedger.snapshot().roomPositions["oak-desk"])'),'desk reaches its foremost supported position and saves');
+    check(await evaluate('(()=>{const stage=document.getElementById("magicRoomStage").getBoundingClientRect(),lamp=document.querySelector(".magic-room-accessory-lamp").getBoundingClientRect(),desk=document.querySelector(".magic-room-runes").getBoundingClientRect();return lamp.left>=stage.left-1&&lamp.right<=stage.right+1&&lamp.bottom<=stage.bottom+1&&lamp.top<desk.top-stage.height*.07;})()'),'At desk foot 94%, the full tall lamp stays within the room and above the desktop');
+    await screenshot('房间拖放_桌猫最前边界');
     // A canceled pointer returns without writing.
     const saved = await evaluate('JSON.stringify({positions:fixtureLedger.snapshot().roomPositions,places:fixtureLedger.snapshot().displayPlaces})');
     source = await rect('.magic-room-item[data-item-id="brass-candlestick"]');
@@ -159,10 +181,16 @@ async function run() {
     await tap('#magicRoomArrange');
     await tap('.magic-room-item[data-item-id="little-fireplace"]');
     check(await evaluate('document.querySelector(".magic-room-item[data-item-id=little-fireplace]").classList.contains("is-playing")'), 'After finishing arrangement, a touch tap still plays magic');
+    const renderedDeskPlacement=await evaluate('(()=>{const n=document.querySelector(".magic-room-runes");return{x:Number(n.dataset.roomX),y:Number(n.dataset.roomY)}})()');
+    const renderedPetPlacement=await evaluate('(()=>{const n=document.querySelector(".magic-room-cat");return{x:Number(n.dataset.roomX),y:Number(n.dataset.roomY)}})()');
     const renderedPlacement = await evaluate('(()=>{const e=document.querySelector(".magic-room-item[data-item-id=little-fireplace]"),r=e.getBoundingClientRect(),s=document.getElementById("magicRoomStage").getBoundingClientRect();return{x:(r.x+r.width/2-s.x)/s.width,y:(r.y+r.height/2-s.y)/s.height}})()');
     const persisted = await evaluate('JSON.stringify({positions:fixtureLedger.snapshot().roomPositions,places:fixtureLedger.snapshot().displayPlaces})');
-    await send('Page.reload'); await until(() => evaluate('window.fixtureReady ? Promise.resolve(fixtureReady).then(()=>document.querySelector("dialog").dataset.shopReady==="true") : false'), 'reload'); await until(()=>evaluate('document.querySelector("dialog").classList.contains("cottage-v2-ready")'),'new backdrop after reload');
+    await send('Page.reload'); await until(() => evaluate('window.fixtureReady ? Promise.resolve(fixtureReady).then(()=>document.querySelector("dialog").dataset.shopReady==="true") : false'), 'reload'); await until(()=>evaluate('document.querySelector("dialog").classList.contains("cottage-v4-ready")'),'V4 room after reload');
     check(await evaluate('JSON.stringify({positions:fixtureLedger.snapshot().roomPositions,places:fixtureLedger.snapshot().displayPlaces})===' + JSON.stringify(persisted)), 'Refresh preserves freely arranged positions');
+    const restoredDeskPlacement=await evaluate('(()=>{const n=document.querySelector(".magic-room-runes");return{x:Number(n.dataset.roomX),y:Number(n.dataset.roomY)}})()');
+    check(Math.abs(restoredDeskPlacement.x-renderedDeskPlacement.x)<.003&&Math.abs(restoredDeskPlacement.y-renderedDeskPlacement.y)<.003,'Reopening restores the visibly moved wall desk and its lamp to the same actual place',{renderedDeskPlacement,restoredDeskPlacement});
+    const restoredPetPlacement=await evaluate('(()=>{const n=document.querySelector(".magic-room-cat");return{x:Number(n.dataset.roomX),y:Number(n.dataset.roomY)}})()');
+    check(Math.abs(restoredPetPlacement.x-renderedPetPlacement.x)<.003&&Math.abs(restoredPetPlacement.y-renderedPetPlacement.y)<.003,'Reopening restores the visibly moved pet to the same actual place',{renderedPetPlacement,restoredPetPlacement});
     for (const [name, width, height] of [['iPad竖屏', 820, 1180], ['iPad横屏', 1180, 820], ['手机', 390, 844]]) {
       await viewport(width, height);
       const position = await evaluate('(()=>{const e=document.querySelector(".magic-room-item[data-item-id=little-fireplace]"),r=e.getBoundingClientRect(),s=document.getElementById("magicRoomStage").getBoundingClientRect();return{x:(r.x+r.width/2-s.x)/s.width,y:(r.y+r.height/2-s.y)/s.height}})()');

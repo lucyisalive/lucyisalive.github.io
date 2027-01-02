@@ -24,7 +24,7 @@
     const architecture=make('div','ccv2-architecture');architecture.setAttribute('aria-hidden','true');
     const layer=make('div','ccv2-layer');layer.setAttribute('aria-hidden','true');
     const dust=make('div','ccv2-dust');
-    dust.innerHTML='<div class="ccv2-wall-film"></div>'+Array.from({length:4},(_,i)=>'<div class="ccv2-floor-zone ccv2-floor-zone-'+i+'"><span class="ccv2-dust-mounds"></span><span class="ccv2-dirty-tracks"></span></div>').join('')+
+    dust.innerHTML='<div class="ccv2-wall-film"></div><div class="ccv2-floor-surface">'+Array.from({length:4},(_,i)=>'<div class="ccv2-floor-zone ccv2-floor-zone-'+i+'"><span class="ccv2-dust-mounds"></span><span class="ccv2-dirty-tracks"></span></div>').join('')+'</div>'+
       '<div class="ccv2-furniture-film"></div>'+Array.from({length:3},(_,i)=>'<span class="ccv2-cobweb ccv2-cobweb-'+i+'"><svg viewBox="0 0 100 100"><g fill="none" stroke="#a39b8e" stroke-width=".75"><path d="M0 0 100 100M0 0 100 55M0 0 55 100M0 0 100 15M0 0 15 100M10 0Q12 12 0 10M32 0Q36 36 0 32M57 0Q64 64 0 57M84 0Q96 96 0 84"/><path d="M20 20Q44 19 52 29M20 20Q19 44 29 52M40 40Q68 37 80 44M40 40Q37 68 44 80"/></g></svg></span>').join('');
     const debris=make('div','ccv2-mischief');
     debris.innerHTML='<span class="ccv2-prop ccv2-ripped-cushion"></span><span class="ccv2-prop ccv2-toppled-books"></span>'+Array.from({length:9},(_,i)=>'<i class="ccv2-cotton" style="--piece:'+i+'"></i>').join('')+Array.from({length:5},(_,i)=>'<i class="ccv2-paper-fragment" style="--piece:'+i+'"></i>').join('');
@@ -37,10 +37,14 @@
 
     function setGeometry(value) {
       const list=Array.isArray(value?.beams)?value.beams:Array.isArray(value)?value:value&&typeof value==='object'?Object.values(value):DEFAULT_BEAMS;
+      // Wood cutouts must come from the same camera as the architecture. A
+      // fallback removes this override instead of leaving a newer room behind.
+      if(typeof value?.art==='string'&&value.art)stage.style.setProperty('--ccv2-architecture-art',cssUrl(resolve(value.art)));
+      else stage.style.removeProperty('--ccv2-architecture-art');
       architecture.innerHTML='';
       list.forEach((raw,i)=>{
         const spec=Array.isArray(raw)?{polygon:raw}:raw;
-        if(!Array.isArray(spec.polygon)||spec.polygon.length<3)return;
+        if(!Array.isArray(spec?.polygon)||spec.polygon.length<3)return;
         const voidNode=make('span','ccv2-joint-void'),beam=make('span','ccv2-wood-beam');
         voidNode.style.clipPath=beam.style.clipPath=polygon(spec.polygon);
         const origin=spec.origin||[50,20];beam.style.transformOrigin=origin[0]+'% '+origin[1]+'%';
@@ -78,7 +82,13 @@
       // Anchor food and mess to the saved layout, not to a cat/chair currently
       // travelling through an animation. Repainting must not move its bowl twice.
       const css=view.getComputedStyle?.(node),values=['x','y','w','h'].map(k=>parseFloat(css?.getPropertyValue('--room-'+k)));
-      if(values.every(Number.isFinite)&&values[2]>0&&values[3]>0)return{x:values[0],y:values[1]+values[3]*.38,width:values[2]};
+      if(values.every(Number.isFinite)&&values[2]>0&&values[3]>0){
+        // V4 furnishings are individually cropped. Read their measured contact
+        // point; the old square-cell camera keeps its original anchor contract.
+        const contact=stage.classList.contains('cottage-v4-ready')?parseFloat(css?.getPropertyValue('--contact-y')):88;
+        const foot=values[1]+values[3]*((Number.isFinite(contact)?contact:88)/100-.5);
+        return{x:values[0],y:foot,width:values[2],height:values[3],centerY:values[1]};
+      }
       const box=stage.getBoundingClientRect(),r=node.getBoundingClientRect();if(!box.width||!box.height||!r.width)return fallback;
       return{x:(r.left+r.width*.5-box.left)/box.width*100,y:(r.top+r.height*.88-box.top)/box.height*100,width:r.width/box.width*100};
     }
@@ -87,10 +97,10 @@
       for(const [key,a]of Object.entries({cat,bird,cushion,books,mirror,portrait})){stage.style.setProperty('--ccv2-'+key+'-x',a.x+'%');stage.style.setProperty('--ccv2-'+key+'-y',a.y+'%');stage.style.setProperty('--ccv2-'+key+'-w',a.width+'%');}
       // The eating painting faces left. Its muzzle meets the rim on the floor,
       // rather than intersecting a bowl painted behind the cat's belly.
-      const catScale=cat.width/17;
-      stage.style.setProperty('--ccv2-bowl-x',(cat.x-8.2*catScale)+'%');stage.style.setProperty('--ccv2-bowl-y',Math.min(96,cat.y+catScale)+'%');stage.style.setProperty('--ccv2-bowl-w',(10*catScale)+'%');
+      const wallRoom=stage.classList.contains('cottage-v4-ready'),catScale=cat.width/(wallRoom?12:17);
+      stage.style.setProperty('--ccv2-bowl-x',(cat.x-(wallRoom?6.5:8.2)*catScale)+'%');stage.style.setProperty('--ccv2-bowl-y',Math.min(96,cat.y+(wallRoom?3.7:1)*catScale)+'%');stage.style.setProperty('--ccv2-bowl-w',((wallRoom?7.05:10)*catScale)+'%');
       const item=stage.querySelector('.magic-room-cat');
-      if(item){item.style.setProperty('--ccv2-walk-x',(-7.3/17*100)+'%');item.style.setProperty('--ccv2-walk-y','2%');}
+      if(item){item.style.setProperty('--ccv2-walk-x',(wallRoom?-48.9:-7.3/17*100)+'%');item.style.setProperty('--ccv2-walk-y',wallRoom?'40%':'2%');}
     }
     function attachCat(){
       const item=stage.querySelector('.magic-room-cat');
@@ -103,7 +113,7 @@
     }
     function paint(){
       if(destroyed)return;
-      const active=isLive()&&stage.classList.contains('cottage-v2-ready')&&art[0].ready;
+      const active=isLive()&&(stage.classList.contains('cottage-v2-ready')||stage.classList.contains('cottage-v4-ready'))&&art[0].ready;
       stage.classList.toggle('ccv2-active',active);stage.classList.toggle('ccv2-paused',paused);stage.classList.toggle('ccv2-cat-ready',art[1].ready);
       stage.dataset.ccv2Effect=effect;stage.dataset.ccv2Dust=String(Boolean(state.summary?.dust));stage.dataset.ccv2Event=state.summary?.event?.kind||'';
       stage.dataset.ccv2Hungry=String(Boolean(state.summary?.pets?.cat?.owned&&state.summary.pets.cat.canFeed&&!effect));
@@ -141,7 +151,7 @@
     const observer=typeof view.MutationObserver==='function'?new view.MutationObserver(records=>{if(records.some(r=>Array.from(r.addedNodes||[]).some(n=>n.nodeType===1&&!n.classList?.contains('ccv2-cat-body'))))paint();}):null;
     const objects=stage.querySelector('#magicRoomObjects');if(objects)observer?.observe(objects,{childList:true});
     const onResize=()=>{if(!destroyed)placeAnchors();};view.addEventListener?.('resize',onResize);
-    return {render,play,stop,pause,resume,retryArt,getArtStatus,setRoomGeometry:setGeometry,durations,handles:kind=>Object.hasOwn(durations,kind),destroy(){if(destroyed)return;destroyed=true;stop();observer?.disconnect();stage.removeEventListener('click',onClick);view.removeEventListener?.('resize',onResize);art.forEach(a=>{a.generation++;clearTimeout(a.timeout);a.image?.removeAttribute('src');});lastCat?.classList.remove('ccv2-cat-owner','ccv2-cat-feeding','ccv2-cat-greeting');lastCat?.querySelector('.ccv2-cat-body')?.remove();architecture.remove();layer.remove();stage.classList.remove('ccv2-active','ccv2-paused','ccv2-cat-ready');for(const key of ['ccv2Effect','ccv2Dust','ccv2Event','ccv2Hungry','ccv2PetLevel'])delete stage.dataset[key];}};
+    return {render,play,stop,pause,resume,retryArt,getArtStatus,setRoomGeometry:setGeometry,durations,handles:kind=>Object.hasOwn(durations,kind),destroy(){if(destroyed)return;destroyed=true;stop();observer?.disconnect();stage.removeEventListener('click',onClick);view.removeEventListener?.('resize',onResize);art.forEach(a=>{a.generation++;clearTimeout(a.timeout);a.image?.removeAttribute('src');});lastCat?.classList.remove('ccv2-cat-owner','ccv2-cat-feeding','ccv2-cat-greeting');lastCat?.querySelector('.ccv2-cat-body')?.remove();architecture.remove();layer.remove();stage.style.removeProperty('--ccv2-architecture-art');stage.classList.remove('ccv2-active','ccv2-paused','ccv2-cat-ready');for(const key of ['ccv2Effect','ccv2Dust','ccv2Event','ccv2Hungry','ccv2PetLevel'])delete stage.dataset[key];}};
   }
   global.HanziCottageCareEffectsV2=Object.freeze({create,durations,ART});
 })(typeof window!=='undefined'?window:globalThis);

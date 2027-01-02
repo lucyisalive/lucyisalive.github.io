@@ -20,6 +20,7 @@
 .ccv2-dust{opacity:0;mix-blend-mode:multiply;}
 .ccv2-active[data-ccv2-dust="true"] .ccv2-dust,.ccv2-active[data-ccv2-effect="clean"] .ccv2-dust{opacity:1;}
 .ccv2-wall-film{position:absolute;inset:18% 3% 40%;background:radial-gradient(ellipse at 11% 82%,#51483a8c,transparent 29%),radial-gradient(ellipse at 87% 57%,#61584b66,transparent 28%);mix-blend-mode:multiply;}
+.ccv2-floor-surface{position:absolute;inset:0;}
 .ccv2-floor-zone{position:absolute;left:2%;top:57%;width:48%;height:22%;opacity:.92;transform:skewY(-2deg);}
 .ccv2-floor-zone-1{left:49%;top:59%;width:49%;height:22%;transform:skewY(2deg);}
 .ccv2-floor-zone-2{left:1%;top:77%;width:53%;height:23%;}
@@ -77,7 +78,7 @@
 
 .ccv2-joint-void,.ccv2-wood-beam{position:absolute;inset:0;opacity:0;}
 .ccv2-joint-void{background:#17100b;box-shadow:inset 0 0 12px #000;}
-.ccv2-wood-beam{background-image:var(--cottage-room-art);background-size:100% 100%;filter:drop-shadow(0 5px 6px #160f0caa);will-change:translate,rotate;}
+.ccv2-wood-beam{background-image:var(--ccv2-architecture-art,var(--cottage-room-art));background-size:100% 100%;filter:drop-shadow(0 5px 6px #160f0caa);will-change:translate,rotate;}
 .ccv2-active[data-ccv2-event="temper"] .ccv2-joint-void,.ccv2-active[data-ccv2-effect="temper"] .ccv2-joint-void{opacity:1;}
 .ccv2-active[data-ccv2-event="temper"] .ccv2-wood-beam{opacity:1;animation:ccv2-wood-grumble 3.8s var(--beam-delay) ease-in-out infinite;}
 @keyframes ccv2-wood-grumble{0%,100%{translate:calc(var(--beam-x)*.75) calc(var(--beam-y)*.75);rotate:var(--beam-r)}17%{translate:var(--beam-x) var(--beam-y);rotate:calc(var(--beam-r)*-.7)}24%{translate:calc(var(--beam-x)*.9) calc(var(--beam-y)*.8);rotate:calc(var(--beam-r)*.6)}53%{translate:calc(var(--beam-x)*1.1) calc(var(--beam-y)*1.2);rotate:calc(var(--beam-r)*-1)}75%{translate:calc(var(--beam-x)*.8) calc(var(--beam-y)*.8);rotate:calc(var(--beam-r)*.7)}}
@@ -134,9 +135,58 @@
 .ccv2-portrait-brush{left:calc(var(--ccv2-portrait-x,87.5%) - var(--ccv2-portrait-w,10.8%)*.5);top:calc(var(--ccv2-portrait-y,25%) - var(--ccv2-portrait-w,10.8%)*1.16);width:var(--ccv2-portrait-w,10.8%);height:calc(var(--ccv2-portrait-w,10.8%)*1.2);background:linear-gradient(100deg,transparent 20%,#c8a56d5e 48%,transparent 70%);border-radius:40%;}
 .ccv2-active[data-ccv2-effect="repair"] .ccv2-repair-dust,.ccv2-active[data-ccv2-effect="mirror"] .ccv2-mirror-wipe,.ccv2-active[data-ccv2-effect="portrait"] .ccv2-portrait-brush{animation:ccv2-restore-surface 6.2s ease both;}
 @keyframes ccv2-restore-surface{0%{opacity:0;translate:-35% 25%}23%,67%{opacity:.85;translate:0 0}100%{opacity:0;translate:45% -50%}}
-.ccv2-paused .ccv2-layer *,.ccv2-paused .ccv2-architecture *,.ccv2-paused .ccv2-cat-body,.ccv2-paused .ccv2-cat-feeding{animation-play-state:paused!important;}
+/* V4 has visible side walls and a higher rear floor line. These surfaces and
+   paths are measured for that camera; the original camera above stays intact. */
+.cottage-v4-ready .ccv2-floor-surface{clip-path:polygon(0 67%,21% 48%,79% 48%,100% 59%,100% 100%,0 100%);}
+.cottage-v4-ready .ccv2-wall-film{inset:0;background:radial-gradient(ellipse at 12% 53%,#61543f8c,transparent 20%),radial-gradient(ellipse at 33% 43%,#6b5d474f,transparent 12%),radial-gradient(ellipse at 91% 41%,#61534165,transparent 16%);clip-path:polygon(0 8%,21% 19%,80% 19%,100% 13%,100% 61%,79% 48%,21% 48%,0 67%);mask-image:linear-gradient(90deg,#000 0 42%,transparent 44% 77%,#000 80%);}
+.cottage-v4-ready .ccv2-floor-zone{left:9%;top:46%;width:46%;height:29%;transform:skewY(-7deg);}
+.cottage-v4-ready .ccv2-floor-zone-1{left:54%;top:47%;width:45%;height:29%;transform:skewY(4deg);}
+.cottage-v4-ready .ccv2-floor-zone-2{left:0;top:72%;width:53%;height:29%;transform:skewY(-3deg);}
+.cottage-v4-ready .ccv2-floor-zone-3{left:49%;top:72%;width:52%;height:29%;transform:skewY(3deg);}
+.cottage-v4-ready .ccv2-dust-mounds{mask-image:radial-gradient(ellipse at 48% 58%,#000 25%,#000b 52%,transparent 78%);}
+.cottage-v4-ready .ccv2-floor-zone-0 .ccv2-dirty-tracks{inset:15% 25% 0 40%;opacity:.3;transform:rotate(4deg);}
+.cottage-v4-ready .ccv2-floor-zone-1 .ccv2-dirty-tracks{opacity:0;}
+.cottage-v4-ready .ccv2-floor-zone-2 .ccv2-dirty-tracks{inset:0 0 0 32%;opacity:.32;transform:rotate(-8deg);}
+.cottage-v4-ready .ccv2-floor-zone-3 .ccv2-dirty-tracks{opacity:.22;transform:rotate(14deg);}
+.cottage-v4-ready .ccv2-cobweb-0{left:20.4%;top:18.5%;width:10%;height:10.5%;}
+.cottage-v4-ready .ccv2-cobweb-1{left:72%;right:auto;top:18.9%;width:9%;height:9.5%;}
+.cottage-v4-ready .ccv2-cobweb-2{left:12%;top:50%;width:9%;height:9%;}
+.cottage-v4-ready .ccv2-ripped-cushion{left:calc(var(--ccv2-cushion-x,85.5%) - 7.7%);top:calc(var(--ccv2-cushion-y,81.2%) - 15%);width:18%;rotate:-13deg;}
+.cottage-v4-ready .ccv2-toppled-books{left:calc(var(--ccv2-books-x,24.8%) - 4.8%);top:calc(var(--ccv2-books-y,48.3%) - 2.5%);width:13%;rotate:7deg;}
+.cottage-v4-ready .ccv2-cotton{left:calc(var(--ccv2-cushion-x,85.5%) - 12% + var(--piece)*2%);top:calc(var(--ccv2-cushion-y,81.2%) - 3% + var(--piece)*1.05%);}
+.cottage-v4-ready .ccv2-paper-fragment{left:calc(var(--ccv2-books-x,24.8%) - 5.5% + var(--piece)*2.6%);top:calc(var(--ccv2-books-y,48.3%) + 3% + var(--piece)*1.3%);width:4.7%;}
+.cottage-v4-ready.ccv2-active[data-ccv2-event="goblin"] .hh-goblin-a{left:calc(var(--ccv2-cushion-x,85.5%) - 11%);top:calc(var(--ccv2-cushion-y,81.2%) - 21%);width:10%;height:9%;}
+.cottage-v4-ready.ccv2-active[data-ccv2-event="goblin"] .hh-goblin-b{left:calc(var(--ccv2-books-x,24.8%) - 5%);top:calc(var(--ccv2-books-y,48.3%) - 20%);width:8%;height:7.5%;}
+.cottage-v4-ready.ccv2-active[data-ccv2-event="goblin"] #magicRoomHousehold,.cottage-v4-ready.ccv2-active[data-ccv2-effect="goblin"] #magicRoomHousehold{z-index:85;}
+.cottage-v4-ready .ccv2-painted-broom{width:22%;height:17%;}
+.cottage-v4-ready.ccv2-active[data-ccv2-effect="clean"] .ccv2-painted-broom{animation-name:ccv2-broom-wall-room;}
+.cottage-v4-ready .ccv2-dust-gather{left:42%;top:76%;width:19%;height:11%;}
+.cottage-v4-ready.ccv2-active[data-ccv2-effect="clean"] .ccv2-dust-gather{animation-name:ccv2-dust-collect-wall-room;}
+.cottage-v4-ready .ccv2-clean-trail{inset:0;width:100%;height:100%;clip-path:polygon(0 67%,21% 48%,79% 48%,100% 59%,100% 100%,0 100%);background:linear-gradient(122deg,transparent 46%,#f4d99a1c 71%,transparent 89%);}
+.cottage-v4-ready .ccv2-clean-sheen{inset:0;width:100%;height:100%;transform:none;background:linear-gradient(100deg,transparent 38%,#ffedc226 50%,transparent 62%) 170% 0/220% 100%;clip-path:polygon(0 67%,21% 48%,79% 48%,100% 59%,100% 100%,0 100%);}
+.cottage-v4-ready.ccv2-active[data-ccv2-effect="clean"] .ccv2-clean-sheen{animation-name:ccv2-sheen-wall-room;}
+@keyframes ccv2-broom-wall-room{0%{opacity:0;left:44%;top:35%;rotate:18deg;scale:.58}8%{opacity:1;left:35%;top:43%;rotate:-14deg;scale:.65}23%{left:57%;top:47%;rotate:17deg;scale:.7}39%{left:30%;top:57%;rotate:-17deg;scale:.88}54%{left:56%;top:65%;rotate:18deg;scale:1}69%{left:33%;top:76%;rotate:-17deg;scale:1.12}79%{left:54%;top:73%;rotate:13deg;scale:1}91%{opacity:1;left:30%;top:53%;rotate:-20deg;scale:.7}100%{opacity:0;left:34%;top:40%;rotate:25deg;scale:.55}}
+@keyframes ccv2-dust-collect-wall-room{0%,12%{opacity:0;left:42%;top:54%;scale:.45}29%{opacity:.7;left:61%;top:59%;scale:.65}50%{opacity:.8;left:39%;top:72%;scale:1}73%{opacity:.85;left:48%;top:84%;scale:1}91%{opacity:.35;left:35%;top:63%;scale:.4}100%{opacity:0;left:38%;top:53%;scale:.05}}
+@keyframes ccv2-sheen-wall-room{0%,74%{opacity:0;background-position:170% 0}80%{opacity:.65}100%{opacity:0;background-position:-70% 0}}
+.cottage-v4-ready .ccv2-spray-bottle{left:70%;top:58%;width:13%;}
+.cottage-v4-ready .ccv2-nozzle-mist{clip-path:none;filter:blur(2.6px);}
+.cottage-v4-ready .ccv2-spray-cone{left:43%;top:51%;width:29%;height:17%;clip-path:none;filter:blur(4.5px);}
+.cottage-v4-ready .ccv2-scent-ribbon{left:25%;top:35%;width:51%;height:31%;rotate:-20deg;}
+.cottage-v4-ready .ccv2-ribbon-b{left:17%;top:13%;width:66%;height:43%;rotate:9deg;}
+.cottage-v4-ready .ccv2-ribbon-c{left:42%;top:17%;width:42%;height:45%;rotate:27deg;}
+.cottage-v4-ready .ccv2-repair-dust{left:43%;top:19%;width:36%;height:31%;}
+.cottage-v4-ready .ccv2-joint-void{background:linear-gradient(98deg,#21150c,#372414 55%,#1a1008);}
+.cottage-v4-ready.ccv2-active[data-ccv2-event="temper"] .ccv2-wood-beam{animation-name:ccv2-wood-grumble-wall-room;}
+.cottage-v4-ready.ccv2-active[data-ccv2-effect="temper"] .ccv2-wood-beam{animation-name:ccv2-wood-settles-wall-room;}
+@keyframes ccv2-wood-grumble-wall-room{0%,100%{translate:calc(var(--beam-x)*.34) calc(var(--beam-y)*.41);rotate:calc(var(--beam-r)*.45)}17%{translate:calc(var(--beam-x)*.45) calc(var(--beam-y)*.55);rotate:calc(var(--beam-r)*-.315)}24%{translate:calc(var(--beam-x)*.405) calc(var(--beam-y)*.44);rotate:calc(var(--beam-r)*.27)}53%{translate:calc(var(--beam-x)*.495) calc(var(--beam-y)*.66);rotate:calc(var(--beam-r)*-.45)}75%{translate:calc(var(--beam-x)*.36) calc(var(--beam-y)*.44);rotate:calc(var(--beam-r)*.315)}}
+@keyframes ccv2-wood-settles-wall-room{0%{translate:calc(var(--beam-x)*.45) calc(var(--beam-y)*.55);rotate:calc(var(--beam-r)*.45)}35%{translate:calc(var(--beam-x)*.306) calc(var(--beam-y)*.3575);rotate:calc(var(--beam-r)*.1575)}72%{translate:0 -.1%;rotate:-.15deg}85%{translate:0 .12%;rotate:.12deg}100%{translate:0 0;rotate:0deg;opacity:1}}
+.cottage-v4-ready #magicRoomObjects .magic-room-item.ccv2-cat-feeding{animation-name:ccv2-cat-leaves-basket!important;}
+.cottage-v4-ready.ccv2-active[data-ccv2-effect="feed-cat"] .magic-room-accessory-cat-bed-front{animation:ccv2-basket-front 11.2s ease both;}
+@keyframes ccv2-cat-leaves-basket{0%,9%{transform:translate(-50%,-50%)}13%{transform:translate(-50%,-50%) translate(calc(var(--ccv2-walk-x)*.2),calc(var(--ccv2-walk-y)*.12 - 7%))}17%{transform:translate(-50%,-50%) translate(calc(var(--ccv2-walk-x)*.46),calc(var(--ccv2-walk-y)*.35 - 4%))}21%{transform:translate(-50%,-50%) translate(calc(var(--ccv2-walk-x)*.76),calc(var(--ccv2-walk-y)*.72))}26%,64%{transform:translate(-50%,-50%) translate(var(--ccv2-walk-x),var(--ccv2-walk-y))}72%{transform:translate(-50%,-50%) translate(calc(var(--ccv2-walk-x)*.68),calc(var(--ccv2-walk-y)*.65))}79%{transform:translate(-50%,-50%) translate(calc(var(--ccv2-walk-x)*.2),calc(var(--ccv2-walk-y)*.2 - 6%))}86%,100%{transform:translate(-50%,-50%)}}
+@keyframes ccv2-basket-front{0%,9%{opacity:1}14%,78%{opacity:0}86%,100%{opacity:1}}
+.ccv2-paused .ccv2-layer *,.ccv2-paused .ccv2-architecture *,.ccv2-paused .ccv2-cat-body,.ccv2-paused .ccv2-cat-feeding,.ccv2-paused .magic-room-accessory-cat-bed-front{animation-play-state:paused!important;}
 @media(prefers-reduced-motion:reduce){
- .ccv2-architecture *,.ccv2-layer *,.ccv2-cat-body{animation:none!important;transition:none!important;}
+ .ccv2-architecture *,.ccv2-layer *,.ccv2-cat-body,.cottage-v4-ready .magic-room-accessory-cat-bed-front{animation:none!important;transition:none!important;}
  .ccv2-active[data-ccv2-event="temper"] .ccv2-wood-beam{translate:var(--beam-x) var(--beam-y);rotate:var(--beam-r);}
  .ccv2-active[data-ccv2-effect="clean"] .ccv2-dust{opacity:0;}
  .ccv2-active[data-ccv2-effect="feed-cat"] .ccv2-bowl-full{opacity:1;}
