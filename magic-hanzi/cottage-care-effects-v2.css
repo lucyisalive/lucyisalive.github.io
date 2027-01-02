@@ -106,7 +106,7 @@
 .ccv2-active .ccv2-cat-owner>.magic-item-art,.ccv2-active .ccv2-cat-owner>.magic-cat-stretch-art,.ccv2-active .ccv2-cat-owner>.magic-effect-cat{opacity:0!important;}
 .ccv2-cat-owner[data-ccv2-cat="hungry"]>.ccv2-cat-body{animation:ccv2-cat-asks 7.2s steps(1,end) infinite;}
 @keyframes ccv2-cat-asks{0%,17%{background-position:0 0;translate:0 0}21%,30%{background-position:100% 0;translate:0 -1%}34%,65%{background-position:0 0;translate:0 0}69%,75%{background-position:100% 0;translate:0 -1%}79%,100%{background-position:0 0;translate:0 0}}
-.ccv2-feed-bowl{left:var(--ccv2-bowl-x,69%);top:var(--ccv2-bowl-y,90%);width:10%;translate:-50% -35%;opacity:0;}
+.ccv2-feed-bowl{left:var(--ccv2-bowl-x,69%);top:var(--ccv2-bowl-y,90%);width:var(--ccv2-bowl-w,10%);translate:-50% -35%;opacity:0;}
 .ccv2-bowl-empty{background-position:100% 100%;}
 .ccv2-bowl-full{background-position:50% 100%;}
 .ccv2-active[data-ccv2-hungry="true"] .ccv2-bowl-empty{opacity:.9;animation:ccv2-bowl-request 7.2s ease-in-out infinite;}

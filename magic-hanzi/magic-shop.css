@@ -244,6 +244,7 @@
 .cottage-v2-ready .magic-room-background { background-image: var(--cottage-room-art); }
 .cottage-v2-ready .magic-room-background::after { background: linear-gradient(#1b11220a,transparent 67%,#17101b16); }
 .cottage-v2-ready .magic-room-hint { display: none; }
+.cottage-v2-ready.cottage-chair-back-ready .magic-room-chair.has-chair-back-art > .magic-item-art { background-image:var(--cottage-chair-back-art);background-size:100% 100%;background-position:50% 50%; }
 .cottage-effects-paused .magic-room-household *,
 .cottage-effects-paused .magic-room-background,
 .cottage-effects-paused .magic-room-item,

@@ -47,6 +47,10 @@ window.__render=(visible=true,summary=__summary,arranging=false)=>__fx.render({v
   await evaluate('document.querySelector(".ccv2-cat-body").getAnimations().forEach(a=>a.currentTime=3300)');await wait(30);
   check(await evaluate('getComputedStyle(document.querySelector(".ccv2-cat-body")).backgroundPosition.includes("33.333")'),'Meal reaches the painted eating pose');
   check(await evaluate('(()=>{const m=new DOMMatrix(getComputedStyle(document.querySelector(".magic-room-cat")).transform);return Math.abs(m.a-m.d)<.001&&Math.abs(m.b)<.001&&Math.abs(m.c)<.001})()'),'Cat travels without stretching or distorting its body');
+  await evaluate('document.querySelector(".magic-room-cat").getAnimations().forEach(a=>a.currentTime=3300)');
+  const bowlBeforeRepaint=await evaluate('document.getElementById("magicRoomStage").style.getPropertyValue("--ccv2-bowl-x")');
+  await evaluate('for(let i=0;i<5;i++)__render(true,{...__summary,dust:false,pets:{cat:{owned:true,canFeed:false,care:1,level:0}}})');
+  check((await evaluate('document.getElementById("magicRoomStage").style.getPropertyValue("--ccv2-bowl-x")'))===bowlBeforeRepaint,'Repainting a travelling cat leaves its food bowl fixed on the floor');
   await evaluate('__fx.pause();__advance(20000)');
   check((await evaluate('__cues.filter(c=>c.kind==="cat-eat").length'))===0,'Pause also holds future eating audio');
   check(await evaluate('getComputedStyle(document.querySelector(".ccv2-cat-body")).animationPlayState==="paused"'),'Pause freezes the actual pose timeline');

@@ -17,6 +17,7 @@ const assets = [
   'assets/shop/household-care-atlas-v1.webp',
   'assets/shop/household-tools-atlas-v1.webp',
   'assets/shop/household-werewolf-v1.webp',
+  'assets/shop/cottage-chair-back-v3.webp',
   'assets/shop/cottage-room-v2.webp',
   'assets/shop/cottage-room-dressed-v2.webp',
   'assets/shop/cottage-cat-poses-v2.webp',

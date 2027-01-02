@@ -77,28 +77,28 @@
       [[258,857],[273,608],[286,566],[290,383],[294,362],[336,314],[399,275],[478,248],[543,240],[611,244],[683,267],[751,305],[799,347],[818,365],[834,857],[740,857],[739,802],[756,623],[746,589],[713,530],[689,419],[670,276],[615,262],[545,255],[480,263],[438,278],[415,419],[386,528],[349,589],[342,624],[353,806],[354,857]])
   });
   const ROOM_V2_DEFAULTS = Object.freeze({
-    runes: { x: 23, foot: 84, width: 34 },
-    chair: { x: 30, foot: 94, width: 23 },
-    cushion: { x: 82, foot: 92, width: 28 },
-    moon: { x: 64, foot: 91, width: 24 },
+    runes: { x: 21.5, foot: 86, width: 31 },
+    chair: { x: 25, foot: 91.5, width: 28 },
+    cushion: { x: 87.5, foot: 88, width: 21 },
+    moon: { x: 74, foot: 93, width: 20 },
     books: { x: 23.3, foot: 58.7, width: 17, support: 'back-wall', z: 81 },
-    cupboard: { x: 76, foot: 73.5, width: 15 },
-    rug: { x: 53, foot: 97, width: 60, z: 3 },
+    cupboard: { x: 76, foot: 69, width: 12 },
+    rug: { x: 77, foot: 96.5, width: 44, z: 3 },
     tapestry: { x: 87.5, y: 34, width: 19, support: 'wall' },
     mirror: { x: 10, y: 43.2, width: 8.5, support: 'wall' },
     hearth: { x: 10, foot: 58.7, width: 19, support: 'back-wall' },
     portrait: { x: 87.5, y: 20.7, width: 10.8, support: 'wall' },
-    broom: { x: 94, foot: 87, width: 13 },
-    trunk: { x: 14, foot: 97, width: 22 },
+    broom: { x: 95, foot: 90, width: 9 },
+    trunk: { x: 10.5, foot: 69.5, width: 14 },
     bird: { x: 19.4, foot: 37.1, width: 9.5, support: 'window' },
-    cat: { x: 52, foot: 97, width: 17 }
+    cat: { x: 13.8, foot: 96.5, width: 13 }
   });
-  const ROOM_V2_SMALL_WIDTHS = Object.freeze({ candle: 8.7, quill: 8.2, bottles: 9,
+  const ROOM_V2_SMALL_WIDTHS = Object.freeze({ candle: 8.7, quill: 8.2, bottles: 7.2,
     tea: 13, atlas: 12.5, cauldron: 10.5, crystal: 7 });
   const ROOM_V2_FLOOR_ZONES = Object.freeze({
-    runes: [.2,.27,.82,.86], chair: [.28,.36,.93,.97], cushion: [.79,.87,.90,.95],
-    moon: [.60,.67,.89,.94], cupboard: [.75,.78,.72,.755],
-    trunk: [.12,.18,.955,.976], cat: [.50,.54,.965,.976], broom: [.925,.95,.85,.9]
+    runes: [.20,.23,.85,.87], chair: [.24,.27,.90,.925], cushion: [.865,.89,.87,.90],
+    moon: [.725,.75,.92,.94], cupboard: [.75,.77,.68,.705], rug: [.76,.78,.955,.975],
+    trunk: [.09,.12,.685,.71], cat: [.13,.15,.95,.975], broom: [.94,.96,.88,.92]
   });
   const ART = ['furniture-atlas.webp', 'room-atlas.webp', 'curios-atlas.webp', 'companions-atlas.webp'];
   const SVG_START = '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">';
@@ -226,13 +226,16 @@
       ['assets/shop/household-werewolf-v1.webp', 'household-werewolf-ready', '--hh-werewolf-art'],
       ['assets/shop/cottage-room-v2.webp', 'cottage-v2-ready', '--cottage-room-art'],
       ['assets/shop/cottage-room-dressed-v2.webp', 'cottage-dressings-ready', '--cottage-dressed-art'],
-      ['assets/shop/cottage-werewolf-full-v2.webp', 'cottage-werewolf-full-ready', '--cottage-werewolf-art']
+      ['assets/shop/cottage-werewolf-full-v2.webp', 'cottage-werewolf-full-ready', '--cottage-werewolf-art'],
+      ['assets/shop/cottage-chair-back-v3.webp', 'cottage-chair-back-ready', '--cottage-chair-back-art']
     ];
     let householdArtStarted = false, householdArtSources = [], careEffects = null;
     const householdProbes = [], householdArtGeneration = householdArtEntries.map(() => 0), householdArtTimers = householdArtEntries.map(() => null);
     const roomV2Ready = () => cottage.classList.contains('cottage-v2-ready');
+    const rearChairReady = item => item._effect === 'chair' && owns(byId.get('oak-desk')) && roomV2Ready() && cottage.classList.contains('cottage-chair-back-ready');
+    const itemContact = item => rearChairReady(item) ? [.5, .974, .48] : CONTACTS[item._index] || [.5, .95, .6];
     const roomSignature = () => JSON.stringify([state.owned, state.roomPositions, state.displayPlaces,
-      state.household?.pets, roomV2Ready(), cottage.classList.contains('cottage-dressings-ready')]);
+      state.household?.pets, roomV2Ready(), cottage.classList.contains('cottage-dressings-ready'), cottage.classList.contains('cottage-chair-back-ready')]);
 
     cottage.classList.add('magic-shop-enabled');
     cottage.dataset.shopReady = 'false';
@@ -746,14 +749,14 @@
     }
 
     function roomButton(item, position, place) {
-      const contact = CONTACTS[item._index] || [.5, .95, .6];
+      const contact = itemContact(item);
       const art = roomArt(item);
       const saved = state.roomPositions?.[item.id];
-      const bounds = art ? [0,0,512,512] : HIT_BOUNDS[item._index] || [0,0,512,512];
+      const bounds = art ? [0,0,512,512] : rearChairReady(item) ? [130,15,375,499] : HIT_BOUNDS[item._index] || [0,0,512,512];
       const hitStyle = ';--hit-x:' + (bounds[0] + bounds[2]) / 1024 * 100 + '%;--hit-y:' + (bounds[1] + bounds[3]) / 1024 * 100 +
         '%;--hit-w:' + (bounds[2] - bounds[0]) / 512 * 100 + '%;--hit-h:' + (bounds[3] - bounds[1]) / 512 * 100 + '%';
       const careLevel = ['cat', 'bird'].includes(item._effect) ? Number(householdSummary()?.pets?.[item._effect]?.level) || 0 : null;
-      return '<button type="button" class="magic-room-item magic-room-' + item._effect + (roomArt(item) ? ' has-room-fit-art' : '') + (arranging && inspected === String(item.id) ? ' is-selected' : '') + '" data-item-id="' + escapeHtml(item.id) + '" data-effect="' + item._effect + '"' + (careLevel !== null ? ' data-care-level="' + careLevel + '"' : '') +
+      return '<button type="button" class="magic-room-item magic-room-' + item._effect + (roomArt(item) ? ' has-room-fit-art' : '') + (rearChairReady(item) ? ' has-chair-back-art' : '') + (arranging && inspected === String(item.id) ? ' is-selected' : '') + '" data-item-id="' + escapeHtml(item.id) + '" data-effect="' + item._effect + '"' + (careLevel !== null ? ' data-care-level="' + careLevel + '"' : '') +
         (place ? ' data-display-place="' + place + '"' : '') +
         (saved ? ' data-room-saved-x="' + saved.x + '" data-room-saved-y="' + saved.y + '"' : '') +
         ' data-room-x="' + position[0] / 100 + '" data-room-y="' + position[1] / 100 + '" data-room-support="' + position[5] + '" data-room-contact-y="' + (position[1] + (contact[1] - .5) * position[4]) / 100 + '" aria-label="' + escapeHtml(item.name) + (arranging ? '，按住拖动摆放，也可用方向键微调' : '，点按施展魔法') + '" style="--room-x:' + position[0] + ';--room-y:' + position[1] + ';--room-w:' + position[2] + ';--room-h:' + position[4] + ';--room-z:' + position[3] + ';--contact-x:' + contact[0] * 100 + '%;--contact-y:' + contact[1] * 100 + '%;--contact-w:' + contact[2] * 100 + '%' + hitStyle + (art?.clip ? ';--room-fit-clip:' + art.clip : '') + '">' +
@@ -765,7 +768,7 @@
       if (art) return [art.x + art.width / 2, art.y + art.height / 2, art.width, item._effect === 'bedding' ? 53 : 38, art.height];
       if (roomV2Ready()) {
         const p = ROOM_V2_DEFAULTS[item._effect] || { x: 20, foot: 82, width: ROOM_V2_SMALL_WIDTHS[item._effect] || 12 };
-        const height = p.width * .75, contact = CONTACTS[item._index] || [.5, .95, .6];
+        const height = p.width * .75, contact = itemContact(item);
         const y = Number.isFinite(p.y) ? p.y : p.foot - (contact[1] - .5) * height;
         return [p.x, y, p.width, p.z || Math.round(p.foot || y), height];
       }
@@ -807,7 +810,7 @@
     function supportedPlacement(item, surface) {
       const widths = [10, 11, 13, 16, 17, 14, 13];
       const width = roomV2Ready() ? ROOM_V2_SMALL_WIDTHS[item._effect] || 12 : widths[item._index - 12] || 12;
-      const contact = CONTACTS[item._index] || [.5, .95, .6];
+      const contact = itemContact(item);
       const height = width * .75;
       return [surface.x * 100 - (contact[0] - .5) * width, surface.y * 100 - (contact[1] - .5) * height,
         width, surface.z, height, surface.support];
@@ -829,7 +832,7 @@
         case 'bottles': return surface('brass-bedside-cabinet', .5, .15, '床头柜面') || floor(.13, .67);
         case 'tea': return surface('moon-tea-table', .48, .28, '月相茶桌') || floor(.76, .84);
         case 'crystal': return surface('whisper-bookshelf', .55, .43, '书架中层') || floor(.79, .74);
-        case 'cauldron': return floor(.10, .632);
+        case 'cauldron': return floor(.29, .64);
         default: return floor(.2, .82);
       }
     }
@@ -842,7 +845,7 @@
       const floor = FLOOR_EFFECTS.has(item._effect) || smallItem(item);
       const scale = floor ? Math.max(.88, Math.min(1.14, 1 + (point.y - initial[1] / 100) * .65)) : 1;
       const width = initial[2] * scale, height = initial[4] * scale;
-      const contact = CONTACTS[item._index] || [.5, .95, .6];
+      const contact = itemContact(item);
       let x = point.x, y = point.y, support = p.support || (floor ? 'floor' : 'wall');
       if (!saved) return [initial[0], initial[1], width, initial[3], height, support];
       if (item._effect === 'hearth' || item._effect === 'books') {
@@ -894,7 +897,7 @@
       const scale = floor ? Math.max(.82, Math.min(1.22, 1 + (point.y - initial[1] / 100) * .9)) : 1;
       const width = initial[2] * scale, height = initial[4] * scale;
       let x = point.x, y = point.y;
-      const contact = CONTACTS[item._index] || [.5, .95, .6];
+      const contact = itemContact(item);
       let support = floor ? 'floor' : WALL_EFFECTS.has(item._effect) ? 'wall' : 'window';
       if (item._effect === 'hearth') {
         x = Math.max(.46, Math.min(.64, x));
@@ -957,7 +960,7 @@
     }
 
     function updateRoomButton(button, item, position) {
-      const contact = CONTACTS[item._index] || [.5, .95, .6];
+      const contact = itemContact(item);
       ['x', 'y', 'w', 'z', 'h'].forEach((key, index) => button.style.setProperty('--room-' + key, position[index]));
       button.dataset.roomX = String(position[0] / 100);
       button.dataset.roomY = String(position[1] / 100);

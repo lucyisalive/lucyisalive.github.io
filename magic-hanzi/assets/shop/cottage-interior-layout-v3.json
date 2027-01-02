@@ -1,0 +1,34 @@
+{
+  "version": "2027.01.02.3",
+  "date": "2027-01-02",
+  "purpose": "按室内功能与动线修正地毯周边布局，保留真实存档",
+  "reference": {
+    "name": "Room & Board — How to Choose a Rug Size",
+    "url": "https://www.roomandboard.com/design/inspiration/rugs/how-to-choose-a-rug-size",
+    "applied": "地毯界定休闲组、座椅前脚在毯内、茶桌与座席形成清楚关系，周边留通行边界。虚拟画面不套用现实英寸。"
+  },
+  "artwork": {
+    "file": "cottage-chair-back-v3.webp",
+    "provider": "OpenAI ImageGen built-in",
+    "prompt": "Use case: precise-object-edit. Asset type: one transparent game furniture sprite for a cozy classical wizard study. Reference image is a 2-column 3-row furniture atlas. Take ONLY the star-carved oak wooden chair in the TOP RIGHT cell. Generate this SAME chair viewed FROM BEHIND, so a viewer seated in front of the screen sees the outside rear of its tall backrest and it faces away toward a writing desk. Match the exact aged warm honey-brown oak, turned wood supports, two finials, curved crest rail with one small eight-point silver star inlay, three lower vertical back spindles, sturdy splayed legs, carved classical handcrafted identity and painterly-realistic storybook texture. Camera gently elevated at the same room perspective. The backrest should visually occlude most of the seat; do not render the previous front-facing seat toward the viewer. One whole isolated chair centered in a SQUARE canvas; silhouette about 55 percent of canvas width and 92 percent of height, feet at 96 percent canvas height, generous empty side margins. Entire chair visible, no cropped feet, no desk, no other furniture, no lettering, no floor or contact shadow, no haze or colored glow. All empty background pixels fully transparent. This is the rear-view matching furniture variant, not a new chair style.",
+    "originalPNG": "exec-5d3ee343-1679-435e-b2e9-f3482187182d.png",
+    "pixels": [
+      1254,
+      1254
+    ],
+    "alphaBounds": [
+      319,
+      36,
+      919,
+      1221
+    ],
+    "sha256": "af339f7135f6a7f210b91e7627767565b7dcb5a24c34f9a8e1b8f5bb22d5683c",
+    "formatConversion": "仅无损WebP转码，RGBA逐像素及黑白合成核验一致。"
+  },
+  "preserved": [
+    "24件商品ID和价格",
+    "原购买/库存/roomPositions记录",
+    "32关与学习/同步",
+    "原照料声音和事件规则"
+  ]
+}

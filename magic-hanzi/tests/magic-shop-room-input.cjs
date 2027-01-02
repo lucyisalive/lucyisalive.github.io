@@ -130,11 +130,11 @@ async function run() {
     await until(() => evaluate('fixtureLedger.snapshot().revision>' + mouseRevision), 'mouse candle placement committed');
     check(await evaluate('["window","oak-desk","brass-bedside-cabinet"].includes(document.querySelector(".magic-room-item[data-item-id=brass-candlestick]").dataset.roomSupport)'), 'Mouse drag saves a small object on a real supporting surface');
     source = await rect('.magic-room-item[data-item-id="wizard-cat"]');
-    const petTarget = { x: stage.x + stage.width * .54, y: stage.y + stage.height * .83 };
+    const petTarget = { x: stage.x + stage.width * .145, y: stage.y + stage.height * .89 };
     await touch('touchStart', source.cx, source.cy);
     for (let n = 1; n <= 8; n++) { await touch('touchMove', source.cx + (petTarget.x - source.cx) * n / 8, source.cy + (petTarget.y - source.cy) * n / 8); await pause(18); }
     await touch('touchEnd');
-    await until(() => evaluate('fixtureLedger.snapshot().roomPositions["wizard-cat"]?.x===.54'), 'pet position');
+    await until(() => evaluate('fixtureLedger.snapshot().roomPositions["wizard-cat"]?.x===.145'), 'pet position in the separate feeding corner');
     check(true, 'A purchased pet can also be dragged and saved');
     // A canceled pointer returns without writing.
     const saved = await evaluate('JSON.stringify({positions:fixtureLedger.snapshot().roomPositions,places:fixtureLedger.snapshot().displayPlaces})');

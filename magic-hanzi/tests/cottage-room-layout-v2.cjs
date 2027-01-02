@@ -23,10 +23,11 @@ async function run() {
   if (!chrome) { assert.ok(!process.argv.includes('--browser-required'), 'Chrome is required for touch tests'); console.log('SKIP magic-shop-room-input: no Chrome'); return; }
   if (output) await fsp.mkdir(output, { recursive: true });
   const profile = await fsp.mkdtemp(path.join(os.tmpdir(), 'magic-shop-input-'));
-  let failRoom=true; const requested=[];
+  let failRoom=true, failChair=false; const requested=[];
   const server = http.createServer(async (req, res) => {
     const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); requested.push(req.url);
     if (pathname.endsWith('/cottage-room-v2.webp') && failRoom) {res.writeHead(503);res.end();return;}
+    if (pathname.endsWith('/cottage-chair-back-v3.webp') && failChair) {res.writeHead(503);res.end();return;}
     if (pathname === '/') { res.setHeader('Content-Type', 'text/html;charset=utf-8'); res.end(fixture); return; }
     if (pathname === '/peer') { res.setHeader('Content-Type', 'text/html'); res.end('<!doctype html><title>Independent synthetic ledger</title>'); return; }
     const target = path.resolve(ROOT, '.' + pathname);
@@ -76,19 +77,31 @@ async function run() {
     await viewport(820, 1180);
     await send('Page.navigate', { url: origin });
     await until(() => evaluate('window.fixtureReady ? Promise.resolve(fixtureReady).then(()=>document.querySelector("dialog").dataset.shopReady==="true") : false'), 'shop initialized');
-    check(!requested.some(x=>/cottage-(room|room-dressed|werewolf-full|cat-poses|care-props)-v2/.test(x)),'New room assets are deferred until the room is opened');
+    check(!requested.some(x=>/cottage-(room|room-dressed|werewolf-full|cat-poses|care-props)-v2|cottage-chair-back-v3/.test(x)),'New room and rear-chair assets are deferred until the room is opened');
     const ledgerBefore=await evaluate('JSON.stringify(fixtureState)');
     await evaluate('fixtureShop.openRoom()');
     await until(()=>evaluate('!document.getElementById("magicHouseholdRoomArtAlert").hidden'),'failed art offers retry');
     check(await evaluate('!document.querySelector("dialog").classList.contains("cottage-v2-ready")'),'Failed backdrop keeps the old layout and background');
     failRoom=false;
     await evaluate('fixtureShop.openRoom()');
-    await until(()=>evaluate('document.querySelector("dialog").classList.contains("cottage-v2-ready")&&document.querySelector("dialog").classList.contains("cottage-dressings-ready")&&document.querySelector(".ccv2-cat-owner")'),'new painted room and cat');
+    await until(()=>evaluate('document.querySelector("dialog").classList.contains("cottage-v2-ready")&&document.querySelector("dialog").classList.contains("cottage-dressings-ready")&&document.querySelector("dialog").classList.contains("cottage-chair-back-ready")&&document.querySelector(".ccv2-cat-owner")'),'new painted room, rear-facing chair and cat');
     await pause(200);
     check(await evaluate('document.querySelectorAll(".magic-room-item").length===24&&new Set([...document.querySelectorAll(".magic-room-item")].map(n=>n.dataset.itemId)).size===24'),'All 24 owned objects are visible exactly once');
     check(await evaluate('document.getElementById("magicRoomStage").classList.contains("ccv2-active")'),'New animation module receives room readiness and the real household summary');
     check(await evaluate('JSON.stringify(fixtureState)==='+JSON.stringify(ledgerBefore)+'&&fixtureWrites===0'),'Loading and arranging defaults leave the ledger, inventory and saved positions untouched');
     const placements=await evaluate('Array.from(document.querySelectorAll(".magic-room-item")).map(n=>({id:n.dataset.itemId,x:Number(n.dataset.roomX),y:Number(n.dataset.roomY),foot:Number(n.dataset.roomContactY),support:n.dataset.roomSupport,w:Number(n.style.getPropertyValue("--room-w")),h:Number(n.style.getPropertyValue("--room-h"))}))');
+    const composition=await evaluate(`(()=>{const stage=document.getElementById('magicRoomStage'),r=stage.getBoundingClientRect(),items={};for(const n of stage.querySelectorAll('.magic-room-item')){const b=n.getBoundingClientRect(),s=getComputedStyle(n),hx=parseFloat(s.getPropertyValue('--hit-x'))/100,hy=parseFloat(s.getPropertyValue('--hit-y'))/100,hw=parseFloat(s.getPropertyValue('--hit-w'))/100,hh=parseFloat(s.getPropertyValue('--hit-h'))/100;items[n.dataset.effect]={x:Number(n.dataset.roomX),foot:Number(n.dataset.roomContactY),left:(b.left+(hx-hw/2)*b.width-r.left)/r.width,right:(b.left+(hx+hw/2)*b.width-r.left)/r.width,top:(b.top+(hy-hh/2)*b.height-r.top)/r.height,bottom:(b.top+(hy+hh/2)*b.height-r.top)/r.height};}const n=stage.querySelector('.ccv2-bowl-empty'),b=n.getBoundingClientRect();return{items,bowl:{left:(b.left-r.left)/r.width,right:(b.right-r.left)/r.width,top:(b.top-r.top)/r.height,bottom:(b.bottom-r.top)/r.height,opacity:Number(getComputedStyle(n).opacity)}};})()`);
+    const {runes:desk,chair,rug,moon:teaTable,cushion:armchair,cat}=composition.items;
+    check(Math.abs(chair.x-desk.x)<.05&&chair.foot>desk.foot+.02&&chair.foot<desk.foot+.13,'Rear-facing writing chair belongs to the desk axis and pulls out in front of it', {desk,chair});
+    check(rug.left>Math.max(desk.right,chair.right)+.03,'Painted rug has a clear floor gap from the writing desk and chair');
+    check(Math.abs(teaTable.x-rug.x)<(rug.right-rug.left)*.2&&teaTable.foot<rug.bottom&&teaTable.foot>rug.top,'Tea table is centered within its own rug group');
+    check(armchair.foot<teaTable.foot-.02,'Lounge chair sits slightly behind the tea table with a clear depth relationship');
+    const rugCenter={x:(rug.left+rug.right)/2,y:(rug.top+rug.bottom)/2},rugRadius={x:(rug.right-rug.left)/2,y:(rug.bottom-rug.top)/2};
+    const insideRug=(x,y)=>((x-rugCenter.x)/rugRadius.x)**2+((y-rugCenter.y)/rugRadius.y)**2<1.2;
+    check(insideRug(armchair.left+(armchair.right-armchair.left)*.25,armchair.foot)&&insideRug(teaTable.x,teaTable.foot),'Lounge front foot and tea-table feet are grounded on the painted rug');
+    check(['runes','chair','cushion','moon','cupboard','cat','trunk','broom','cauldron'].every(id=>{const p=composition.items[id];return p.right<.42||p.left>.60;}),'A continuous central walking aisle remains between furniture groups');
+    check(composition.bowl.opacity>.5&&composition.bowl.left>=0&&composition.bowl.bottom<=1.02&&composition.bowl.right<.35&&cat.right<.35,'Hungry cat and complete food bowl occupy a separate side feeding corner');
+    check(await evaluate('getComputedStyle(document.querySelector(".magic-room-chair .magic-item-art")).backgroundImage.includes("cottage-chair-back-v3.webp")'),'Writing chair shows its painted back toward the viewer');
     check(placements.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.support),'Every object has finite coordinates and a real support',placements);
     check(placements.filter(p=>['brass-candlestick','rune-quill','glowing-potions','floating-tea-set','blue-star-atlas','crystal-ball'].includes(p.id)).every(p=>p.support!=='floor'),'All owned tabletops, shelves and window supports are used by their ornaments');
     check(await evaluate('getComputedStyle(document.querySelector(".magic-room-background")).backgroundImage.includes("cottage-room-v2.webp")'),'Decoded double-door painting replaces the backdrop');
@@ -106,15 +119,34 @@ async function run() {
     await screenshot('小屋v2_24件_旧三坐标显示适配');
     const savedShot=await evaluate('(()=>{let r=document.getElementById("magicRoomStage").getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height}})()');
     if(output){const shot=await send('Page.captureScreenshot',{format:'png',clip:{...savedShot,scale:2}});await fsp.writeFile(path.join(output,'小屋v2_24件_旧三坐标显示适配_局部.png'),Buffer.from(shot.data,'base64'));}
-    for(const ids of [['rune-quill','crystal-ball','floating-tea-set'],['little-fireplace','wizard-cat'],['oak-desk','rune-quill','blue-star-atlas'],['blue-velvet-curtains'],['star-moon-bedding']]){await evaluate('fixtureState.owned='+JSON.stringify(ids)+';fixtureState.roomPositions={};fixtureShop.refresh()');check(await evaluate('document.querySelectorAll(".magic-room-item").length==='+ids.length),'Purchase combination gets exactly its own visible objects: '+ids.join(', '));}
+    for(const ids of [['rune-quill','crystal-ball','floating-tea-set'],['little-fireplace','wizard-cat'],['oak-desk','rune-quill','blue-star-atlas'],['blue-velvet-curtains'],['star-moon-bedding'],['star-rug','moon-tea-table','velvet-armchair','floating-tea-set'],['oak-desk','star-chair'],['star-chair'],['wizard-cat'],[]]){
+      await evaluate('fixtureState.owned='+JSON.stringify(ids)+';fixtureState.roomPositions={};fixtureShop.refresh()');
+      check(await evaluate('document.querySelectorAll(".magic-room-item").length==='+ids.length),'Purchase combination gets exactly its own visible objects: '+(ids.join(', ')||'empty room'));
+      if(ids.includes('star-chair')){
+        const rear=ids.includes('oak-desk');
+        check(await evaluate('getComputedStyle(document.querySelector(".magic-room-chair .magic-item-art")).backgroundImage.includes('+JSON.stringify(rear?'cottage-chair-back-v3.webp':'furniture-atlas.webp')+')'),rear?'Desk-and-chair ownership turns the chair toward its desk':'A chair owned without a desk continues to face the room');
+      }
+    }
     await evaluate('fixtureShop.pauseHouseholdEffects()');
     check(await evaluate('document.querySelector("dialog").classList.contains("cottage-effects-paused")'),'Review-page pause keeps the mounted renderer');
     await evaluate('fixtureShop.resumeHouseholdEffects()');
     check(await evaluate('!document.querySelector("dialog").classList.contains("cottage-effects-paused")'),'Review-page resume releases the same renderer');
     await evaluate('fixtureShop.destroy()');
     check(await evaluate('!document.querySelector(".ccv2-layer,.ccv2-architecture,.ccv2-cat-body")'),'Destroy removes the presentation module and cat attachment');
+    failChair=true;
+    await send('Page.navigate',{url:origin+'/?chair-only-failure'});
+    await until(()=>evaluate('window.fixtureReady ? Promise.resolve(fixtureReady).then(()=>document.querySelector("dialog").dataset.shopReady==="true") : false'),'fresh chair-failure fixture');
+    await evaluate('fixtureShop.openRoom()');
+    await until(()=>evaluate('document.querySelector("dialog").classList.contains("cottage-v2-ready")&&document.querySelector("dialog").classList.contains("cottage-dressings-ready")&&!document.getElementById("magicHouseholdRoomArtAlert").hidden'),'separate rear-chair art failure after other room art decodes');
+    check(await evaluate('!document.querySelector("dialog").classList.contains("cottage-chair-back-ready")&&document.querySelectorAll(".magic-room-item").length===24'),'Chair-only failure preserves the complete new room and all owned objects');
+    check(await evaluate('getComputedStyle(document.querySelector(".magic-room-chair .magic-item-art")).backgroundImage.includes("furniture-atlas.webp")'),'Failed rear-chair art keeps the original visible chair');
+    failChair=false;
+    await evaluate('document.getElementById("magicHouseholdRoomArtRetry").click()');
+    await until(()=>evaluate('document.querySelector("dialog").classList.contains("cottage-chair-back-ready")'),'rear-chair retry recovered');
+    check(await evaluate('getComputedStyle(document.querySelector(".magic-room-chair .magic-item-art")).backgroundImage.includes("cottage-chair-back-v3.webp")'),'Retry switches only the chair to its successfully decoded rear view');
+    check(await evaluate('fixtureWrites===0&&Object.keys(fixtureState.roomPositions).length===0&&fixtureState.balance===2000'),'Chair failure and retry never write coordinates or spend coins');
     check(errors.length===0,'No browser exceptions',errors);
-    if(output)await fsp.writeFile(path.join(output,'room-layout-v2-report.json'),JSON.stringify({passed:true,checks,placements,requested},null,2));
+    if(output)await fsp.writeFile(path.join(output,'room-layout-v2-report.json'),JSON.stringify({passed:true,checks,placements,composition,requested},null,2));
   } finally {
     socket?.close(); browser.kill('SIGTERM');
     await new Promise(resolve => { if (browser.exitCode !== null || browser.signalCode !== null) resolve(); else { browser.once('exit', resolve); setTimeout(resolve, 2000).unref(); } });

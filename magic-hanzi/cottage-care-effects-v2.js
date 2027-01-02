@@ -73,15 +73,24 @@
     function stopSound(){try{if(options.onStopCue)options.onStopCue();else view.HanziGameFeedback?.stopHouseholdAudio?.();}catch(_){} }
     function later(delay,callback){const job={remaining:delay,due:Date.now()+delay,callback,id:null};job.id=setTimeout(()=>{timerJobs=timerJobs.filter(j=>j!==job);if(!destroyed&&!paused&&isLive())callback();},delay);timerJobs.push(job);}
     function clearJobs(){timerJobs.forEach(j=>clearTimeout(j.id));timerJobs=[];}
-    function anchor(selector,fallback){const node=stage.querySelector(selector),box=stage.getBoundingClientRect(),r=node?.getBoundingClientRect();if(!r||!box.width||!box.height||!r.width)return fallback;return{x:(r.left+r.width*.5-box.left)/box.width*100,y:(r.top+r.height*.88-box.top)/box.height*100,width:r.width/box.width*100};}
+    function anchor(selector,fallback){
+      const node=stage.querySelector(selector);if(!node)return fallback;
+      // Anchor food and mess to the saved layout, not to a cat/chair currently
+      // travelling through an animation. Repainting must not move its bowl twice.
+      const css=view.getComputedStyle?.(node),values=['x','y','w','h'].map(k=>parseFloat(css?.getPropertyValue('--room-'+k)));
+      if(values.every(Number.isFinite)&&values[2]>0&&values[3]>0)return{x:values[0],y:values[1]+values[3]*.38,width:values[2]};
+      const box=stage.getBoundingClientRect(),r=node.getBoundingClientRect();if(!box.width||!box.height||!r.width)return fallback;
+      return{x:(r.left+r.width*.5-box.left)/box.width*100,y:(r.top+r.height*.88-box.top)/box.height*100,width:r.width/box.width*100};
+    }
     function placeAnchors(){
       const cat=anchor('.magic-room-cat',{x:77,y:88,width:17}),bird=anchor('.magic-room-bird',{x:16,y:40,width:10}),cushion=anchor('.magic-room-cushion',{x:83,y:81,width:20}),books=anchor('.magic-room-books',{x:13,y:58,width:17}),mirror=anchor('.magic-room-mirror',{x:23,y:51,width:10.5}),portrait=anchor('.magic-room-portrait',{x:87.5,y:25,width:10.8});
       for(const [key,a]of Object.entries({cat,bird,cushion,books,mirror,portrait})){stage.style.setProperty('--ccv2-'+key+'-x',a.x+'%');stage.style.setProperty('--ccv2-'+key+'-y',a.y+'%');stage.style.setProperty('--ccv2-'+key+'-w',a.width+'%');}
       // The eating painting faces left. Its muzzle meets the rim on the floor,
       // rather than intersecting a bowl painted behind the cat's belly.
-      stage.style.setProperty('--ccv2-bowl-x',(cat.x-8.2)+'%');stage.style.setProperty('--ccv2-bowl-y',Math.min(96,cat.y+1.0)+'%');
+      const catScale=cat.width/17;
+      stage.style.setProperty('--ccv2-bowl-x',(cat.x-8.2*catScale)+'%');stage.style.setProperty('--ccv2-bowl-y',Math.min(96,cat.y+catScale)+'%');stage.style.setProperty('--ccv2-bowl-w',(10*catScale)+'%');
       const item=stage.querySelector('.magic-room-cat');
-      if(item){item.style.setProperty('--ccv2-walk-x',(-7.3/Math.max(cat.width,1)*100)+'%');item.style.setProperty('--ccv2-walk-y','2%');}
+      if(item){item.style.setProperty('--ccv2-walk-x',(-7.3/17*100)+'%');item.style.setProperty('--ccv2-walk-y','2%');}
     }
     function attachCat(){
       const item=stage.querySelector('.magic-room-cat');

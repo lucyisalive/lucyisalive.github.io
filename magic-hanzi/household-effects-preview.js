@@ -15,7 +15,7 @@
     'wolf-unprotected':{title:'门窗抓痕与修补咒',description:'看看没有防狼咒的另一种结果：狼人离开后留下抓痕，再用修补咒还原门窗。',cost:'未防护后的修补咒35枚／次 · 同次不再收防护费',focus:[52,40,1.8]},
     mirror:{title:'魔镜暗影与净影盐',description:'铜镜被暗影缠住，使用净影盐，镜面重新明亮，月下森林恢复清楚。',cost:'魔镜净影盐10枚／次 · 已拥有玫瑰铜镜时才会遇到',focus:[10,43,2.6]},
     portrait:{title:'画像褪色与补色油',description:'老巫师画像的颜色偷偷溜走。补色后恢复色彩，画像重新回应你。',cost:'画像补色油15枚／次 · 已拥有画像时才会遇到',focus:[87.5,20.7,2.8]},
-    cat:{title:'喂巫师猫与伙伴成长',description:'猫咪饿了会抬头轻声讨食。碗里倒入猫粮，它走近低头吃，再舔嘴、蹭近并满足呼噜；成长阶段保留。',cost:'猫粮6枚／份 · 每个实际练习日一次有效照料',focus:[52,92,1.8]},
+    cat:{title:'喂巫师猫与伙伴成长',description:'猫咪饿了会抬头轻声讨食。碗里倒入猫粮，它走近低头吃，再舔嘴、蹭近并满足呼噜；成长阶段保留。',cost:'猫粮6枚／份 · 每个实际练习日一次有效照料',focus:[13.8,92,1.8]},
     bird:{title:'喂金羽小鸟与伙伴成长',description:'金羽小鸟吃饱后回应你。可以切换第5、15、30次照料，看看伙伴逐渐熟悉的表现。',cost:'鸟粮4枚／份 · 每个实际练习日一次有效照料',focus:[17,31,2.3]}
   };
   const ids=Object.keys(CASES), sound=view.HanziGameFeedback;
@@ -140,7 +140,7 @@
   on('previewReloadArt',()=>void preload());
   doc.addEventListener('visibilitychange',()=>{if(doc.hidden&&playing&&!paused)pause();});view.addEventListener('pagehide',()=>{preloadAttempt++;touring=false;cancel();});
   view.HanziHouseholdPreview=Object.freeze({getState(){const s=memory?.snapshot();return clone({scenario:selected,phase,step:stepName,effect:currentEffect,playing,paused,touring,ready,growth,zoomed,stepDuration:steps[stepIndex]?.duration||0,remainingMs:playing?Math.max(0,paused?remaining:remaining-(performance.now()-stepStarted)):0,summary:s?HH.summary(s.household,{owned:s.owned,today:s.today}):null});}});
-  const assets=['assets/herbalist/cottage.webp','assets/shop/furniture-atlas.webp','assets/shop/room-atlas.webp','assets/shop/curios-atlas.webp','assets/shop/companions-atlas.webp','assets/shop/special-motion-atlas.webp','assets/shop/room-bedding-fitted.webp','assets/shop/room-curtains-fitted.webp','assets/shop/household-care-atlas-v1.webp','assets/shop/household-tools-atlas-v1.webp','assets/story/enchant-actors-atlas-v1.webp','assets/shop/household-werewolf-v1.webp','assets/shop/cottage-room-v2.webp','assets/shop/cottage-room-dressed-v2.webp','assets/shop/cottage-cat-poses-v2.webp','assets/shop/cottage-care-props-v2.webp','assets/shop/cottage-werewolf-full-v2.webp'];
+  const assets=['assets/herbalist/cottage.webp','assets/shop/furniture-atlas.webp','assets/shop/room-atlas.webp','assets/shop/curios-atlas.webp','assets/shop/companions-atlas.webp','assets/shop/special-motion-atlas.webp','assets/shop/room-bedding-fitted.webp','assets/shop/room-curtains-fitted.webp','assets/shop/household-care-atlas-v1.webp','assets/shop/household-tools-atlas-v1.webp','assets/story/enchant-actors-atlas-v1.webp','assets/shop/household-werewolf-v1.webp','assets/shop/cottage-chair-back-v3.webp','assets/shop/cottage-room-v2.webp','assets/shop/cottage-room-dressed-v2.webp','assets/shop/cottage-cat-poses-v2.webp','assets/shop/cottage-care-props-v2.webp','assets/shop/cottage-werewolf-full-v2.webp'];
   async function preload(){
     prepareSound();touring=false;cancel();ready=false;phase='loading';el('previewLoadAlert').hidden=true;update();
     const mine=++preloadAttempt,nonce=Date.now()+'-'+mine;let count=0;const failed=[];
